@@ -1,0 +1,15 @@
+# Mô hình Kenney: trang chỉ nạp file .glb nên bỏ các định dạng còn lại + ảnh xem trước
+mo_hinh/**/FBX format/
+mo_hinh/**/OBJ format/
+mo_hinh/**/DAE format/
+mo_hinh/**/STL format/
+mo_hinh/**/Previews/
+mo_hinh/NatureKit/Isometric/
+mo_hinh/NatureKit/Side/
+mo_hinh/**/*.url
+
+# Ảnh gốc (đã qua xử lý thành linh_vat_moi/ và anh_minh_hoa/) và ảnh kiểm tra
+linh_vat_goc/
+anh_minh_hoa_goc/
+anh_mau/
+output/

@@ -1,0 +1,330 @@
+# PhongH Town 3D — Hướng dẫn chi tiết
+
+Xây **một thị trấn isometric 3D chạy trong trình duyệt**, mỗi công trình là **một phòng trong đội AI marketing** của `marketing-ai-agent/`. Xong xong thì bấm một nút là quay được video quay cảnh thị trấn — dùng làm hình minh họa cho bài đăng fanpage.
+
+Tài liệu này bám theo video hướng dẫn (9 bước, có câu lệnh sẵn). Toàn bộ câu lệnh nằm ở **[`CAU-LENH.md`](CAU-LENH.md)** — copy-paste, không phải gõ lại.
+
+---
+
+## 1. Bạn sẽ có gì
+
+```
+phongh-town/
+├── index.html          thị trấn (Three.js) — ✅ đã dựng ở Bước 1
+├── vendor/             Three.js + OrbitControls + GLTFLoader (nội bộ, không cần mạng)
+├── NGUON.md            nguồn + giấy phép của từng mô hình (bắt buộc)
+├── mo_hinh/            mô hình 3D Kenney (CC0) — ✅ đã tải, 453 file GLB
+├── linh_vat_goc/       7 ảnh nhân vật nền cyan — ✅ đã sinh
+├── linh_vat_moi/       7 ảnh PNG nền trong suốt — ✅ đã xoá nền
+├── anh_minh_hoa_goc/   10 ảnh minh họa nền cyan — ✅ đã sinh
+├── anh_minh_hoa/       10 ảnh minh họa PNG nền trong suốt — ✅ đã xoá nền
+├── anh_mau/            ảnh tham chiếu bố cục (thi-tran-mau.png) — ✅ đã có
+├── output/             ảnh xuất ra (thi-tran-*.png, auto-*.png, can-cu-*.png)
+├── chay.cmd            double-click để chạy server
+└── tools/
+    ├── serve.mjs       server tĩnh (thay cho python -m http.server)
+    ├── check-town.cjs  tự kiểm tra: chụp 4 kiểu + bắt lỗi console
+    ├── check-auto.cjs  tự kiểm tra Bước 9: tự chạy + quay màn hình
+    ├── gen-nhan-vat.mjs     sinh 7 ảnh nhân vật (MiniMax Image-01)
+    ├── gen-anh-minh-hoa.mjs sinh 10 ảnh minh họa (MiniMax Image-01)
+    ├── xoa-nen.cjs     xoá nền cyan + chuẩn hoá tỉ lệ (không cần Python)
+    ├── xem-anh.cjs     xem nhiều ảnh PNG đặt cạnh nhau
+    ├── xem-mo-hinh.cjs render mô hình Kenney ra ảnh để chọn
+    └── thay-khoi.cjs   thay một khối code giữa 2 mốc trong index.html
+```
+
+Trong thị trấn có **7 công trình** — mỗi phòng một ngôi nhà có bảng tên — và **một lâu đài Claude Code ở giữa**:
+
+| Công trình | Phòng trong `marketing-ai-agent/` | Trạng thái |
+|---|---|---|
+| Nghiên cứu | `agents/nghien-cuu/` | ✅ đã có — **đã dựng trong thị trấn** |
+| Viết bài | `agents/viet-bai/` | ✅ đã có — **đã dựng** |
+| Kiểm duyệt | `agents/kiem-duyet/` | ✅ đã có — **đã dựng** |
+| Đăng Facebook | `agents/dang-facebook/` | ✅ đã có — **đã dựng** |
+| Đo số liệu | `agents/do-so-lieu/` | ✅ đã có — **đã dựng nhà** (chỉ đọc số liệu) |
+| Trả lời comment | `agents/tra-loi-comment/` | ✅ đã có — **đã dựng nhà** (chỉ soạn nháp) |
+| Chợ trái cây | (cửa hàng TONY FRUIT — trang trí) | ⬜ — **đã dựng nhà** |
+
+---
+
+## 2. Cần cài gì trước
+
+| Cần | Trạng thái máy này | Ghi chú |
+|---|---|---|
+| **Claude Code** | ✅ có | Mở trong thư mục `phongh-town/` |
+| **Node.js** | ✅ có (`C:\Program Files\nodejs\node.exe`) | Dùng để chạy `tools/serve.mjs` |
+| **Three.js** | ✅ **đã nằm trong `vendor/`** | Không cần mạng, không cần npm install |
+| **Mô hình 3D CC0** | ✅ **đã tải** | 4 bộ Kenney trong `mo_hinh/` (453 model GLB) |
+| **Ảnh tham chiếu** | ✅ **đã có** | `anh_mau/thi-tran-mau.png` |
+| **7 ảnh nhân vật** | ✅ **đã có** | `linh_vat_moi/*.png`, nền trong suốt 1024×1024 |
+| **Sinh ảnh minh họa (Bước 6)** | ✅ có | MiniMax Image-01 qua `api.minimax.io` (key có sẵn trong biến môi trường) |
+| **Xoá nền** | ✅ đã xử lý xong | Không cần Python — xem mục 4 |
+| **ffmpeg** | ✅ có | Dùng nếu cần ghép video |
+
+---
+
+## 3. Mô hình 3D miễn phí (giấy phép CC0) — ✅ đã tải
+
+| Thư mục | Bộ gốc | Số model |
+|---|---|---|
+| `mo_hinh/CityKitSuburban/` | Kenney — City Kit (Suburban) | 40 GLB |
+| `mo_hinh/CityKitCommercial/` | Kenney — City Kit (Commercial) | 41 GLB |
+| `mo_hinh/NatureKit/` | Kenney — Nature Kit (kèm 1316 ảnh isometric dựng sẵn) | 329 GLB |
+| `mo_hinh/MiniCharacters1/` | Kenney — Mini Characters 1 (nhân vật 3D dự phòng) | 43 GLB |
+
+**CC0 nghĩa là gì:** public domain — dùng thương mại, sửa đổi, không cần xin phép, **không bắt buộc ghi nguồn**. Chi tiết trong `NGUON.md`.
+
+**KayKit không dùng được:** itch.io chặn tải tự động (cần CSRF token + POST). Đã thay bằng Kenney — cùng giấy phép CC0, còn nhiều hơn.
+
+⚠️ **Đừng để Claude Code xoá hay ghi đè thư mục `mo_hinh/`** — tải lại mất thời gian. Nội quy của `phongh-town/CLAUDE.md` đã ghi rõ điều này.
+
+---
+
+## 4. Ảnh nhân vật — ✅ đã tạo xong (không cần Python)
+
+7 ảnh đã có sẵn trong `linh_vat_moi/*.png`: nền trong suốt, 1024×1024, nhân vật cao 72% khung, đã cân bằng màu và chuẩn hoá cùng tỉ lệ.
+
+**Nếu bạn muốn sinh lại**, đọc bảng nền trong `CAU-LENH.md` mục Bước 0 — nền **cyan (#00FFFF)** là bắt buộc. Lý do đã thử và bị loại:
+
+| Nền | Kết quả |
+|---|---|
+| ❌ Magenta | MiniMax dịu thành hồng → xoá nền ăn mất bụng và má nhân vật (cùng họ màu hồng) |
+| ❌ Trắng | MiniMax cho ra backdrop kem ấm, không phân biệt được với lông bé |
+| ❌ Xanh lá | MiniMax hắt màu xanh lên toàn thân |
+| ✅ **Cyan** | Nền phẳng, hue 165–210 cách xa mọi màu trên nhân vật, xoá sạch |
+
+Cách xoá nền đã dùng (không cần Python, không cần `rembg`): **flood-fill từ viền ảnh** — chỉ xoá pixel có hue 165–215 **và** liên thông với viền. Nhờ điều kiện liên thông, má hồng trên mặt và khăn burgundy không bị đụng.
+
+Script dùng để sinh & xử lý: xem `CAU-LENH.md` mục Bước 0.
+
+---
+
+## 5. Thị trấn 4 kiểu (Bước 1) — ✅ đã dựng
+
+`index.html` là **một file duy nhất** chứa cả 4 kiểu. Three.js nằm trong `vendor/` nên **không cần mạng** khi mở.
+
+| Nút | Kiểu | Mô tả |
+|---|---|---|
+| 🏝️ | **Đảo bay** | Đảo nổi có vành hồng pastel, đường cầu vông 7 màu chạy vòng quanh, cây + đá + mây. **Giống ảnh mẫu nhất.** |
+| 🧱 | **Khối xếp hình** | Nền vườn xếp thành khối, mỗi phòng đứng trên bệ 3×3 khối màu, đường cầu vông xếp bằng khối, xung quanh là đường chân trời khối màu |
+| 🗺️ | **Bản đồ giấy** | Tờ giấy nằm trên bàn gỗ, có lưới + đường đồng mức vẽ tay, đường cầu vông vẽ thẳng trên giấy, dấu X ở góc |
+| 🌕 | **Căn cứ mặt trăng** ⭐ | **Bản "chuyên nghiệp"** — mặt trăng, **Trái Đất trên bầu trời**, các phòng ban **mở ra nhìn thấy bên trong** (bàn ghế, phòng họp, phòng sếp). Camera **phối cảnh** thay vì isometric. |
+
+**Chi tiết đã có:**
+
+- 7 ngôi nhà — Nghiên cứu, Viết bài, Kiểm duyệt, Đăng Facebook, Đo số liệu, Trả lời comment, Chợ trái cây
+- Bảng tên **lơ lửng trên mái**, vẽ bằng canvas nên hiện đúng tiếng Việt có dấu, và **không bị nhà khác che** (`depthTest: false`)
+- Lâu đài **Claude Code** ở giữa: tháp giữa + 4 tháp góc, mái tím, cờ tên
+- Đổi kiểu **mượt** — camera bay tới vị trí mới, không bị cắt
+- Điều khiển: kéo = xoay · lăn = phóng to · chuột phải = dời · tự xoay chậm
+- Phím tắt: `1` `2` `3` đổi kiểu, `R` bật/tắt tự xoay
+- Trang có **hộp báo lỗi** ở đáy nếu WebGL/model lỗi — không trắng trơn
+
+Ảnh chụp 3 kiểu nằm ở `output/thi-tran-dao.png`, `thi-tran-xep.png`, `thi-tran-giay.png`.
+
+---
+
+## 5c. Căn cứ mặt trăng — bản "chuyên nghiệp" ⭐
+
+Kiểu thứ 4, dựng theo yêu cầu: **căn cứ trên mặt trăng, nhìn về Trái Đất, các phòng ban mở ra nhìn thấy bên trong** — sắp xếp theo mẫu "văn phòng AI": **sàn lục giác nối cầu, mỗi sàn một phòng ban**.
+
+**Bố cục:**
+
+| Thứ | Chi tiết |
+|---|---|
+| Mặt trăng | Bụi xám, 5 hố tròn, 30 cục đá Kenney (tô xám lại), 10 ngọn núi thấp ở chân trời, tàu đáp, đài ăng-ten |
+| Bầu trời | **Trái Đất** vẽ bằng canvas (đại dương xanh, châu lục xanh/nâu, mây trắng, băng cực) + **1.400 ngôi sao** |
+| Sàn giữa | **Phòng sếp** (R=13) — bàn sếp, ghế cao, quả cầu Trái Đất trên bàn, **hình chiếu hologram xanh lục** xoay tròn |
+| 8 sàn vệ tinh | 7 phòng ban + **phòng họp**, xếp vòng quanh ở **độ cao khác nhau** (7,8 → 10,4), mỗi sàn có lan can, 3 đèn cột, bàn ghế, cây Kenney |
+| Cầu nối | **8 cầu** nối các sàn vệ tinh với nhau (dốc theo độ cao) + **3 cầu** vào sàn giữa |
+| Vòm kính | Phòng họp có vòm kính trong suốt |
+
+**Sàn lục giác:** mặt sàn gỗ, viền thép, thân dưới tối có **dải phát sáng xanh**, lan can 6 cạnh (cạnh nào có cầu nối thì chừa cửa ở giữa), 3 đèn cột có quầng sáng ấm, bảng tên lơ lửng phía trên.
+
+**Nội thất từng phòng** (dựng thủ công vì Kenney không có bàn ghế):
+
+| Phòng | Có gì |
+|---|---|
+| Nghiên cứu | Bàn dài + 2 ghế, **kính viễn thông**, giá sách, bảng biểu đồ |
+| Viết bài | Bàn + ghế, màn hình, đèn bàn, cây xanh, chồng giấy |
+| Kiểm duyệt | Bàn 6 người, 2 đèn, bảng theo dõi, màn hình |
+| Đăng Facebook | Bàn + ghế, màn hình, **đèn vòng**, tủ, cây |
+| Đo số liệu | Bàn + ghế, **màn hình lớn treo tường**, **tủ server** có đèn nhấp nháy, giá sách |
+| Trả lời comment | 2 bàn + 2 ghế, 2 màn hình, 2 đèn, bảng hộp thư |
+| Chợ trái cây | Quầy gỗ, 3 thùng trái cây, kệ, cây, **biển chỉ dẫn Kenney** |
+| **Phòng họp** | Bàn họp bầu dục + **6 ghế**, màn hình lớn, bảng trắng, cây |
+| **Phòng sếp** | Bàn sếp + ghế cao, **quả cầu Trái Đất**, màn hình, giá sách, cây, đèn |
+
+**Kỹ thuật đáng ghi nhớ:**
+
+- Camera **phối cảnh** riêng cho kiểu này (`camPers`), 3 kiểu cũ giữ camera isometric (`camIso`). Đổi qua `controls.object = camera` — OrbitControls tự tính lại theo loại camera.
+- Bầu trời vẽ bằng **2 lượt render**: `sceneBG` (sao + Trái Đất) trước, `clearDepth()`, rồi mới vẽ thị trấn. Nhóm bầu trời được **đặt lại theo camera mỗi khung hình** (`skyGroup.quaternion.copy(camera.quaternion)`) nên Trái Đất luôn nằm đúng góc trên bầu trời.
+- Với camera **orthographic**, mặt đất phẳng **luôn phủ kín khung hình** — không thấy trời. Muốn thấy chân trời thì phải dùng camera phối cảnh.
+- Mô hình Kenney tải về bằng `GLTFLoader` (`vendor/addons/loaders/`), chuẩn hoá chiều cao bằng `canCao()`, đổi màu bằng `layMau()`.
+- **Bảng tên tự chỉnh cỡ theo khoảng cách camera** mỗi khung hình (`BANG_CAN_CU`) → sàn ở xa vẫn đọc được tên.
+- Bé đi theo **đường gấp khúc** (`diemPolyline`) qua cầu nối, không còn đi theo đường tròn. Chợ trái cây giao việc về Nghiên cứu thì **đi ngang qua sàn Phòng họp**.
+
+---
+
+## 5d. Nhà thật Kenney (Bước 5) — ✅ đã dựng
+
+3 kiểu isometric không còn nhà dựng bằng khối nữa — mỗi phòng dùng **một kiểu nhà thật** trong bộ City Kit (Suburban), CC0:
+
+| Phòng | Mô hình |
+|---|---|
+| Nghiên cứu | `building-type-a` |
+| Viết bài | `building-type-c` |
+| Kiểm duyệt | `building-type-e` |
+| Đăng Facebook | `building-type-g` |
+| Đo số liệu | `building-type-q` |
+| Trả lời comment | `building-type-s` |
+| Chợ trái cây | `building-type-m` |
+
+- **Mái tô màu phòng:** mái xanh của Kenney được đổi sang màu của từng phòng bằng `toMauMai()` (đọc texture → tìm pixel xanh lá → thay bằng màu phòng, giữ nguyên tường trắng và cửa sổ).
+- **Chuẩn hoá theo bề ngang**, không theo chiều cao: nhà Kenney có tỉ lệ rất khác nhau (có cái thấp và rất rộng) — chuẩn hoá theo chiều cao sẽ làm nhà rộng đè lên nhà bên cạnh.
+- Không tải được mô hình nào thì tự động quay về nhà khối (không để trống).
+- Bảng đầy đủ mô hình đang dùng + giấy phép: [`NGUON.md`](NGUON.md).
+
+---
+
+## 5b. Nhân vật đi làm việc (Bước 7 + 8) — ✅ đã dựng
+
+7 bé trong `linh_vat_moi/` đã vào thị trấn, mỗi bé **một vòng lặp riêng** (chu kỳ 31 giây, lệch pha nhau nên không đồng loạt):
+
+| Trạng thái | Thời gian | Biểu hiện |
+|---|---|---|
+| `đang bận việc` | 15s | Đứng trước cửa phòng, **nhãn "đang bận việc" trên đầu**, nhún nhẹ |
+| `đi giao việc` | 5,5s | **Cầm gói việc** (hộp cam, ruy băng đỏ), bước ra đường cầu vông, chạy vòng sang phòng kế tiếp |
+| `giao xong` | 2,5s | Đứng trước phòng kế tiếp, giao gói việc |
+| `quay về` | 5,5s | Đi vòng theo đường cầu vông về phòng mình |
+| `nghỉ` | 2,5s | **Ngồi xuống**, cầm **ly matcha** |
+
+- Thứ tự đúng như video: Nghiên cứu → Viết bài → Kiểm duyệt → Đăng Facebook → Đo số liệu → Trả lời comment → Chợ trái cây → quay lại Nghiên cứu
+- **Bong nói** — mỗi lúc **chỉ một bé** nói, 8 câu vui có sẵn, bong nói luôn nổi lên trên (không bị nhà che)
+- **Góc màn hình ghi nhớ quy trình mỗi phòng** — bảng "QUY TRÌNH TỪNG PHÒNG", lấy từ `CLAUDE.md` của từng phòng
+- Bé là **Sprite billboard** → luôn quay mặt về người xem; có **bóng tròn dưới chân**
+- Bảng tên mỗi phòng có **ảnh tròn nhỏ** của bé (cắt từ ảnh gốc, vẽ bằng canvas)
+- Ở 3 kiểu isometric bé đi theo **đường cầu vông**; ở căn cứ mặt trăng bé đi theo **cầu nối** giữa các sàn
+
+Ảnh chụp: `output/nhan-vat-1..4.png` (chuỗi cử động) và `output/nhan-vat-noi.png` (bong nói).
+
+---
+
+## 5e. Ảnh minh họa isometric (Bước 6) — ✅ đã dựng
+
+10 ảnh minh họa trong `anh_minh_hoa/` (nền trong suốt, 1024×1024), sinh bằng MiniMax Image-01 rồi xoá nền cyan:
+
+`nghien-cuu` (bàn + kính lúp + sách) · `viet-bai` (bàn viết + bút) · `kiem-duyet` (bảng kiểm + con dấu) · `dang-facebook` (điện thoại + trái tim) · `do-so-lieu` (biểu đồ cột) · `tra-loi-comment` (bong bóng chat) · `cho-trai-cay` (sạp trái cây) · `vao-cua-thi-tran` (cổng chào) · `hop-qua` (giỏ quà) · `xe-giao-hang` (xe giao hàng)
+
+**Đặt ở đâu:**
+- 3 kiểu isometric: mỗi phòng một ảnh đứng ở điểm giữa giữa hai nhà, cổng chào ở mép trước đảo bay
+- Căn cứ mặt trăng: cổng chào + xe giao hàng + giỏ quà trên mặt trăng quanh căn cứ
+
+Xem tất cả ảnh đặt cạnh nhau: `output/anh-minh-hoa.png`.
+
+---
+
+## 5f. Tự chạy + quay màn hình (Bước 9) — ✅ đã dựng
+
+| Việc | Cách dùng |
+|---|---|
+| **Tự chạy** | Thêm `#auto` vào link (<http://localhost:3421/#dao/auto>) hoặc bấm nút **▶️ Tự chạy** |
+| Camera | Một vòng 58 giây, ghé từng phòng **theo thứ tự làm việc**, mỗi phòng dừng một nhịp |
+| Sáng → chiều → tối | Nền trời + màu nắng + độ sáng đổi dần; tới tối thì **quầng sáng ấm bật ở từng phòng** |
+| **Quay màn hình** | Nút **⏺️ Quay màn hình** → tự bật luôn chế độ tự chạy, **ẩn các nút khác**, hiện **⏹️ Dừng quay** + đồng hồ |
+| Lưu video | Bấm Dừng quay → `phongh-town.webm` tự tải về máy |
+
+Góc nhìn khi tự chạy: 3 kiểu isometric thì camera **đứng giữa lâu đài và nhà, nhìn ra ngoài** (thấy mặt trước căn nhà, không bị lâu đài che); căn cứ mặt trăng thì camera đứng ngoài nhìn vào.
+
+Đổi sang MP4 để đăng Facebook: `ffmpeg -i phongh-town.webm -c:v libx264 -pix_fmt yuv420p -crf 20 phongh-town.mp4`
+
+Kiểm tra tự động: `node tools\check-auto.cjs`.
+
+---
+
+## 6. Chạy thị trấn
+
+Máy này không có Python, nên dùng server đi kèm:
+
+```
+cd D:\MCP GOOGLE\marketing-ai-agent\phongh-town
+node tools\serve.mjs
+```
+
+→ <http://localhost:3421/>
+
+Hoặc double-click **`chay.cmd`**.
+
+Chạy nền (để không kẹt terminal):
+
+```
+Start-Process node -ArgumentList "tools\serve.mjs" -WorkingDirectory "D:\MCP GOOGLE\marketing-ai-agent\phongh-town" -WindowStyle Hidden
+```
+
+**Không mở trực tiếp file `index.html` bằng chuột phải.** Trình duyệt chặn tải `.glb/.gltf` và texture qua giao thức `file://`, Three.js cũng không chạy được từ `file://` — sẽ chỉ ra dòng *"Chưa tải được mô hình trong thư mục mo_hinh"*. Đó chính là lỗi trong video, và `CAU-LENH.md` có sẵn câu lệnh xử lý.
+
+**Tự kiểm tra sau khi sửa code** (server phải đang chạy):
+
+```
+node tools\check-town.cjs
+```
+
+→ chụp 3 kiểu vào `output/`, in ra số lỗi console (hiện tại: **0 lỗi**).
+
+---
+
+## 7. Ảnh minh họa (Bước 6)
+
+Video lấy ảnh thật từ **Pexels** rồi nhờ Claude Code vẽ lại theo phong cách isometric 3D, nền trong suốt, đúng tông màu của thị trấn.
+
+Với TONY FRUIT, các ảnh nên có: **hộp trái cây, giỏ quà Tết, xe giao hàng, khách hàng nhận hàng, sạp chợ**. Nguồn ảnh miễn phí: Pexels, Unsplash, Pixabay.
+
+---
+
+## 8. Quay video (Bước 9)
+
+Sau khi có nút **"Quay màn hình"**:
+- Video lưu về máy (WebM).
+- Muốn định dạng MP4 để đăng Facebook/TikTok → ghép bằng ffmpeg:
+
+```
+ffmpeg -i output/quay.webm -c:v libx264 -pix_fmt yuv420p -crf 20 output/quay.mp4
+```
+
+(Đường dẫn ffmpeg trên máy này: `C:\Users\IT-S\AppData\Local\Temp\phimsub-tools\ff\node_modules\ffmpeg-static\ffmpeg.exe`)
+
+Facebook đăng video dạng ngang rất ghét — **xuất ngang** (khung 16:9) sẽ đăng tốt hơn dọc, nhưng dọc thì đạt reach cao hơn. Thử cả hai.
+
+---
+
+## 9. Thời gian
+
+| Lần | Thời gian |
+|---|---|
+| Lần đầu (còn làm quen) | ~2 buổi |
+| Lần sau (đã có sẵn mô hình + ảnh) | ~1 tiếng rưới, trong đó Claude Code chạy ~1 tiếng |
+
+---
+
+## 10. Lỗi thường gặp
+
+| Triệu chứng | Nguyên nhân | Xử lý |
+|---|---|---|
+| "Chưa tải được mô hình trong thư mục mo_hinh" | Mở bằng `file://` thay vì qua server | Chạy `node tools/serve.mjs`, mở `http://localhost:3421/` |
+| Thị trấn trắng trơn | Mô hình trong `mo_hinh/` sai đường dẫn tương đối | Dán lỗi vào Claude Code, dùng câu lệnh ở phụ lục `CAU-LENH.md` |
+| Cửa sổ 404 khi tải `.glb` | `serve.mjs` chưa có MIME `.glb` | Đã thêm sẵn trong `tools/serve.mjs` — hãy dùng file này, đừng dùng server khác |
+| Mô hình bị "bay" mất | Sai thang đơn vị (glTF dùng mét, Three.js thường px) | Nhờ Claude Code scale lại |
+| Ảnh nhân vật có nền đen | Ảnh PNG trong suốt bị chuyển thành JPG | Đổi lại đuôi `.png` |
+| Không xoá được nền | Không có Python | Xem mục 4, cách 2 |
+
+---
+
+## 11. Sau khi xong
+
+Thị trấn này là **tài sản nội dung** của bạn: dùng làm ảnh minh họa cho bài đăng fanpage, làm nền video, làm poster. Ảnh chụp từ thị trấn **được bán thoải mái** — mô hình đều CC0, ảnh bạn tự tạo.
+
+Muốn thay ảnh chụp thị trấn vào bài đăng fanpage → lưu ảnh vào `content/anh/`, rồi chạy phòng `dang-facebook` như đã hướng dẫn ở `HUONG-DAN-DANG-BAI-FACEBOOK.md`.
+
+---
+
+**Nguồn:** video "Hướng dẫn chi tiết xây dựng PhongH Town 3D" của <https://www.tiktok.com/@_solouniverse> — câu lệnh trong `CAU-LENH.md` lấy nguyên văn từ video, chỉ đổi tên phòng cho khớp đội agent của bạn.
