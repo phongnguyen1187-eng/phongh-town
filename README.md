@@ -4,6 +4,10 @@ Xây **một thị trấn isometric 3D chạy trong trình duyệt**, mỗi côn
 
 Tài liệu này bám theo video hướng dẫn (9 bước, có câu lệnh sẵn). Toàn bộ câu lệnh nằm ở **[`CAU-LENH.md`](CAU-LENH.md)** — copy-paste, không phải gõ lại.
 
+**Xem trực tiếp trên mạng (không cần chạy server):** <https://phongnguyen1187-eng.github.io/phongh-town/> — căn cứ mặt trăng: <https://phongnguyen1187-eng.github.io/phongh-town/#cangcu> · tự chạy: <https://phongnguyen1187-eng.github.io/phongh-town/#cangcu/auto>
+
+Thư mục này là một repo Git nối với <https://github.com/phongnguyen1187-eng/phongh-town>. Repo chỉ chứa thị trấn; các định dạng mô hình không dùng (FBX/OBJ/DAE/STL), ảnh xem trước, ảnh gốc và `output/` được loại bằng `.gitignore` (xem mục 5g).
+
 ---
 
 ## 1. Bạn sẽ có gì
@@ -239,6 +243,22 @@ Góc nhìn khi tự chạy: 3 kiểu isometric thì camera **đứng giữa lâu
 Đổi sang MP4 để đăng Facebook: `ffmpeg -i phongh-town.webm -c:v libx264 -pix_fmt yuv420p -crf 20 phongh-town.mp4`
 
 Kiểm tra tự động: `node tools\check-auto.cjs`.
+
+---
+
+## 5g. Xem trên mạng bằng GitHub Pages — ✅ đã bật
+
+Thư mục này là một repo Git nối với <https://github.com/phongnguyen1187-eng/phongh-town> (public), GitHub Pages phục vụ từ nhánh `main`, thư mục gốc.
+
+| Việc | Cách làm |
+|---|---|
+| Link xem | <https://phongnguyen1187-eng.github.io/phongh-town/> · `#cangcu` (văn phòng) · `#dao` · `#xep` · `#giay` · `#cangcu/auto` (tự chạy) |
+| Đẩy thay đổi mới | `git add -A` → `git commit -m "..."` → `git push` (trong thư mục `phongh-town`) → Pages tự build lại sau ~1 phút |
+| Lấy bản mới từ GitHub | `git pull` |
+
+Trang dùng đường dẫn tương đối (`./vendor/...`) và `.nojekyll` nên chạy nguyên vẹn từ thư mục con của Pages, không cần server.
+
+`.gitignore` loại những thứ trang không dùng: định dạng FBX/OBJ/DAE/STL, thư mục `Previews/`, `NatureKit/Isometric`, `NatureKit/Side`, ảnh gốc (`linh_vat_goc/`, `anh_minh_hoa_goc/`, `anh_mau/`) và `output/`. Repo còn ~27 MB / 518 file. Máy này chưa có Git trong PATH — dùng bản portable tại `C:\Users\IT-S\AppData\Local\Programs\MinGit\cmd\git.exe`.
 
 ---
 
