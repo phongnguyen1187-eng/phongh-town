@@ -199,12 +199,26 @@ const server = http.createServer((req, res) => {
   }
 
   if (duong.endsWith('/api/it-mang') && req.method === 'GET') {
-    // số liệu kiểm tra mạng theo điểm (VP212, VP19MCT…) do tools/it-kiem-soat-mang.mjs ghi
+    // mỗi điểm mạng (VP212, VP19MCT…) một file reports/it-mang-<MA>-<ngày>.json — lấy bản mới nhất mỗi điểm
     try {
       const dir = path.join(GOC_DU_AN, 'reports');
-      const f = fs.readdirSync(dir).filter((x) => /^it-mang-\d{4}-\d{2}-\d{2}\.json$/.test(x)).sort().pop();
-      if (!f) return traJson(res, 200, { mang: [], dichVuChung: null });
-      return traJson(res, 200, JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
+      const fs2 = fs.readdirSync(dir);
+      const moiNhat = {};
+      for (const f of fs2) {
+        const m = f.match(/^it-mang-([A-Z0-9]+)-(\d{4}-\d{2}-\d{2})\.json$/);
+        if (m && (!moiNhat[m[1]] || m[2] >= moiNhat[m[1]][0])) moiNhat[m[1]] = [m[2], f];
+      }
+      const ds = []; let dichVuChung = null; let luc = '';
+      for (const [, [, f]] of Object.entries(moiNhat)) {
+        try {
+          const j = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+          if (!ds.some((x) => x.ma === j.ma)) ds.push(j);
+          if (j.luc && j.luc > luc) luc = j.luc;
+          if (j.dichVuChung) dichVuChung = j.dichVuChung;
+        } catch {}
+      }
+      ds.sort((a, b) => String(a.ma).localeCompare(String(b.ma)));
+      return traJson(res, 200, { luc, ngay: String(luc).slice(0, 10), mang: ds, dichVuChung });
     } catch { return traJson(res, 200, { mang: [], dichVuChung: null }); }
   }
 

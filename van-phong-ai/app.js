@@ -494,7 +494,7 @@ function veItMang() {
   }).join('');
   const dv = d.dichVuChung;
   const khoiDv = dv ? `<div class="da-khung"><h5>DỊCH VỤ DÙNG CHUNG</h5><div class="da-giua">Website tonyfruit.vn: HTTP ${esc(dv.website?.http ?? 'lỗi')}${dv.website?.certHetHan ? ` · chứng chỉ hết hạn ${esc(String(dv.website.certHetHan).slice(0, 16))}` : ''} · SQL 192.168.1.245: ${(dv.sql || []).map((s) => `cổng ${s.port} ${s.ok ? 'mở' : 'đóng'}`).join(' · ')}</div></div>` : '';
-  el.innerHTML = `<div class="da-giua" style="margin-bottom:10px">Kiểm tra lúc ${esc(String(d.luc || '').replace('T', ' ').slice(0, 16))} UTC · nguồn <code>reports/it-mang-${esc(d.ngay || '')}.json</code> · chạy lại: <code>node tools\\it-kiem-soat-mang.mjs</code></div>` + the + khoiDv;
+  el.innerHTML = `<div class="da-giua" style="margin-bottom:10px">Kiểm tra lúc ${esc(String(d.luc || '').replace('T', ' ').slice(0, 16))} UTC · mỗi điểm mạng một file riêng <code>reports/it-mang-&lt;MA&gt;-${esc(d.ngay || '')}.json</code> · chạy lại: <code>node tools\\it-kiem-soat-mang.mjs --mang=VP212</code> hoặc <code>--mang=VP19MCT</code></div>` + the + khoiDv;
 }
 
 /* markdown -> HTML gọn để đọc báo cáo trong app (tiêu đề, gạch đầu dòng, bảng, in đậm) */

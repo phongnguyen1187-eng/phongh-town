@@ -111,11 +111,22 @@ export const KICH_BAN = [
 ];
 export function chonKichBan(text) {
   const t = String(text).toLowerCase();
-  return KICH_BAN.find((kb) => kb.tuKhoa.test(t)) || KICH_BAN[KICH_BAN.length - 1];
+  const kb = KICH_BAN.find((k) => k.tuKhoa.test(t)) || KICH_BAN[KICH_BAN.length - 1];
+  // IT kiểm tra theo từng điểm mạng (VP212, VP19MCT) — báo cáo riêng từng nơi
+  const ma = (t.match(/vp212|vp19mct/) || [])[0];
+  if (kb.dauRa === 'bao-cao-it.md' && ma) {
+    const ten = ma.toUpperCase();
+    return {
+      ...kb,
+      dauRa: `IT_KIEM_TRA_${ten}.md`,
+      viec: [{ phong: 'it', ten: `Kiểm tra hệ thống IT — ${ten}`, buoc: [['Read', `reports/it-mang-${ten}-*.json`], ['Bash', `kiểm tra mạng ${ten}`], ['Write', `IT_KIEM_TRA_${ten}.md`]] }],
+    };
+  }
+  return kb;
 }
 export const DS_AUTO = [
   'Soạn báo cáo tuần về bán hàng',
   'Viết bài đăng fanpage về trái cây theo mùa',
   'Trả lời comment hôm nay',
-  'Kiểm tra thiết bị mạng và hệ thống công ty',
+  'Kiểm tra hệ thống IT VP212',
 ];
