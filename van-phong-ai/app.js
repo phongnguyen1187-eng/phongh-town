@@ -443,8 +443,19 @@ function veDuAn() {
   }
   $('da-soliu').innerHTML = sl;
 
-  // Tài liệu
-  $('da-tailieu').innerHTML = `<table class="da-bang"><thead><tr><th>FILE</th><th>LOẠI</th><th>KB</th><th>NGÀY</th></tr></thead><tbody>${d.taiLieu.map((t) => `<tr><td>${esc(t.duongDan)}</td><td>${esc(loaiTen[t.loai] || t.loai)}</td><td>${t.kb}</td><td>${esc(t.luc.slice(0, 10))}</td></tr>`).join('') || '<tr><td colspan="4" class="da-giua">Chưa có tài liệu.</td></tr>'}</tbody></table>`;
+  // Tài liệu (bấm vào dòng để đọc nội dung file thật)
+  $('da-tailieu').innerHTML = `<table class="da-bang"><thead><tr><th>FILE</th><th>LOẠI</th><th>KB</th><th>NGÀY</th></tr></thead><tbody>${d.taiLieu.map((t) => `<tr class="da-mo" data-file="${esc(t.duongDan)}"><td>${esc(t.duongDan)}</td><td>${esc(loaiTen[t.loai] || t.loai)}</td><td>${t.kb}</td><td>${esc(t.luc.slice(0, 10))}</td></tr>`).join('') || '<tr><td colspan="4" class="da-giua">Chưa có tài liệu.</td></tr>'}</tbody></table><div id="da-xem"></div>`;
+}
+
+async function xemTaiLieu(dd) {
+  const kh = $('da-xem');
+  if (!kh) return;
+  kh.innerHTML = `<div class="da-giua">Đang đọc ${esc(dd)}…</div>`;
+  try {
+    const j = await (await fetch('./api/tai-lieu?file=' + encodeURIComponent(dd))).json();
+    kh.innerHTML = `<div class="da-khung"><h5>${esc(dd)}</h5><pre class="da-noi-dung">${esc(j.loi || j.noiDung || '')}</pre></div>`;
+    kh.scrollIntoView({ block: 'nearest' });
+  } catch (e) { kh.innerHTML = `<div class="da-giua">Lỗi đọc file: ${esc(e.message)}</div>`; }
 }
 
 async function moDuAn() {
@@ -459,6 +470,7 @@ async function moDuAn() {
 }
 $('nut-du-an').onclick = moDuAn;
 $('da-dong').onclick = () => $('du-an').classList.remove('hien');
+$('da-tailieu').onclick = (e) => { const tr = e.target.closest('tr[data-file]'); if (tr) xemTaiLieu(tr.dataset.file); };
 document.querySelectorAll('.da-tab button').forEach((b) => {
   b.onclick = () => {
     document.querySelectorAll('.da-tab button').forEach((x) => x.classList.toggle('chon', x === b));

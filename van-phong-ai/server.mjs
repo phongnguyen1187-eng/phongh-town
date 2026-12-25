@@ -169,6 +169,15 @@ const server = http.createServer((req, res) => {
     try { return traJson(res, 200, docDuAn()); } catch (e) { return traJson(res, 500, { loi: e.message }); }
   }
 
+  if (duong.endsWith('/api/tai-lieu') && req.method === 'GET') {
+    const dd = String(u.searchParams.get('file') || '');
+    const abs = path.normalize(path.join(GOC_DU_AN, dd));
+    const trongThuMuc = ['research', 'content', 'reports'].some((d) => abs.startsWith(path.join(GOC_DU_AN, d) + path.sep));
+    if (!dd || !trongThuMuc || !fs.existsSync(abs) || !fs.statSync(abs).isFile()) return traJson(res, 404, { loi: 'Không có file: ' + dd });
+    const nd = fs.readFileSync(abs, 'utf8');
+    return traJson(res, 200, { file: dd, noiDung: nd.length > 200000 ? nd.slice(0, 200000) + '\n… (file dài, đã cắt)' : nd });
+  }
+
   if (duong.endsWith('/api/ket-noi') && req.method === 'GET') {
     docKetNoi().then((d) => traJson(res, 200, d)).catch((e) => traJson(res, 500, { loi: e.message }));
     return;
