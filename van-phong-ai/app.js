@@ -421,8 +421,11 @@ function veDuAn() {
   const gan = d.viec.slice(0, 7).map((v) => `<div class="da-dong"><span class="cham" style="background:${(DOI_MAP[v.phong] || {}).mauCss || '#888'}"></span><span class="ten">${esc(v.ten)}</span><span class="ngay">${esc(v.ngay || '')}</span></div>`).join('')
     || '<div class="da-giua">Chưa có việc nào. Các việc hiện ra từ file thật trong research/, content/, reports/.</div>';
   const hd = S.hoatDong.slice(0, 6).map((l) => `<div class="da-dong"><span class="cham" style="background:#ffc857"></span><span class="ten">[${esc(l.ten)}] ${esc(l.noiDung)}</span><span class="ngay">${esc(l.gio)}</span></div>`).join('');
+  const it = d.it;
+  const khoiIt = it ? `<div class="da-khung" style="margin-bottom:12px"><h5>PHÒNG IT · HẠ TẦNG &amp; THIẾT BỊ</h5><div class="da-o" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px">${tile(it.suKienMang, 'SỰ KIỆN MẠNG')}${tile(it.suKien7Ngay, '7 NGÀY QUA')}${tile(it.canhBao7Ngay, 'CẢNH BÁO 7 NGÀY')}</div><div class="da-giua">Sự kiện cuối: ${esc(it.luc ? String(it.luc).slice(0, 10) : '—')} · Nguồn: shared/database.json (network-monitor) · đọc lúc ${esc(String(d.luc).slice(11, 16))} UTC</div></div>` : '';
   $('da-tongquan').innerHTML =
     `<div class="da-o">${tile(fan ? fan.fan ?? 0 : '—', 'FAN TRANG')}${tile(tong ? tong.bai : '—', 'BÀI ĐĂNG')}${tile(tong ? tong.camXuc : '—', 'CẢM XÚC')}${tile(tong ? tong.binhLuan : '—', 'BÌNH LUẬN')}${tile(d.soViecHomNay, 'VIỆC HÔM NAY')}${tile(canLam, 'CẦN LÀM')}</div>` +
+    khoiIt +
     `<div class="da-hai"><div class="da-khung"><h5>VIỆC GẦN ĐÂY</h5>${gan}</div><div class="da-khung"><h5>BƯỚC TIẾP THEO</h5><div class="da-giua">${esc(buocTiepTheo())}</div>${hd ? `<h5 style="margin-top:12px">HOẠT ĐỘNG THẬT (HOOK)</h5>${hd}` : ''}</div></div>`;
 
   // Kanban
