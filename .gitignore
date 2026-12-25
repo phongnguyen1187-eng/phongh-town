@@ -13,3 +13,8 @@ linh_vat_goc/
 anh_minh_hoa_goc/
 anh_mau/
 output/
+
+.vercel
+
+# dữ liệu chạy cục bộ của AGENT HQ (hook Claude Code ghi ra)
+van-phong-ai/du-lieu/

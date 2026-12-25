@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGENT HQ — Văn phòng 24/7</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>🏢</text></svg>">
+<style>
+:root{
+  --nen:#070812; --kinh:rgba(12,14,26,.88); --vien:#252a44;
+  --chu:#e8ecff; --chu-mo:#8a93b8;
+  --cy:#35e0ff; --hong:#ff5fa2; --xanh:#4ade80; --tim:#a78bfa; --vang:#ffc857;
+  --mono:"Cascadia Mono","Consolas","Courier New",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--nen);color:var(--chu);
+  font-family:"Segoe UI",system-ui,sans-serif;font-size:13px}
+button{font:inherit;color:inherit;cursor:pointer}
+#canh-3d{position:fixed;inset:0}
+#canh-3d canvas{display:block}
+
+/* ---- thanh trên ---- */
+#thanh-tren{position:fixed;top:0;left:0;right:0;height:54px;z-index:20;display:flex;align-items:center;gap:12px;
+  padding:0 16px;background:linear-gradient(#090a16 60%,rgba(9,10,22,0))}
+.brand{display:flex;align-items:center;gap:9px;margin-right:6px}
+.logo{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:16px;
+  background:linear-gradient(135deg,#8b5cf6,#22d3ee);color:#fff}
+.brand-ten{font-weight:800;letter-spacing:.08em;font-size:14px;line-height:1.1}
+.brand-phu{font-size:10.5px;color:var(--chu-mo)}
+.pill{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--vien);
+  background:rgba(12,14,26,.7);font-size:11px;letter-spacing:.06em;color:var(--chu-mo);white-space:nowrap}
+.pill b{color:var(--xanh)}
+.pill .cham{width:7px;height:7px;border-radius:50%;background:var(--xanh);box-shadow:0 0 8px var(--xanh)}
+.thong-so{display:flex;gap:6px;margin-left:auto}
+.o{min-width:86px;padding:3px 10px;border-radius:8px;border:1px solid var(--vien);background:rgba(12,14,26,.7);text-align:center}
+.o b{display:block;font-size:15px;line-height:1.15;color:var(--cy)}
+.o span{font-size:9px;letter-spacing:.08em;color:var(--chu-mo)}
+.o:nth-child(2) b{color:var(--tim)} .o:nth-child(3) b{color:var(--xanh)} .o:nth-child(4) b{color:var(--vang)}
+.gio{font-family:var(--mono);font-size:14px;letter-spacing:.05em;color:var(--hong);padding:4px 10px;border:1px solid #4a2440;border-radius:8px;background:rgba(30,12,26,.6)}
+.nut-nhom{display:flex;gap:6px}
+.nut-nhom button{padding:6px 11px;border-radius:8px;border:1px solid var(--vien);background:rgba(18,21,38,.85);font-size:12px;transition:.15s}
+.nut-nhom button:hover{border-color:var(--cy);color:var(--cy)}
+.nut-nhom button.bat{border-color:var(--xanh);color:var(--xanh);box-shadow:0 0 10px rgba(74,222,128,.25)}
+.nut-nhom button.quay{border-color:var(--hong);color:var(--hong)}
+
+/* ---- đội ngũ (trái) ---- */
+#bang-doi-ngu{position:fixed;left:12px;top:62px;bottom:96px;width:262px;z-index:15;overflow-y:auto;overflow-x:hidden;
+  padding:10px;border-radius:12px;border:1px solid var(--vien);background:var(--kinh);backdrop-filter:blur(6px)}
+#bang-doi-ngu .dau{display:flex;justify-content:space-between;align-items:baseline;font-size:10.5px;letter-spacing:.12em;color:var(--chu-mo);margin-bottom:8px}
+#bang-doi-ngu .dau b{color:var(--chu);font-size:11px;letter-spacing:.04em}
+.the-agent{--mau:#888;position:relative;margin-bottom:6px;padding:7px 9px 7px 11px;border-radius:9px;
+  border:1px solid var(--vien);border-left:3px solid var(--mau);background:rgba(16,18,32,.72);transition:.2s}
+.the-agent.dang-lam{border-color:var(--mau);background:rgba(24,27,48,.9);box-shadow:0 0 12px -4px var(--mau)}
+.the-agent.xong{border-color:#2f5c42;background:rgba(16,36,28,.55)}
+.the-agent .hang1{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.the-agent .ten{font-weight:700;font-size:12.5px;color:var(--mau)}
+.the-agent .ten .cham{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mau);margin-right:5px;vertical-align:1px}
+.the-agent .nhan{font-size:8.5px;letter-spacing:.08em;padding:2px 6px;border-radius:999px;border:1px solid var(--vien);color:var(--chu-mo);white-space:nowrap}
+.the-agent.dang-lam .nhan{border-color:var(--mau);color:var(--mau)}
+.the-agent.xong .nhan{border-color:var(--xanh);color:var(--xanh)}
+.the-agent .viec{font-size:11.5px;margin-top:4px;color:var(--chu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.the-agent .phu{font-family:var(--mono);font-size:10px;margin-top:2px;color:var(--chu-mo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---- trung tâm giám sát ---- */
+#trung-tam{position:fixed;top:60px;left:296px;right:12px;height:236px;z-index:14;display:flex;flex-direction:column;
+  border:1px solid var(--hong);border-radius:12px;background:rgba(10,11,24,.9);backdrop-filter:blur(6px);
+  box-shadow:0 0 26px -10px var(--hong),inset 0 0 24px rgba(255,95,162,.05);overflow:hidden}
+#trung-tam .tt-dau{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #3a2246;
+  font-size:11px;letter-spacing:.14em;color:var(--hong);font-weight:700}
+#trung-tam .tt-dau .cham{width:8px;height:8px;border-radius:50%;background:var(--hong);box-shadow:0 0 8px var(--hong)}
+#trung-tam .tt-dau .phai{margin-left:auto;font-family:var(--mono);letter-spacing:.05em;color:var(--cy);font-weight:400}
+.tt-than{flex:1;display:flex;min-height:0}
+.tt-cot{flex:1;min-width:0;display:flex;flex-direction:column;padding:8px 10px}
+.tt-cot + .tt-cot{border-left:1px solid #23263c}
+.tt-cot h4{margin:0 0 6px;font-size:10px;letter-spacing:.14em;color:var(--chu-mo);font-weight:700;display:flex;justify-content:space-between}
+.tt-cot h4 span{font-family:var(--mono);font-weight:400;letter-spacing:0;color:var(--chu-mo)}
+.tt-cuon{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:4px}
+.nv{flex:none;display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:6px;background:rgba(20,23,42,.65);font-size:11.5px}
+.nv .mau{width:7px;height:7px;border-radius:50%;flex:none}
+.nv .ai{color:var(--chu-mo);width:92px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nv .noi{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nv .trang{font-size:9px;letter-spacing:.06em;padding:1px 6px;border-radius:999px;border:1px solid var(--vien);color:var(--chu-mo);white-space:nowrap;flex:none}
+.nv.dang-lam .trang{border-color:var(--cy);color:var(--cy)}
+.nv.xong .trang{border-color:var(--xanh);color:var(--xanh)}
+.nv .giay{font-family:var(--mono);font-size:10px;color:var(--chu-mo);width:32px;text-align:right;flex:none}
+#hd-ds{font-family:var(--mono);font-size:10.5px;line-height:1.55}
+.hd{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:6px}
+.hd .t{color:#5c6490;flex:none}
+.hd .ai{color:var(--cy);flex:none}
+.hd .n{color:#c9d0ee;overflow:hidden;text-overflow:ellipsis}
+.hd .ai.hook{color:var(--vang)}
+
+/* ---- phụ đề + thanh dưới ---- */
+#phu-de{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:22;display:none;
+  padding:7px 18px;border-radius:10px;background:rgba(5,6,12,.9);border:1px solid #2c3150;
+  font-size:17px;font-weight:600;letter-spacing:.01em;white-space:nowrap;text-shadow:0 1px 6px #000}
+#phu-de.hien{display:block}
+#thanh-duoi{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;flex-direction:column;align-items:center;gap:7px;
+  padding:10px 16px 14px;background:linear-gradient(rgba(7,8,18,0),rgba(7,8,18,.94) 45%)}
+#o-nhap-wrap{display:flex;align-items:center;gap:8px;width:min(760px,80vw);padding:5px 6px 5px 14px;border-radius:12px;
+  border:1px solid #2c3150;background:rgba(14,16,30,.95);box-shadow:0 0 22px -12px var(--cy)}
+#o-nhap-wrap:focus-within{border-color:var(--cy)}
+#o-nhap{flex:1;background:none;border:0;outline:0;color:var(--chu);font:inherit;font-size:14px;padding:6px 0}
+#o-nhap::placeholder{color:#6b7398}
+#kieu-chay{background:rgba(24,27,46,.9);color:var(--chu);border:1px solid var(--vien);border-radius:8px;padding:6px 6px;font:inherit;font-size:12px}
+#nut-gui{width:36px;height:34px;border-radius:9px;border:0;background:linear-gradient(135deg,#8b5cf6,#d946ef);color:#fff;font-size:15px}
+#nut-gui:disabled{opacity:.45;cursor:default}
+#goi-y{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#goi-y button{font-size:11px;padding:3px 10px;border-radius:999px;border:1px solid var(--vien);background:rgba(14,16,30,.8);color:var(--chu-mo)}
+#goi-y button:hover{color:var(--cy);border-color:var(--cy)}
+body.dang-quay #goi-y,body.dang-quay #hong-dan{display:none}
+
+#hong-dan{position:fixed;left:calc(50% + 0px);top:306px;transform:translateX(-50%);z-index:13;font-size:11px;color:#6b7398;
+  background:rgba(10,11,24,.7);padding:4px 12px;border-radius:999px;border:1px solid var(--vien);pointer-events:none;white-space:nowrap}
+
+#thong-bao{position:fixed;left:50%;top:56%;transform:translate(-50%,-50%) scale(.9);opacity:0;z-index:30;pointer-events:none;
+  padding:14px 22px;border-radius:14px;border:1px solid var(--xanh);background:rgba(8,18,14,.92);box-shadow:0 0 30px -8px var(--xanh);
+  font-size:15px;transition:.25s;text-align:center}
+#thong-bao.hien{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#thong-bao b{display:block;font-family:var(--mono);font-size:18px;color:var(--xanh);margin-bottom:2px}
+#loi{position:fixed;left:12px;bottom:98px;z-index:30;max-width:46vw;font-family:var(--mono);font-size:11px;color:#ff8a8a;white-space:pre-wrap}
+.hien-nv{display:none}
+</style>
+</head>
+<body>
+<div id="canh-3d"></div>
+
+<header id="thanh-tren">
+  <div class="brand">
+    <div class="logo">◈</div>
+    <div><div class="brand-ten">AGENT HQ</div><div class="brand-phu">Trung tâm điều hành đội agent</div></div>
+  </div>
+  <div class="pill"><span class="cham"></span><b>TRỰC 24/7</b></div>
+  <div class="thong-so">
+    <div class="o"><b id="ts-danglam">0</b><span>ĐANG LÀM</span></div>
+    <div class="o"><b id="ts-homnay">0</b><span>NHIỆM VỤ HÔM NAY</span></div>
+    <div class="o"><b id="ts-xong">0</b><span>HOÀN THÀNH</span></div>
+    <div class="o"><b id="ts-congcu">0</b><span>CÔNG CỤ</span></div>
+  </div>
+  <div class="gio" id="dong-ho">02:59:00</div>
+  <div class="nut-nhom">
+    <button id="nut-toancanh">Toàn cảnh</button>
+    <button id="nut-chaythu">▶ Chạy thử</button>
+    <button id="nut-quay">⏺ Quay màn hình</button>
+  </div>
+</header>
+
+<aside id="bang-doi-ngu">
+  <div class="dau"><span>ĐỘI NGŨ</span><b id="dn-dem">0 đang làm / 0</b></div>
+  <div id="dn-ds"></div>
+</aside>
+
+<section id="trung-tam">
+  <div class="tt-dau"><span class="cham"></span>TRUNG TÂM GIÁM SÁT<span class="phai" id="tt-gio">02:59:00</span></div>
+  <div class="tt-than">
+    <div class="tt-cot"><h4>NHIỆM VỤ ĐÃ GIAO <span id="nv-dem"></span></h4><div class="tt-cuon" id="nv-ds"></div></div>
+    <div class="tt-cot"><h4>HOẠT ĐỘNG TRỰC TIẾP <span id="hd-dem">0</span></h4><div class="tt-cuon" id="hd-ds"></div></div>
+  </div>
+</section>
+
+<div id="hong-dan">Bấm vào một phòng để xem gần · kéo để xoay · lăn để phóng to</div>
+<div id="phu-de"></div>
+
+<footer id="thanh-duoi">
+  <div id="o-nhap-wrap">
+    <span>💬</span>
+    <input id="o-nhap" placeholder="Giao việc cho đội agent… vd: Soạn báo cáo tuần về bán hàng" autocomplete="off">
+    <select id="kieu-chay" title="Tự động: chạy hết · Duyệt tay: dừng trước bước đăng Facebook, chờ bạn bấm Duyệt">
+      <option value="tu-dong">Tự động</option>
+      <option value="duyet-tay">Duyệt tay</option>
+    </select>
+    <button id="nut-gui" title="Giao việc (Enter)">➤</button>
+  </div>
+  <div id="goi-y">
+    <button data-vd="Soạn báo cáo tuần về bán hàng">Soạn báo cáo tuần</button>
+    <button data-vd="Viết bài đăng fanpage về trái cây theo mùa">Viết bài fanpage</button>
+    <button data-vd="Trả lời comment hôm nay">Trả lời comment</button>
+    <button data-vd="Lên kế hoạch chiến dịch trái cây theo mùa">Kế hoạch chiến dịch</button>
+  </div>
+</footer>
+
+<div id="thong-bao"></div>
+<div id="loi"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three.module.js",
+    "three/addons/": "../vendor/addons/"
+  }
+}
+</script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

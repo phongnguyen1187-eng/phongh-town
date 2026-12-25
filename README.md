@@ -8,6 +8,8 @@ Tài liệu này bám theo video hướng dẫn (9 bước, có câu lệnh sẵ
 
 Thư mục này là một repo Git nối với <https://github.com/phongnguyen1187-eng/phongh-town>. Repo chỉ chứa thị trấn; các định dạng mô hình không dùng (FBX/OBJ/DAE/STL), ảnh xem trước, ảnh gốc và `output/` được loại bằng `.gitignore` (xem mục 5g).
 
+**Mới (25/12/2026): [`van-phong-ai/`](van-phong-ai/README.md) — AGENT HQ, Văn phòng AI agent 3D.** Bản dựng theo series "Văn phòng AI agent 3D" của `@vhtk_nguoivanhanh`: sàn văn phòng 12 phòng nhìn từ trên xuống, 9 agent + Chợ trái cây, bảng TRUNG TÂM GIÁM SÁT, ô giao việc, chế độ Tự động / Duyệt tay, Chạy thử + quay màn hình. Xem online: <https://phongnguyen1187-eng.github.io/phongh-town/van-phong-ai/> · tự chạy: `#auto`. Chạy trên máy có server (cổng 4317): `node van-phong-ai\server.mjs`.
+
 ---
 
 ## 1. Bạn sẽ có gì

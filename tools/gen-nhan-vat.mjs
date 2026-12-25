@@ -30,7 +30,10 @@ const ACC = {
   'dang-facebook': 'The character wears a small headset with a microphone and waves enthusiastically.',
   'do-so-lieu': 'The character wears a small bandana printed with a bar chart and holds a tiny magnifier.',
   'tra-loi-comment': 'The character holds a small rounded blank speech bubble prop in one hand.',
-  'cho-trai-cay': 'The character wears a tiny straw hat shaped like a fruit basket and holds a small red apple.'
+  'cho-trai-cay': 'The character wears a tiny straw hat shaped like a fruit basket and holds a small red apple.',
+  'giam-doc': 'The character wears a small shiny gold crown and holds a tiny brown briefcase.',
+  'dieu-phoi': 'The character wears a small headset with a microphone and holds a small round clock, one arm pointing forward.',
+  'chinh': 'The character wears a small dark cap and carries a brown mail satchel on a strap across the body.'
 };
 
 async function gen(name, prompt) {

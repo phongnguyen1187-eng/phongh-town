@@ -1,0 +1,11 @@
+# Chỉ đẩy trang web tĩnh lên Vercel
+.git
+tools
+van-phong-ai
+output
+anh_mau
+linh_vat_goc
+anh_minh_hoa_goc
+*.md
+chay.cmd
+.vercelignore
