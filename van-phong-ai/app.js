@@ -363,9 +363,12 @@ if (location.port === '4317') setInterval(pollHook, 2500); // chỉ khi chạy s
 
 /* ---------- bảng DỰ ÁN: đọc file thật trong marketing-ai-agent (cần server cục bộ) ---------- */
 let duAn = null;
+let itSoLieu = null;
+const itBadgeText = (it) => (!it ? '' : `${it.suKienMang} sự kiện mạng · ${it.suKien7Ngay} trong 7 ngày`);
 const soViecCot = (cot) => (duAn ? duAn.viec.filter((v) => v.cot === cot).length : 0);
 
 function veBangPhong() {
+  if (duAn && duAn.it) itSoLieu = duAn.it;
   if (!duAn) return;
   const d = duAn, kpi = d.kpi;
   const dem = (loai) => d.taiLieu.filter((t) => t.loai === loai).length;
@@ -378,7 +381,7 @@ function veBangPhong() {
     'dang-facebook': `${dem('dang-bai')} bài đăng` + (fan !== null ? ` · ${fan} fan` : ''),
     'do-so-lieu': tong ? `${tong.bai} bài · ${tong.camXuc + tong.binhLuan + tong.chiaSe} tương tác` : `${dem('bao-cao')} báo cáo`,
     'tra-loi-comment': `${kpi && kpi.binhLuanMoi ? kpi.binhLuanMoi.length : 0} bình luận`,
-    'it': d.it ? `${d.it.suKien7Ngay} sự kiện mạng 7n` : 'chưa có dữ liệu',
+    'it': itBadgeText(d.it) || 'chưa có dữ liệu',
   };
   for (const [id, text] of Object.entries(bang)) C.datBangPhong(id, text);
 }
@@ -637,6 +640,25 @@ async function veKetNoi() {
 function moKetNoi() { $('ket-noi').classList.add('hien'); veKetNoi(); }
 $('nut-ket-noi').onclick = moKetNoi;
 $('kn-dong').onclick = () => $('ket-noi').classList.remove('hien');
+
+/* ---------- phòng IT: bản GitHub Pages đọc số liệu tĩnh du-lieu-tinh/it.json ---------- */
+async function taiItTinh() {
+  if (location.port === '4317') return; // bản máy lấy số thật qua /api/du-an
+  try {
+    const j = await (await fetch('./du-lieu-tinh/it.json', { cache: 'no-store' })).json();
+    if (typeof j.suKienMang !== 'number') return;
+    itSoLieu = j;
+    C.datBangPhong('it', itBadgeText(j));
+  } catch (e) { /* bỏ qua */ }
+}
+C.datChonPhong((p) => {
+  if (p.id !== 'it') return;
+  const it = itSoLieu;
+  if (!it) { hienThongBao('<b>PHÒNG IT</b>Chưa có số liệu.', 2600); return; }
+  const d = (t) => (t ? String(t).slice(0, 10) : '—');
+  hienThongBao(`<b>PHÒNG IT</b>${it.suKienMang} sự kiện mạng · ${it.suKien7Ngay} trong 7 ngày<br>${it.canhBao7Ngay} cảnh báo 7 ngày · sự kiện cuối ${d(it.suKienCuoi)}<br><span style="font-size:11px;color:#6b7398">Nguồn: ${esc(it.nguon || 'shared/database.json')} · số liệu tới ${esc(d(it.luc))}</span>`, 5200);
+});
+setTimeout(taiItTinh, 600);
 
 /* ---------- nhịp đồng hồ 1 giây ---------- */
 setInterval(() => {
