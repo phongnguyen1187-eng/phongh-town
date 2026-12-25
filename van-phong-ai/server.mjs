@@ -198,6 +198,16 @@ const server = http.createServer((req, res) => {
     return traJson(res, 200, { file: dd, noiDung: nd.length > 200000 ? nd.slice(0, 200000) + '\n… (file dài, đã cắt)' : nd });
   }
 
+  if (duong.endsWith('/api/it-mang') && req.method === 'GET') {
+    // số liệu kiểm tra mạng theo điểm (VP212, VP19MCT…) do tools/it-kiem-soat-mang.mjs ghi
+    try {
+      const dir = path.join(GOC_DU_AN, 'reports');
+      const f = fs.readdirSync(dir).filter((x) => /^it-mang-\d{4}-\d{2}-\d{2}\.json$/.test(x)).sort().pop();
+      if (!f) return traJson(res, 200, { mang: [], dichVuChung: null });
+      return traJson(res, 200, JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
+    } catch { return traJson(res, 200, { mang: [], dichVuChung: null }); }
+  }
+
   if (duong.endsWith('/api/so-lieu-tuan') && req.method === 'GET') return traJson(res, 200, { muc: docSoLieuTuan() });
   if (duong.endsWith('/api/so-lieu-tuan') && req.method === 'POST') {
     let than = '';

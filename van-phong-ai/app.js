@@ -364,6 +364,7 @@ if (location.port === '4317') setInterval(pollHook, 2500); // chỉ khi chạy s
 /* ---------- bảng DỰ ÁN: đọc file thật trong marketing-ai-agent (cần server cục bộ) ---------- */
 let duAn = null;
 let itSoLieu = null;
+let itMang = null;
 const itBadgeText = (it) => (!it ? '' : `${it.suKienMang} sự kiện mạng · ${it.suKien7Ngay} trong 7 ngày`);
 const soViecCot = (cot) => (duAn ? duAn.viec.filter((v) => v.cot === cot).length : 0);
 
@@ -392,7 +393,7 @@ async function taiDuAn() {
     const r = await fetch('./api/du-an', { cache: 'no-store' });
     if (!r.ok) return;
     duAn = await r.json();
-    await Promise.all([taiSoLieuTuan(), taiKetNoiNhe()]);
+    await Promise.all([taiSoLieuTuan(), taiKetNoiNhe(), taiItMang()]);
     veBangPhong();
     if ($('du-an').classList.contains('hien')) veDuAn();
   } catch (e) { /* bỏ qua */ }
@@ -455,6 +456,45 @@ function veDuAn() {
   $('da-tailieu').innerHTML = `<table class="da-bang"><thead><tr><th>FILE</th><th>LOẠI</th><th>KB</th><th>NGÀY</th></tr></thead><tbody>${d.taiLieu.map((t) => `<tr class="da-mo" data-file="${esc(t.duongDan)}"><td>${esc(t.duongDan)}</td><td>${esc(loaiTen[t.loai] || t.loai)}</td><td>${t.kb}</td><td>${esc(t.luc.slice(0, 10))}</td></tr>`).join('') || '<tr><td colspan="4" class="da-giua">Chưa có tài liệu.</td></tr>'}</tbody></table><div id="da-xem"></div>`;
 
   veHieuQua();
+  veItMang();
+}
+
+/* ---------- tab MẠNG IT: số liệu kiểm tra theo từng điểm mạng (VP212, VP19MCT…) ---------- */
+async function taiItMang() {
+  if (location.port !== '4317') return;
+  try { itMang = await (await fetch('./api/it-mang', { cache: 'no-store' })).json(); } catch { itMang = null; }
+}
+
+function veItMang() {
+  const el = $('da-mang'); if (!el) return;
+  const d = itMang;
+  if (!d || !(d.mang || []).length) { el.innerHTML = '<div class="da-giua">Chưa có số liệu mạng. Chạy: <code>node tools\\it-kiem-soat-mang.mjs</code></div>'; return; }
+  const so = (v, dv = '') => (v === null || v === undefined ? '—' : v + dv);
+  const o = (v, nhan) => `<div class="o"><b>${esc(v)}</b><span>${esc(nhan)}</span></div>`;
+  const the = d.mang.map((m) => {
+    if (m.trangThai === 'ok' && m.modem && m.modem.ok) {
+      const md = m.modem, gs = m.giamSat || {};
+      return `<div class="da-khung" style="margin-bottom:10px">
+        <div class="hq-hang"><h5 style="margin:0">${esc(m.ma)} — ${esc(m.ten)}</h5><span class="hq-pill ok">● OK</span><span style="margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--chu-mo)">${esc(String(d.luc || '').slice(11, 16))} UTC</span></div>
+        <div class="da-o" style="grid-template-columns:repeat(4,1fr);margin:8px 0">${o(so(md.cpu5s, '%'), 'CPU (5 giây)')}${o(so(md.ramPhanTram, '%'), 'RAM')}${o(so(md.client), 'THIẾT BỊ ĐANG NỐI')}${o(so(md.congUp) + '/' + so(md.congTong), 'CỔNG MẠNG ĐANG BẬT')}</div>
+        <ul class="da-md" style="margin:0;padding-left:18px;font-size:12.5px">
+          <li>Modem <b>${esc(md.nhan)}</b> · ${esc(md.host)} · WAN <b>${esc(md.wan || '—')}</b> · uptime ${esc(md.uptime || '—')}</li>
+          <li>LAN ${esc(m.lan || '')}: ARP ${esc(so(md.arp))} · DHCP ${esc(so(md.dhcp))} · ${esc(so(md.client))} thiết bị</li>
+          <li>Giám sát mạng: ${esc(so(gs.suKienMang))} sự kiện · ${esc(so(gs.suKien7Ngay))} trong 7 ngày${gs.lucCuoi ? ` · sự kiện cuối ${esc(String(gs.lucCuoi).slice(0, 10))}` : ''}</li>
+        </ul></div>`;
+    }
+    if (m.trangThai === 'chua-ket-noi') {
+      return `<div class="da-khung" style="margin-bottom:10px">
+        <div class="hq-hang"><h5 style="margin:0">${esc(m.ma)} — ${esc(m.ten)}</h5><span class="hq-pill warn">● CHƯA KẾT NỐI TỪ XA</span></div>
+        <div class="da-giua">${esc(m.ghiChu || '')}</div>
+        <div class="da-giua" style="margin-top:4px">Cần cung cấp:</div>
+        <ul class="da-md" style="margin:2px 0 0;padding-left:18px;font-size:12.5px">${(m.canCungCap || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+    }
+    return `<div class="da-khung" style="margin-bottom:10px"><div class="hq-hang"><h5 style="margin:0">${esc(m.ma)} — ${esc(m.ten)}</h5><span class="hq-pill">● LỖI</span></div><div class="da-giua">${esc(m.modem?.loi || m.kiemTraUrl?.loi || 'chưa kiểm tra được')}</div></div>`;
+  }).join('');
+  const dv = d.dichVuChung;
+  const khoiDv = dv ? `<div class="da-khung"><h5>DỊCH VỤ DÙNG CHUNG</h5><div class="da-giua">Website tonyfruit.vn: HTTP ${esc(dv.website?.http ?? 'lỗi')}${dv.website?.certHetHan ? ` · chứng chỉ hết hạn ${esc(String(dv.website.certHetHan).slice(0, 16))}` : ''} · SQL 192.168.1.245: ${(dv.sql || []).map((s) => `cổng ${s.port} ${s.ok ? 'mở' : 'đóng'}`).join(' · ')}</div></div>` : '';
+  el.innerHTML = `<div class="da-giua" style="margin-bottom:10px">Kiểm tra lúc ${esc(String(d.luc || '').replace('T', ' ').slice(0, 16))} UTC · nguồn <code>reports/it-mang-${esc(d.ngay || '')}.json</code> · chạy lại: <code>node tools\\it-kiem-soat-mang.mjs</code></div>` + the + khoiDv;
 }
 
 /* markdown -> HTML gọn để đọc báo cáo trong app (tiêu đề, gạch đầu dòng, bảng, in đậm) */
@@ -628,6 +668,7 @@ async function moDuAn() {
   if (!duAn) await taiDuAn();
   if (!slTuan) await taiSoLieuTuan();
   if (!knDuLieu) await taiKetNoiNhe();
+  if (!itMang) await taiItMang();
   if (duAn) veDuAn();
 }
 $('nut-du-an').onclick = moDuAn;
