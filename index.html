@@ -2061,7 +2061,7 @@ document.getElementById('nut-dung').addEventListener('click', dungQuay);
 function docHash(){
   const [m, a] = location.hash.replace(/^#/, '').split('/');
   if (CHE_DO[m]) chuyenKieu(m);
-  else if (!modeHienTai) chuyenKieu('dao');       // không có kiểu trong link → mặc định đảo bay
+  else if (!modeHienTai) chuyenKieu('cangcu');    // không có kiểu trong link → mặc định căn cứ mặt trăng
   if (a === 'auto') batAuto(); else tatAuto();
 }
 addEventListener('hashchange', docHash);
