@@ -10,6 +10,8 @@ Thư mục này là một repo Git nối với <https://github.com/phongnguyen11
 
 **Mới (25/12/2026): [`van-phong-ai/`](van-phong-ai/README.md) — AGENT HQ, Văn phòng AI agent 3D.** Bản dựng theo series "Văn phòng AI agent 3D" của `@vhtk_nguoivanhanh`: sàn văn phòng 12 phòng nhìn từ trên xuống, 9 agent + Chợ trái cây, bảng TRUNG TÂM GIÁM SÁT, ô giao việc, chế độ Tự động / Duyệt tay, Chạy thử + quay màn hình. Xem online: <https://phongnguyen1187-eng.github.io/phongh-town/van-phong-ai/> · tự chạy: `#auto`. Chạy trên máy có server (cổng 4317): `node van-phong-ai\server.mjs`.
 
+**Mới (25/12/2026): [`phongh-office/`](phongh-office/README.md) — PhongH, Văn phòng AI 3D 18 phòng ban · 269 agent.** Dựng theo repo GitHub `msitarzewski/agency-agents` (clip `@thaihuyai`): 18 phòng ban trong `divisions.json` thành 18 phòng 3D (6 cột × 3 hàng), mỗi phòng treo số agent thật; bảng phòng ban bên trái + ô tìm agent; bấm phòng ban để xem danh sách agent thật (tên, mô tả, vibe) và đọc nguyên văn file `.md` từ GitHub. Xem online: <https://phongnguyen1187-eng.github.io/phongh-town/phongh-office/> · chạy máy: `node tools\serve.mjs` → <http://localhost:3421/phongh-office/>. Trang tĩnh, không cần server riêng.
+
 ---
 
 ## 1. Bạn sẽ có gì

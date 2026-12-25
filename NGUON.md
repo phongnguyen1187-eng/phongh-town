@@ -116,3 +116,19 @@ Sinh bằng **MiniMax Image-01** (`image-01`) qua API `api.minimax.io`, ngày 24
 - Không dùng mô hình, ảnh hay nhạc không rõ giấy phép.
 - Không dùng ảnh chụp người thật từ mạng.
 - Không lấy asset từ Steam/itch.io bản trả phí.
+
+---
+
+## 6. Dữ liệu Văn phòng PhongH (`phongh-office/`) — agency-agents (MIT)
+
+Nguồn: <https://github.com/msitarzewski/agency-agents> · giấy phép **MIT** · commit `20fd2f1` · lấy ngày 25/12/2026 (theo clip TikTok `@thaihuyai` 7703555135200365844).
+
+| Dữ liệu | Lấy từ |
+|---|---|
+| 18 phòng ban (tên, màu, icon, thứ tự) | `divisions.json` của repo |
+| 269 agent (tên, mô tả, vibe, emoji, đường dẫn file) | frontmatter YAML của từng file `.md` trong 18 thư mục phòng ban |
+| Tên tiếng Việt + emoji + nhân vật của mỗi phòng ban | bảng `VI` trong `tools/tao-du-lieu-phongh.cjs` |
+| Trưởng phòng (nhân vật 3D) | dùng lại 11 ảnh `linh_vat_moi/` (MiniMax Image-01, xem mục 2) |
+| Ba.js + OrbitControls | `vendor/` (xem README chính) |
+
+File sinh ra: `phongh-office/du-lieu.js`. Nút "Đọc file .md" tải nguyên văn từ `raw.githubusercontent.com` (không chép nội dung repo vào dự án).

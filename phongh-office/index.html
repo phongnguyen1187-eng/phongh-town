@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhongH — Văn phòng AI 3D</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>🏢</text></svg>">
+<style>
+:root{
+  --nen:#070812; --kinh:rgba(12,14,26,.88); --vien:#252a44;
+  --chu:#e8ecff; --chu-mo:#8a93b8;
+  --cy:#35e0ff; --hong:#ff5fa2; --xanh:#4ade80; --tim:#a78bfa; --vang:#ffc857;
+  --mono:"Cascadia Mono","Consolas","Courier New",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--nen);color:var(--chu);
+  font-family:"Segoe UI",system-ui,sans-serif;font-size:13px}
+button{font:inherit;color:inherit;cursor:pointer}
+#canh-3d{position:fixed;inset:0}
+#canh-3d canvas{display:block}
+
+/* ---- thanh trên ---- */
+#thanh-tren{position:fixed;top:0;left:0;right:0;height:54px;z-index:20;display:flex;align-items:center;gap:12px;
+  padding:0 16px;background:linear-gradient(#090a16 60%,rgba(9,10,22,0))}
+.brand{display:flex;align-items:center;gap:9px;margin-right:6px}
+.logo{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:16px;
+  background:linear-gradient(135deg,#8b5cf6,#22d3ee);color:#fff}
+.brand-ten{font-weight:800;letter-spacing:.08em;font-size:14px;line-height:1.1}
+.brand-phu{font-size:10.5px;color:var(--chu-mo)}
+.pill{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--vien);
+  background:rgba(12,14,26,.7);font-size:11px;letter-spacing:.06em;color:var(--chu-mo);white-space:nowrap}
+.pill b{color:var(--xanh)}
+.pill .cham{width:7px;height:7px;border-radius:50%;background:var(--xanh);box-shadow:0 0 8px var(--xanh)}
+.thong-so{display:flex;gap:6px;margin-left:auto}
+.o{min-width:86px;padding:3px 10px;border-radius:8px;border:1px solid var(--vien);background:rgba(12,14,26,.7);text-align:center}
+.o b{display:block;font-size:15px;line-height:1.15;color:var(--cy)}
+.o span{font-size:9px;letter-spacing:.08em;color:var(--chu-mo)}
+.o:nth-child(2) b{color:var(--tim)}
+.nut-nhom{display:flex;gap:6px}
+.nut-nhom button{padding:6px 11px;border-radius:8px;border:1px solid var(--vien);background:rgba(18,21,38,.85);font-size:12px;transition:.15s}
+.nut-nhom button:hover{border-color:var(--cy);color:var(--cy)}
+
+/* ---- phòng ban (trái) ---- */
+#bang-phong-ban{position:fixed;left:12px;top:62px;bottom:16px;width:264px;z-index:15;display:flex;flex-direction:column;
+  padding:10px;border-radius:12px;border:1px solid var(--vien);background:var(--kinh);backdrop-filter:blur(6px)}
+#bang-phong-ban .dau{display:flex;justify-content:space-between;align-items:baseline;font-size:10.5px;letter-spacing:.12em;color:var(--chu-mo);margin-bottom:8px}
+#bang-phong-ban .dau b{color:var(--chu);font-size:11px;letter-spacing:.04em}
+#o-tim{width:100%;background:rgba(16,18,32,.9);border:1px solid var(--vien);border-radius:8px;color:var(--chu);
+  font:inherit;font-size:12px;padding:6px 9px;margin-bottom:8px;outline:0}
+#o-tim:focus{border-color:var(--cy)}
+#ds-phong-ban{flex:1;overflow-y:auto;overflow-x:hidden}
+.the-pb{--mau:#888;position:relative;display:flex;align-items:center;gap:8px;margin-bottom:5px;padding:6px 9px 6px 10px;border-radius:9px;
+  border:1px solid var(--vien);border-left:3px solid var(--mau);background:rgba(16,18,32,.72);cursor:pointer;transition:.15s}
+.the-pb:hover{border-color:var(--mau);background:rgba(24,27,48,.9)}
+.the-pb.chon{border-color:var(--mau);background:rgba(24,27,48,.95);box-shadow:0 0 12px -4px var(--mau)}
+.the-pb .bieu{width:24px;text-align:center;font-size:15px;flex:none}
+.the-pb .ten{flex:1;font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.the-pb .so{font-family:var(--mono);font-size:10.5px;color:var(--chu-mo);padding:1px 6px;border-radius:999px;border:1px solid var(--vien);flex:none}
+.the-pb .ket-qua-ten{display:block;font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.the-pb .ket-qua-phu{display:block;font-size:10px;color:var(--chu-mo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+#hong-dan{position:fixed;left:calc(50% + 130px);bottom:18px;transform:translateX(-50%);z-index:13;font-size:11.5px;color:#6b7398;
+  background:rgba(10,11,24,.75);padding:5px 14px;border-radius:999px;border:1px solid var(--vien);pointer-events:none;white-space:nowrap}
+
+/* ---- cửa sổ hồ sơ phòng ban / agent ---- */
+#ho-so{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(4,5,12,.6);backdrop-filter:blur(3px)}
+#ho-so.hien{display:flex}
+.da-hop{width:min(1040px,92vw);height:min(760px,88vh);display:flex;flex-direction:column;border:1px solid #2c3150;border-radius:14px;background:#0b0d1c;box-shadow:0 22px 60px rgba(0,0,0,.65);overflow:hidden}
+.da-dau{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #1e2238;gap:12px}
+.da-nhan{font-size:10px;letter-spacing:.16em;color:var(--chu-mo)}
+.da-ten{font-size:20px;font-weight:800;letter-spacing:.01em}
+.da-phu{font-size:12px;color:var(--chu-mo);margin-top:2px}
+#hs-dong{padding:6px 12px;border-radius:8px;border:1px solid var(--vien);background:rgba(18,21,38,.85);font-size:12px;color:var(--chu);flex:none}
+#hs-dong:hover{border-color:var(--hong);color:var(--hong)}
+.da-than{flex:1;overflow:auto;padding:14px 18px 18px}
+.agent-luoi{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.agent-the{--mau:#888;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;border:1px solid var(--vien);border-left:3px solid var(--mau);
+  background:rgba(18,21,38,.65);cursor:pointer;transition:.15s}
+.agent-the:hover{border-color:var(--mau);background:rgba(24,27,48,.95)}
+.agent-the .bieu{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:17px;background:rgba(24,27,48,.9);border:1px solid #2a2f4c;flex:none}
+.agent-the .than{min-width:0;flex:1}
+.agent-the .ten{font-weight:700;font-size:13px;color:var(--chu)}
+.agent-the .mo{font-size:11.5px;color:var(--chu-mo);line-height:1.45;margin-top:2px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.quay-lai{padding:5px 11px;border-radius:8px;border:1px solid var(--vien);background:rgba(18,21,38,.85);font-size:12px;margin-bottom:12px}
+.quay-lai:hover{border-color:var(--cy);color:var(--cy)}
+.agent-chi-tiet{border:1px solid var(--vien);border-radius:10px;background:rgba(15,18,34,.7);padding:12px 14px;margin-bottom:12px}
+.agent-chi-tiet .mo{font-size:13px;line-height:1.6}
+.agent-chi-tiet .vibe{margin-top:8px;font-size:12.5px;color:var(--cy);font-style:italic}
+.agent-chi-tiet .hang-nut{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.nut-link,.nut-bam{display:inline-block;padding:6px 12px;border-radius:8px;border:1px solid var(--cy);background:rgba(53,224,255,.08);
+  color:var(--cy);font-size:12px;text-decoration:none;cursor:pointer}
+.nut-link:hover,.nut-bam:hover{background:rgba(53,224,255,.18)}
+.agent-file{margin-top:10px;font-size:11.5px;color:var(--chu-mo);font-family:var(--mono)}
+.da-noi-dung{white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:11.5px;line-height:1.55;color:#d5dcf0;margin:0;
+  border:1px solid var(--vien);border-radius:10px;background:rgba(8,10,20,.8);padding:12px 14px;max-height:46vh;overflow:auto}
+.trong{color:var(--chu-mo);font-size:12.5px;padding:10px 0}
+#loi{position:fixed;left:12px;bottom:16px;z-index:30;max-width:46vw;font-family:var(--mono);font-size:11px;color:#ff8a8a;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div id="canh-3d"></div>
+
+<header id="thanh-tren">
+  <div class="brand">
+    <div class="logo">◈</div>
+    <div><div class="brand-ten">PHONGH</div><div class="brand-phu">Văn phòng AI 3D · agency-agents</div></div>
+  </div>
+  <div class="pill"><span class="cham"></span><b id="ts-pill">18 PHÒNG BAN</b></div>
+  <div class="thong-so">
+    <div class="o"><b id="ts-phong">18</b><span>PHÒNG BAN</span></div>
+    <div class="o"><b id="ts-agent">0</b><span>AGENT</span></div>
+  </div>
+  <div class="nut-nhom">
+    <button id="nut-toancanh">Toàn cảnh</button>
+  </div>
+</header>
+
+<aside id="bang-phong-ban">
+  <div class="dau"><span>PHÒNG BAN</span><b id="pb-dem">18</b></div>
+  <input id="o-tim" placeholder="Tìm agent…" autocomplete="off">
+  <div id="ds-phong-ban"></div>
+</aside>
+
+<div id="hong-dan">Bấm một phòng ban để xem đội agent · kéo để xoay · lăn để phóng to</div>
+
+<section id="ho-so">
+  <div class="da-hop">
+    <div class="da-dau">
+      <div><div class="da-nhan" id="hs-nhan">PHÒNG BAN</div><div class="da-ten" id="hs-ten"></div><div class="da-phu" id="hs-phu"></div></div>
+      <button id="hs-dong">✕ Đóng</button>
+    </div>
+    <div class="da-than" id="hs-than"></div>
+  </div>
+</section>
+
+<div id="loi"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three.module.js",
+    "three/addons/": "../vendor/addons/"
+  }
+}
+</script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

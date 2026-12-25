@@ -45,13 +45,19 @@ http.createServer((req, res) => {
   let rel = urlPath === '/' ? '/index.html' : urlPath;
 
   // Chặn trèo ra ngoài thư mục dự án
-  const abs = path.resolve(ROOT, '.' + rel);
+  let abs = path.resolve(ROOT, '.' + rel);
   if (!abs.startsWith(ROOT)) {
     res.writeHead(403); res.end('403'); return;
   }
 
   fs.stat(abs, (err, st) => {
-    if (err || !st.isFile()) {
+    // thư mục có index.html → trả index.html (vd /phongh-office/)
+    if (!err && st.isDirectory()) {
+      rel += '/index.html';
+      abs = path.join(abs, 'index.html');
+      try { st = fs.statSync(abs); } catch { st = null; }
+    }
+    if (err || !st || !st.isFile()) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('404 — không có: ' + rel);
       console.log('404 ' + rel);
