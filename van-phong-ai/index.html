@@ -174,6 +174,29 @@ body.dang-quay #goi-y,body.dang-quay #hong-dan{display:none}
 .da-mo:hover td{background:rgba(53,224,255,.08);color:var(--cy)}
 .da-noi-dung{white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:11.5px;line-height:1.55;color:#d5dcf0;margin:0;max-height:42vh;overflow:auto}
 #da-xem{margin-top:12px}
+/* tab Hiệu quả (mô hình trang /performance của SOZO) */
+.hq-dong{border:1px solid var(--vien);border-radius:10px;background:rgba(15,18,34,.7);padding:10px 12px;margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hq-dong .nhan{font-weight:700;font-size:13px;white-space:nowrap}
+.hq-dong .nhan small{display:block;font-weight:400;font-size:11px;color:var(--chu-mo)}
+.hq-pills{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:200px}
+.hq-pill{font-size:11px;padding:3px 10px;border-radius:999px;border:1px solid var(--vien);color:var(--chu-mo);white-space:nowrap}
+.hq-pill.ok{border-color:var(--xanh);color:var(--xanh)}
+.hq-nut{padding:5px 11px;border-radius:8px;border:1px solid var(--cy);color:var(--cy);background:rgba(53,224,255,.08);font-size:11.5px;cursor:pointer}
+.hq-nut.phai{margin-left:auto}
+.hq-nut.chon{background:var(--cy);color:#06121a;font-weight:700}
+.hq-hang{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.hq-hang select,.hq-hang input{background:rgba(24,27,48,.9);border:1px solid var(--vien);color:var(--chu);border-radius:8px;padding:4px 8px;font:inherit;font-size:12px}
+.hq-cot{display:flex;align-items:flex-end;gap:4px;height:110px;padding:8px 4px 0;border-bottom:1px solid #23283f}
+.hq-cot .cot{flex:1;min-width:6px;background:linear-gradient(180deg,#35e0ff,#8b5cf6);border-radius:3px 3px 0 0;min-height:2px}
+.hq-form{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.hq-form label{font-size:11px;color:var(--chu-mo);display:flex;flex-direction:column;gap:3px}
+.hq-form input,.hq-form select,.hq-form textarea{background:rgba(24,27,48,.9);border:1px solid var(--vien);color:var(--chu);border-radius:8px;padding:5px 8px;font:inherit;font-size:12px;width:100%;box-sizing:border-box}
+.hq-form .rong{grid-column:1/-1}
+.hq-form .nut{display:flex;gap:8px;justify-content:flex-end}
+.hq-bang{width:100%;border-collapse:collapse;font-size:12px}
+.hq-bang th{text-align:left;font-size:10px;letter-spacing:.06em;color:var(--chu-mo);font-weight:600;padding:5px 8px;border-bottom:1px solid #23283f;white-space:nowrap}
+.hq-bang td{padding:5px 8px;border-bottom:1px solid #171b2e;white-space:nowrap}
+.hq-bang td:last-child{white-space:normal;color:var(--chu-mo);font-size:11px}
 .da-vach{height:8px;border-radius:4px;background:linear-gradient(90deg,#35e0ff,#8b5cf6);margin-top:4px}
 #thong-bao{position:fixed;left:50%;top:56%;transform:translate(-50%,-50%) scale(.9);opacity:0;z-index:30;pointer-events:none;
   padding:14px 22px;border-radius:14px;border:1px solid var(--xanh);background:rgba(8,18,14,.92);box-shadow:0 0 30px -8px var(--xanh);
@@ -251,12 +274,14 @@ body.dang-quay #goi-y,body.dang-quay #hong-dan{display:none}
     </div>
     <div class="da-tab">
       <button data-tab="da-tongquan" class="chon">Tổng quan</button>
+      <button data-tab="da-hieuqua">Hiệu quả</button>
       <button data-tab="da-kanban">Kanban</button>
       <button data-tab="da-soliu">Số liệu</button>
       <button data-tab="da-tailieu">Tài liệu</button>
     </div>
     <div class="da-than">
       <div class="da-trang chon" id="da-tongquan"></div>
+      <div class="da-trang" id="da-hieuqua"></div>
       <div class="da-trang" id="da-kanban"></div>
       <div class="da-trang" id="da-soliu"></div>
       <div class="da-trang" id="da-tailieu"></div>

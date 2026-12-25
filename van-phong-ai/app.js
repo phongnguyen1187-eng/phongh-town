@@ -388,6 +388,7 @@ async function taiDuAn() {
     const r = await fetch('./api/du-an', { cache: 'no-store' });
     if (!r.ok) return;
     duAn = await r.json();
+    await Promise.all([taiSoLieuTuan(), taiKetNoiNhe()]);
     veBangPhong();
     if ($('du-an').classList.contains('hien')) veDuAn();
   } catch (e) { /* bỏ qua */ }
@@ -445,6 +446,8 @@ function veDuAn() {
 
   // Tài liệu (bấm vào dòng để đọc nội dung file thật)
   $('da-tailieu').innerHTML = `<table class="da-bang"><thead><tr><th>FILE</th><th>LOẠI</th><th>KB</th><th>NGÀY</th></tr></thead><tbody>${d.taiLieu.map((t) => `<tr class="da-mo" data-file="${esc(t.duongDan)}"><td>${esc(t.duongDan)}</td><td>${esc(loaiTen[t.loai] || t.loai)}</td><td>${t.kb}</td><td>${esc(t.luc.slice(0, 10))}</td></tr>`).join('') || '<tr><td colspan="4" class="da-giua">Chưa có tài liệu.</td></tr>'}</tbody></table><div id="da-xem"></div>`;
+
+  veHieuQua();
 }
 
 async function xemTaiLieu(dd) {
@@ -458,6 +461,122 @@ async function xemTaiLieu(dd) {
   } catch (e) { kh.innerHTML = `<div class="da-giua">Lỗi đọc file: ${esc(e.message)}</div>`; }
 }
 
+/* ---------- tab HIỆU QUẢ (mô hình trang /performance của SOZO) ---------- */
+const HQ_NEN_TANG = [['facebook', 'Facebook'], ['instagram', 'Instagram'], ['threads', 'Threads'], ['tiktok', 'TikTok'], ['youtube', 'YouTube']];
+const HQ_KINH_DOANH = [['website', 'Website'], ['seo', 'SEO (Google)'], ['google_ads', 'Google Ads'], ['meta_ads', 'Meta Ads'], ['tiktok_ads', 'TikTok Ads'], ['chatgpt_ads', 'ChatGPT Ads'], ['cua_hang', 'Cửa hàng online']];
+const HQ_CHI_SO = [['reach', 'Tiếp cận'], ['impressions', 'Hiển thị'], ['engagement', 'Tương tác'], ['followers', 'Người theo dõi'], ['views', 'Lượt xem'], ['likes', 'Lượt thích'], ['comments', 'Bình luận'], ['shares', 'Chia sẻ'], ['saves', 'Lưu'], ['messages', 'Tin nhắn'], ['profile_views', 'Xem trang cá nhân'], ['clicks', 'Lượt nhấp'], ['posts', 'Số bài đăng'], ['stories', 'Số story'], ['leads', 'Khách tiềm năng'], ['orders', 'Đơn hàng'], ['partner_inquiries', 'Hỏi hợp tác'], ['spend', 'Chi phí QC'], ['revenue', 'Doanh thu'], ['sessions', 'Phiên truy cập'], ['users', 'Người dùng'], ['new_users', 'Người dùng mới'], ['conversions', 'Chuyển đổi'], ['add_to_cart', 'Thêm vào giỏ'], ['checkouts', 'Bắt đầu thanh toán']];
+let slTuan = null, knDuLieu = null, hqKy = 30, hqKhoang = 30, hqChiSo = 'reach', hqFormMo = false;
+
+const hqTenNenTang = (id) => (HQ_NEN_TANG.find((x) => x[0] === id) || HQ_KINH_DOANH.find((x) => x[0] === id) || [id, id === 'khac' ? 'Khác' : id])[1];
+const hqTru = (iso, soNgay) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - soNgay); return d.toISOString().slice(0, 10); };
+const hqVn = (iso) => { const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; };
+
+async function taiSoLieuTuan() {
+  if (location.port !== '4317') return;
+  try { slTuan = (await (await fetch('./api/so-lieu-tuan', { cache: 'no-store' })).json()).muc || []; } catch { slTuan = []; }
+}
+async function taiKetNoiNhe() {
+  if (location.port !== '4317') return;
+  try { knDuLieu = await (await fetch('./api/ket-noi', { cache: 'no-store' })).json(); } catch {}
+}
+
+function veHieuQua() {
+  const el = $('da-hieuqua'); if (!el || !duAn) return;
+  const homNay = duAn.ngay || new Date().toISOString().slice(0, 10);
+  const tu = hqTru(homNay, hqKy - 1), den = homNay;
+  const fbOk = !!(knDuLieu && knDuLieu.facebook && knDuLieu.facebook.trangThai === 'da-ket-noi');
+  const kpi = duAn.kpi, fan = kpi && kpi.fanpage ? kpi.fanpage : null, tong = kpi && kpi.tong ? kpi.tong : null;
+  const pill = (ten, ok) => `<span class="hq-pill${ok ? ' ok' : ''}">${esc(ten)}${ok ? ' ✓' : ''}</span>`;
+
+  // 1) Hai dải kênh giống SOZO
+  const dai = (tieuDe, trangThai, pills, nutText, hq) =>
+    `<div class="hq-dong"><div class="nhan">${esc(tieuDe)}<small>${esc(trangThai)}</small></div><div class="hq-pills">${pills}</div><button class="hq-nut" data-hq="${hq}">${esc(nutText)}</button></div>`;
+  const soXhOk = HQ_NEN_TANG.filter(([id]) => id === 'facebook' && fbOk).length;
+  const daiXH = dai('Kênh mạng xã hội', soXhOk ? `${soXhOk} kênh đã kết nối` : 'Chưa kết nối kênh nào', HQ_NEN_TANG.map(([id, ten]) => pill(ten, id === 'facebook' && fbOk)).join(''), 'Kết nối nền tảng', 'mo-kn');
+  const daiKD = dai('Website · SEO · Quảng cáo · Cửa hàng', `${HQ_KINH_DOANH.length} chưa nối`, HQ_KINH_DOANH.map(([, ten]) => pill(ten, false)).join(''), 'Kết nối kinh doanh', 'kd');
+
+  // 2) Hiệu quả theo nền tảng
+  const mucKy = (slTuan || []).filter((m) => m.ngay >= tu && m.ngay <= den);
+  const dong = [];
+  if (fbOk && kpi) {
+    dong.push({ ten: 'Facebook (tự động)', cot: { followers: fan ? fan.nguoiTheoDoi : null, posts: tong ? tong.bai : null, shares: tong ? tong.chiaSe : null, reach: null, impressions: null, engagement: null }, nguon: 'Graph API · reports/du-lieu-fanpage-' + (kpi.ngay || homNay) + '.json' });
+  }
+  const gom = new Map();
+  for (const m of mucKy) {
+    const g = gom.get(m.nenTang) || { ten: hqTenNenTang(m.nenTang) + ' (nhập tay)', cot: {}, nguon: 'Nhập tay', soLan: 0 };
+    for (const [k, v] of Object.entries(m.so || {})) g.cot[k] = (g.cot[k] || 0) + v;
+    g.soLan++; gom.set(m.nenTang, g);
+  }
+  for (const g of gom.values()) dong.push(g);
+  const o = (v) => (v === null || v === undefined ? '—' : v);
+  const bang = dong.length
+    ? `<table class="hq-bang"><thead><tr><th>NỀN TẢNG</th><th>NGƯỜI THEO DÕI</th><th>BÀI ĐĂNG</th><th>CHIA SẺ</th><th>TIẾP CẬN</th><th>HIỂN THỊ</th><th>TƯƠNG TÁC</th><th>NGUỒN</th></tr></thead><tbody>${dong.map((r) => `<tr><td>${esc(r.ten)}</td><td>${o(r.cot.followers)}</td><td>${o(r.cot.posts)}</td><td>${o(r.cot.shares)}</td><td>${o(r.cot.reach)}</td><td>${o(r.cot.impressions)}</td><td>${o(r.cot.engagement)}</td><td>${esc(r.nguon)}</td></tr>`).join('')}</tbody></table>` +
+      (fbOk ? `<div class="da-giua" style="margin-top:6px">— : chưa có dữ liệu. Cảm xúc/bình luận cần quyền <code>pages_read_user_content</code>; tiếp cận/hiển thị cần <code>read_insights</code>.</div>` : '')
+    : `<div class="da-giua" style="text-align:center;padding:18px 0"><b style="color:var(--chu)">Chưa có số liệu nền tảng trong kỳ này</b><br>Kết nối kênh hoặc nhập số liệu tuần để thấy báo cáo.</div>`;
+  const nutKy = [[7, '7N'], [30, '30N'], [90, '90N']].map(([n, nhan]) => `<button class="hq-nut${hqKy === n ? ' chon' : ''}" data-hq="ky" data-val="${n}">${nhan}</button>`).join('');
+  const khoiNenTang = `<div class="da-khung" style="margin-bottom:10px"><div class="hq-hang"><div><h5 style="margin:0">HIỆU QUẢ THEO NỀN TẢNG</h5><div class="da-giua">${hqVn(tu)} – ${hqVn(den)} · so với kỳ trước cùng độ dài (${hqVn(hqTru(tu, hqKy))} – ${hqVn(hqTru(tu, 1))})</div></div><div style="margin-left:auto;display:flex;gap:6px">${nutKy}</div></div>${bang}</div>`;
+
+  // 3) Diễn biến chỉ số
+  const tu2 = hqTru(homNay, hqKhoang - 1);
+  const ds = (slTuan || []).filter((m) => m.ngay >= tu2 && m.ngay <= homNay && m.so && m.so[hqChiSo] !== undefined);
+  const theoNgay = new Map();
+  for (const m of ds) theoNgay.set(m.ngay, (theoNgay.get(m.ngay) || 0) + m.so[hqChiSo]);
+  const ngayDs = [...theoNgay.keys()].sort();
+  const maxV = Math.max(1, ...theoNgay.values());
+  const bieuDo = ngayDs.length
+    ? `<div class="hq-cot">${ngayDs.map((n) => `<div class="cot" style="height:${Math.max(2, Math.round((theoNgay.get(n) / maxV) * 100))}%" title="${hqVn(n)}: ${theoNgay.get(n)}"></div>`).join('')}</div><div class="da-giua" style="display:flex;justify-content:space-between;margin-top:4px"><span>${hqVn(ngayDs[0])}</span><span>Cao nhất: ${maxV}</span><span>${hqVn(ngayDs[ngayDs.length - 1])}</span></div>`
+    : `<div class="da-giua" style="text-align:center;padding:18px 0"><b style="color:var(--chu)">Chưa có số liệu trong khoảng này</b><br>Đồng bộ kênh hoặc nhập số liệu tuần để thấy biểu đồ.</div>`;
+  const chonChiSo = HQ_CHI_SO.map(([k, ten]) => `<option value="${k}"${k === hqChiSo ? ' selected' : ''}>${esc(ten)}</option>`).join('');
+  const nutKhoang = [[30, '30N'], [90, '90N'], [180, '180N']].map(([n, nhan]) => `<button class="hq-nut${hqKhoang === n ? ' chon' : ''}" data-hq="khoang" data-val="${n}">${nhan}</button>`).join('');
+  const khoiDienBien = `<div class="da-khung"><div class="hq-hang"><div><h5 style="margin:0">DIỄN BIẾN CHỈ SỐ</h5><div class="da-giua">${hqVn(tu2)} – ${hqVn(den)}</div></div><div style="margin-left:auto;display:flex;gap:6px"><select id="hq-chi-so">${chonChiSo}</select>${nutKhoang}</div></div>${bieuDo}</div>`;
+
+  // 4) Form nhập số liệu tuần
+  const chonNT = [['facebook', 'Facebook'], ['instagram', 'Instagram'], ['threads', 'Threads'], ['tiktok', 'TikTok'], ['youtube', 'YouTube'], ...HQ_KINH_DOANH, ['khac', 'Khác']]
+    .map(([k, ten]) => `<option value="${k}">${esc(ten)}</option>`).join('');
+  const oSo = HQ_CHI_SO.map(([k, ten]) => `<label>${esc(ten)}<input id="hq-so-${k}" type="number" step="any" placeholder="—"></label>`).join('');
+  const thuHai = (() => { const d = new Date(homNay + 'T00:00:00Z'); const w = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - w); return d.toISOString().slice(0, 10); })();
+  const form = `<div class="da-khung" style="margin-bottom:10px"><h5>NHẬP SỐ LIỆU THỦ CÔNG</h5><div class="da-giua">Chỉ các ô có giá trị được lưu. Nhập lại cùng ngày/kỳ sẽ ghi đè số cũ.</div>
+    <div class="hq-form">
+      <label>Nền tảng<select id="hq-nt">${chonNT}</select></label>
+      <label>Kênh<input id="hq-kenh" placeholder="Không gắn kênh"></label>
+      <label>Tuần bắt đầu (thứ Hai)<input id="hq-ngay" type="date" value="${thuHai}"></label>
+      <label>Kỳ<select id="hq-ky"><option value="tuan">Tuần</option><option value="ngay">Ngày</option><option value="thang">Tháng</option></select></label>
+      ${oSo}
+      <label class="rong">Ghi chú<input id="hq-ghi-chu" placeholder=""></label>
+      <div class="rong nut"><button class="hq-nut" data-hq="huy">Huỷ</button><button class="hq-nut chon" data-hq="luu">Lưu</button></div>
+    </div></div>`;
+
+  const dau = `<div class="hq-hang"><h5 style="margin:0;font-size:15px">HIỆU QUẢ</h5><button class="hq-nut phai${hqFormMo ? ' chon' : ''}" data-hq="form">${hqFormMo ? 'Đóng form' : 'Nhập số liệu tuần'}</button></div>`;
+  el.innerHTML = dau + (hqFormMo ? form : '') + daiXH + daiKD + khoiNenTang + khoiDienBien;
+}
+
+async function hqLuu() {
+  const g = (id) => ($(id) ? $(id).value.trim() : '');
+  const so = {};
+  for (const [k] of HQ_CHI_SO) { const v = g('hq-so-' + k); if (v !== '') so[k] = Number(v); }
+  try {
+    const r = await fetch('./api/so-lieu-tuan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nenTang: g('hq-nt'), kenh: g('hq-kenh'), ky: g('hq-ky'), ngay: g('hq-ngay'), so, ghiChu: g('hq-ghi-chu') }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.loi || ('HTTP ' + r.status));
+    slTuan = j.muc || [];
+    hqFormMo = false;
+    veHieuQua();
+  } catch (e) { alert('Không lưu được: ' + e.message); }
+}
+
+$('da-hieuqua').onclick = (e) => {
+  const b = e.target.closest('[data-hq]'); if (!b) return;
+  const lenh = b.dataset.hq;
+  if (lenh === 'ky') { hqKy = Number(b.dataset.val) || 30; veHieuQua(); }
+  else if (lenh === 'khoang') { hqKhoang = Number(b.dataset.val) || 30; veHieuQua(); }
+  else if (lenh === 'form') { hqFormMo = !hqFormMo; veHieuQua(); }
+  else if (lenh === 'huy') { hqFormMo = false; veHieuQua(); }
+  else if (lenh === 'luu') hqLuu();
+  else if (lenh === 'mo-kn') moKetNoi();
+  else if (lenh === 'kd') hienThongBao('<b>Kết nối kinh doanh</b>Website, SEO, Ads, cửa hàng — chưa có kết nối nào. Dùng ô nhập số liệu tuần để nhập tay.', 2600);
+};
+$('da-hieuqua').onchange = (e) => { if (e.target.id === 'hq-chi-so') { hqChiSo = e.target.value; veHieuQua(); } };
+
 async function moDuAn() {
   $('du-an').classList.add('hien');
   if (location.port !== '4317') {
@@ -466,6 +585,8 @@ async function moDuAn() {
     return;
   }
   if (!duAn) await taiDuAn();
+  if (!slTuan) await taiSoLieuTuan();
+  if (!knDuLieu) await taiKetNoiNhe();
   if (duAn) veDuAn();
 }
 $('nut-du-an').onclick = moDuAn;

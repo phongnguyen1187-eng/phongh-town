@@ -21,6 +21,12 @@ const ROOT = path.resolve(HERE, '..');            // phongh-town/
 const DU_LIEU = path.join(HERE, 'du-lieu');
 const EVENTS = path.join(DU_LIEU, 'events.jsonl');
 const GIAO_VIEC = path.join(DU_LIEU, 'giao-viec.jsonl');
+const SO_LIEU_TUAN = path.join(DU_LIEU, 'so-lieu-tuan.json');
+
+// Số liệu nhập tay (mô hình "Nhập số liệu tuần" của SOZO) — lưu cục bộ, không commit.
+function docSoLieuTuan() {
+  try { const j = JSON.parse(fs.readFileSync(SO_LIEU_TUAN, 'utf8')); return Array.isArray(j) ? j : []; } catch { return []; }
+}
 const PORT = Number(process.env.PORT || 4317);
 
 const MIME = {
@@ -176,6 +182,34 @@ const server = http.createServer((req, res) => {
     if (!dd || !trongThuMuc || !fs.existsSync(abs) || !fs.statSync(abs).isFile()) return traJson(res, 404, { loi: 'Không có file: ' + dd });
     const nd = fs.readFileSync(abs, 'utf8');
     return traJson(res, 200, { file: dd, noiDung: nd.length > 200000 ? nd.slice(0, 200000) + '\n… (file dài, đã cắt)' : nd });
+  }
+
+  if (duong.endsWith('/api/so-lieu-tuan') && req.method === 'GET') return traJson(res, 200, { muc: docSoLieuTuan() });
+  if (duong.endsWith('/api/so-lieu-tuan') && req.method === 'POST') {
+    let than = '';
+    req.on('data', (c) => { than += c; if (than.length > 50000) req.destroy(); });
+    req.on('end', () => {
+      try {
+        const j = JSON.parse(than || '{}');
+        const ngay = String(j.ngay || '');
+        const nenTang = String(j.nenTang || '').trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(ngay) || !nenTang) return traJson(res, 400, { loi: 'thiếu nenTang hoặc ngay (YYYY-MM-DD)' });
+        const so = {};
+        for (const [k, v] of Object.entries(j.so || {})) {
+          if (String(v).trim() === '') continue;
+          const n = Number(v);
+          if (Number.isFinite(n)) so[k] = n;
+        }
+        const kenh = String(j.kenh || '');
+        // nhập lại cùng nền tảng + kênh + kỳ + ngày → ghi đè số cũ (giống SOZO)
+        const muc = docSoLieuTuan().filter((m) => !(m.nenTang === nenTang && m.kenh === kenh && m.ky === String(j.ky || 'tuan') && m.ngay === ngay));
+        muc.push({ nenTang, kenh, ky: String(j.ky || 'tuan'), ngay, so, ghiChu: String(j.ghiChu || '').slice(0, 300), luc: new Date().toISOString() });
+        fs.mkdirSync(DU_LIEU, { recursive: true });
+        fs.writeFileSync(SO_LIEU_TUAN, JSON.stringify(muc, null, 1) + '\n', 'utf8');
+        return traJson(res, 200, { ok: true, muc });
+      } catch { return traJson(res, 400, { loi: 'JSON hỏng' }); }
+    });
+    return;
   }
 
   if (duong.endsWith('/api/ket-noi') && req.method === 'GET') {
