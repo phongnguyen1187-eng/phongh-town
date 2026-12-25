@@ -146,7 +146,10 @@ function docDuAn() {
       viec.push({ cot: pass ? 'cho-dang' : 'dang-lam', ten: (pass ? 'PASS — ' : 'Cần sửa — ') + slug(t.ten).replace(/-KIEM$/, ''), phong: 'kiem-duyet', ngay: ngay(t), file: t.duongDan });
     } else if (t.loai === 'dang-bai') viec.push({ cot: 'xong', ten: 'Đã đăng: ' + slug(t.ten).replace(/-DANG$/, ''), phong: 'dang-facebook', ngay: ngay(t), file: t.duongDan });
     else if (t.loai === 'tra-loi-comment') viec.push({ cot: 'xong', ten: 'Trả lời comment', phong: 'tra-loi-comment', ngay: ngay(t), file: t.duongDan });
-    else if (t.loai === 'bao-cao' && !/^du-lieu-fanpage-/.test(t.ten)) viec.push({ cot: 'xong', ten: 'Báo cáo: ' + slug(t.ten), phong: 'do-so-lieu', ngay: ngay(t), file: t.duongDan });
+    else if (t.loai === 'bao-cao' && !/^du-lieu-fanpage-/.test(t.ten)) {
+      const laIt = /^IT_/.test(t.ten);
+      viec.push({ cot: 'xong', ten: (laIt ? 'IT: ' : 'Báo cáo: ') + slug(t.ten), phong: laIt ? 'it' : 'do-so-lieu', ngay: ngay(t), file: t.duongDan });
+    }
   }
   if (kpi && !viec.some((v) => v.phong === 'do-so-lieu')) viec.push({ cot: 'xong', ten: 'Kéo số liệu fanpage', phong: 'do-so-lieu', ngay: kpi.ngay || ngay({ luc: kpi.luc || '' }), file: 'reports/' + kpi._file });
   const homNay = new Date().toISOString().slice(0, 10);

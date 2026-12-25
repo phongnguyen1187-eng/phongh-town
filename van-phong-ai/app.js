@@ -659,7 +659,7 @@ C.datChonPhong((p) => {
   const it = itSoLieu;
   if (!it) { hienThongBao('<b>PHÒNG IT</b>Chưa có số liệu.', 2600); return; }
   const d = (t) => (t ? String(t).slice(0, 10) : '—');
-  hienThongBao(`<b>PHÒNG IT</b>${it.suKienMang} sự kiện mạng · ${it.suKien7Ngay} trong 7 ngày<br>${it.canhBao7Ngay} cảnh báo 7 ngày · sự kiện cuối ${d(it.suKienCuoi)}<br><span style="font-size:11px;color:#6b7398">Nguồn: ${esc(it.nguon || 'shared/database.json')} · số liệu tới ${esc(d(it.luc))}</span>`, 5200);
+  hienThongBao(`<b>PHÒNG IT</b>${it.suKienMang} sự kiện mạng · ${it.suKien7Ngay} trong 7 ngày<br>${it.canhBao7Ngay} cảnh báo 7 ngày · sự kiện cuối ${d(it.suKienCuoi)}<br><span style="font-size:11px;color:#6b7398">Nguồn: ${esc(it.nguon || 'shared/database.json')} · số liệu tới ${esc(d(it.luc))}<br>Báo cáo chi tiết: 📋 Dự án → Tài liệu → IT_KIEM_TRA_…md (bản chạy máy)</span>`, 5200);
 });
 setTimeout(taiItTinh, 600);
 
