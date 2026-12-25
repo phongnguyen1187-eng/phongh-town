@@ -346,17 +346,18 @@ $('nut-quay').onclick = async () => {
 };
 
 /* ---------- sự kiện hook Claude Code (nếu có server.mjs) ---------- */
-let hookTong = 0;
+let hookTong = 0, hookTat = false;
 async function pollHook() {
+  if (hookTat) return;
   try {
     const r = await fetch('./api/su-kien?since=' + hookTong, { cache: 'no-store' });
-    if (!r.ok) return;
+    if (!r.ok) { hookTat = true; return; } // không có server (GitHub Pages) → thôi
     const j = await r.json();
-    if (!Array.isArray(j.suKien)) return;
+    if (!Array.isArray(j.suKien)) { hookTat = true; return; }
     if (hookTong === 0) { hookTong = j.tong || 0; return; }
     hookTong = j.tong || hookTong;
     for (const ev of j.suKien) themLog(ev.ten || 'Claude', (ev.congCu ? ev.congCu + ' · ' : '') + (ev.chiTiet || ev.loai || ''), '#ffc857');
-  } catch (e) { /* không có server → bỏ qua */ }
+  } catch (e) { hookTat = true; }
 }
 setInterval(pollHook, 2500);
 
