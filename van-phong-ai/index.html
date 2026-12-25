@@ -113,6 +113,46 @@ body.dang-quay #goi-y,body.dang-quay #hong-dan{display:none}
 #hong-dan{position:fixed;left:calc(50% + 0px);top:306px;transform:translateX(-50%);z-index:13;font-size:11px;color:#6b7398;
   background:rgba(10,11,24,.7);padding:4px 12px;border-radius:999px;border:1px solid var(--vien);pointer-events:none;white-space:nowrap}
 
+/* ---- bảng DỰ ÁN (mô hình SOZO: dữ liệu thật từ marketing-ai-agent) ---- */
+#du-an{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(4,5,12,.72);backdrop-filter:blur(4px)}
+#du-an.hien{display:flex}
+.da-hop{width:min(1120px,94vw);height:min(780px,90vh);display:flex;flex-direction:column;border:1px solid #2c3150;border-radius:14px;background:#0b0d1c;box-shadow:0 22px 60px rgba(0,0,0,.65);overflow:hidden}
+.da-dau{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #1e2238}
+.da-nhan{font-size:10px;letter-spacing:.16em;color:var(--chu-mo)}
+.da-ten{font-size:20px;font-weight:800;letter-spacing:.01em}
+.da-phu{font-size:12px;color:var(--chu-mo);margin-top:2px}
+#da-dong{padding:6px 12px;border-radius:8px;border:1px solid var(--vien);background:rgba(18,21,38,.85);font-size:12px}
+#da-dong:hover{border-color:var(--hong);color:var(--hong)}
+.da-tab{display:flex;gap:6px;padding:10px 18px;border-bottom:1px solid #1e2238}
+.da-tab button{padding:6px 14px;border-radius:999px;border:1px solid var(--vien);background:transparent;color:var(--chu-mo);font-size:12px}
+.da-tab button.chon{border-color:var(--cy);color:var(--cy);background:rgba(53,224,255,.08)}
+.da-than{flex:1;overflow:auto;padding:14px 18px 18px}
+.da-trang{display:none}
+.da-trang.chon{display:block}
+.da-o{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin-bottom:14px}
+.da-o .o{min-width:0;border:1px solid var(--vien);border-radius:10px;background:rgba(18,21,38,.65);padding:9px 11px;text-align:left}
+.da-o .o b{display:block;font-size:22px;line-height:1.2;color:var(--cy);font-weight:800}
+.da-o .o span{font-size:10px;letter-spacing:.06em;color:var(--chu-mo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.da-hai{display:grid;grid-template-columns:1.15fr .85fr;gap:12px}
+.da-khung{border:1px solid var(--vien);border-radius:10px;background:rgba(15,18,34,.7);padding:10px 12px}
+.da-khung h5{margin:0 0 8px;font-size:11px;letter-spacing:.12em;color:var(--chu-mo);font-weight:700}
+.da-dong{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #1a1e32;font-size:12.5px}
+.da-dong:last-child{border-bottom:0}
+.da-dong .cham{width:8px;height:8px;border-radius:50%;flex:none}
+.da-dong .ten{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.da-dong .ngay{font-family:var(--mono);font-size:10px;color:var(--chu-mo)}
+.da-giua{color:var(--chu-mo);font-size:12px;line-height:1.6}
+.da-kb{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.da-cot{background:rgba(15,18,34,.7);border:1px solid var(--vien);border-radius:10px;padding:8px;min-height:240px}
+.da-cot h5{margin:0 0 8px;font-size:10.5px;letter-spacing:.1em;color:var(--chu-mo);display:flex;justify-content:space-between}
+.da-the{background:rgba(24,27,48,.92);border:1px solid #2a2f4c;border-left:3px solid var(--mau);border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:12px;line-height:1.35}
+.da-the .meta{display:flex;justify-content:space-between;gap:6px;margin-top:4px;font-family:var(--mono);font-size:10px;color:var(--chu-mo)}
+.da-cot[data-cot="xong"] .da-the{opacity:.72}
+.da-bang{width:100%;border-collapse:collapse;font-size:12px}
+.da-bang th{text-align:left;font-size:10px;letter-spacing:.08em;color:var(--chu-mo);font-weight:600;padding:6px 8px;border-bottom:1px solid #23283f}
+.da-bang td{padding:6px 8px;border-bottom:1px solid #171b2e;white-space:nowrap}
+.da-bang td:nth-child(2){white-space:normal}
+.da-vach{height:8px;border-radius:4px;background:linear-gradient(90deg,#35e0ff,#8b5cf6);margin-top:4px}
 #thong-bao{position:fixed;left:50%;top:56%;transform:translate(-50%,-50%) scale(.9);opacity:0;z-index:30;pointer-events:none;
   padding:14px 22px;border-radius:14px;border:1px solid var(--xanh);background:rgba(8,18,14,.92);box-shadow:0 0 30px -8px var(--xanh);
   font-size:15px;transition:.25s;text-align:center}
@@ -139,6 +179,7 @@ body.dang-quay #goi-y,body.dang-quay #hong-dan{display:none}
   </div>
   <div class="gio" id="dong-ho">02:59:00</div>
   <div class="nut-nhom">
+    <button id="nut-du-an">📋 Dự án</button>
     <button id="nut-toancanh">Toàn cảnh</button>
     <button id="nut-chaythu">▶ Chạy thử</button>
     <button id="nut-quay">⏺ Quay màn hình</button>
@@ -178,6 +219,27 @@ body.dang-quay #goi-y,body.dang-quay #hong-dan{display:none}
     <button data-vd="Lên kế hoạch chiến dịch trái cây theo mùa">Kế hoạch chiến dịch</button>
   </div>
 </footer>
+
+<section id="du-an">
+  <div class="da-hop">
+    <div class="da-dau">
+      <div><div class="da-nhan">DỰ ÁN</div><div class="da-ten" id="da-ten">TONY FRUIT — Fanpage</div><div class="da-phu" id="da-phu">Đang tải dữ liệu…</div></div>
+      <button id="da-dong">✕ Đóng</button>
+    </div>
+    <div class="da-tab">
+      <button data-tab="da-tongquan" class="chon">Tổng quan</button>
+      <button data-tab="da-kanban">Kanban</button>
+      <button data-tab="da-soliu">Số liệu</button>
+      <button data-tab="da-tailieu">Tài liệu</button>
+    </div>
+    <div class="da-than">
+      <div class="da-trang chon" id="da-tongquan"></div>
+      <div class="da-trang" id="da-kanban"></div>
+      <div class="da-trang" id="da-soliu"></div>
+      <div class="da-trang" id="da-tailieu"></div>
+    </div>
+  </div>
+</section>
 
 <div id="thong-bao"></div>
 <div id="loi"></div>

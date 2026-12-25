@@ -50,8 +50,31 @@ Server chỉ làm 3 việc: trả file tĩnh của `phongh-town/` (để trang d
 | **Tự động** | Chạy hết các bước. **Duyệt tay**: dừng ngay trước bước `post.mjs publish`, hiện nút **Duyệt — cho đăng** (giống cổng duyệt của `marketing-ai-agent`) |
 | **▶ Chạy thử** | Tự gõ lần lượt 4 câu mẫu, ăn theo kịch bản, có phụ đề dưới màn hình; `#auto` trong link cũng bật |
 | **⏺ Quay màn hình** | Trình duyệt hỏi chọn tab/cửa sổ → chọn tab này → tự bật Chạy thử → bấm **⏹ Dừng quay** → tải `van-phong-24-7.webm` |
+| **📋 Dự án** | Mở bảng dữ liệu thật (chỉ khi chạy server cục bộ, cổng 4317): Tổng quan · Kanban · Số liệu · Tài liệu — đọc file thật trong `marketing-ai-agent/` (xem mục 3b) |
 | Xem gần | Bấm vào một phòng (camera phóng tới phòng) · **Toàn cảnh** để về lại · kéo để xoay, lăn để phóng to |
 | Lúc rảnh | Nhân vật rời bàn đi lại trong phòng rồi về bàn gõ phím; Chính đi tuần giữa Giám đốc – Điều phối – Sảnh |
+
+## 3b. Bảng DỰ ÁN — mô hình SOZO: văn phòng 3D chạy trên dự án thật
+
+Theo mô hình của SOZO Platform ("văn phòng 3D chạy trên dự án thật, số liệu thật"): khi chạy server cục bộ, trang đọc **file thật** của `marketing-ai-agent/` và hiện:
+
+| Chỗ hiện | Lấy từ đâu |
+|---|---|
+| Bảng treo trên từng phòng trong văn phòng 3D (vd "1 tài liệu", "0 bài đăng · 0 fan") | đếm file trong `research/`, `content/`, `reports/` + số liệu fanpage mới nhất |
+| **Dự án → Tổng quan** | fan/bài/cảm xúc/bình luận từ `reports/du-lieu-fanpage-*.json`; việc gần đây = file mới nhất; bước tiếp theo suy từ trạng thái file; hoạt động thật từ hook (nếu có) |
+| **Dự án → Kanban** (Cần làm / Đang làm / Chờ đăng / Đã xong) | suy từ file: `research/*.md` → Đã xong; `content/GHI_CHU_*.md` → Cần làm; `content/<bài>.md` → Đang làm; `content/…-KIEM.md` (đọc `KET_QUA:`) → Chờ đăng/Đang làm; `…-DANG.md` → Đã xong; `reports/*.md` → Đã xong |
+| **Dự án → Số liệu** | `reports/du-lieu-fanpage-<ngày>.json` (fan, followers, bài, cảm xúc, bình luận, chia sẻ, bài gần nhất, bình luận mới) |
+| **Dự án → Tài liệu** | danh sách file thật trong `research/`, `content/`, `reports/` |
+
+**Số liệu fanpage lấy thật bằng Graph API** (Page Access Token trong `tools/facebook-poster/secrets/`):
+
+```
+node tools\facebook-poster\keo-du-lieu.mjs
+```
+
+lệnh này ghi `reports/du-lieu-fanpage-<ngày>.json` + `.md` (cho phòng Đo số liệu) và `content/binh-luan-<ngày>.md` nếu có bình luận (cho phòng Trả lời comment). Trang tự cập nhật khi mở lại / bấm 📋 Dự án.
+
+Giới hạn: GitHub Pages không đọc được file ngoài repo phongh-town → bảng 📋 Dự án chỉ có trên **bản chạy máy** (localhost:4317). Bảng chưa tự làm mới liên tục (mở lại bảng hoặc F5 sau khi file thay đổi, trừ khi có hook).
 
 ## 4. Hook Claude Code (tùy chọn, giống video "Claude tự gắn hook")
 
@@ -74,6 +97,8 @@ Giới hạn: hook `PreToolUse` của Claude Code không phải lúc nào cũng 
 ## 5. Thật hay mô phỏng?
 
 **Đây là bản mô phỏng.** Các bước `Read/Write/publish…`, số giây, số công cụ, việc "Giám đốc → Chính → Điều phối → từng phòng" là kịch bản chạy trong trình duyệt để **xem và quay video** — trang không gọi Claude Code thật. Ô giao việc cũng không tự chạy agent nào: khi có server, nó chỉ ghi thêm 1 dòng vào `du-lieu/giao-viec.jsonl` để người / phiên Claude Code đọc và làm.
+
+**Trừ phần "thật":** bảng treo trên phòng và bảng 📋 Dự án (Tổng quan / Kanban / Số liệu / Tài liệu) đọc **file thật** của `marketing-ai-agent/` và **số liệu fanpage thật** kéo bằng Graph API — không bịa số.
 
 Muốn agent thật làm việc: dùng 6 phòng trong `agents/` qua subagent (`nghien-cuu`, `viet-bai`, `kiem-duyet`, `dang-facebook`, `do-so-lieu`, `tra-loi-comment`) — quy trình vẫn là `research/` → `content/` → `reports/`.
 

@@ -361,6 +361,112 @@ async function pollHook() {
 }
 if (location.port === '4317') setInterval(pollHook, 2500); // chỉ khi chạy server cục bộ (GitHub Pages không có /api)
 
+/* ---------- bảng DỰ ÁN: đọc file thật trong marketing-ai-agent (cần server cục bộ) ---------- */
+let duAn = null;
+const soViecCot = (cot) => (duAn ? duAn.viec.filter((v) => v.cot === cot).length : 0);
+
+function veBangPhong() {
+  if (!duAn) return;
+  const d = duAn, kpi = d.kpi;
+  const dem = (loai) => d.taiLieu.filter((t) => t.loai === loai).length;
+  const fan = kpi && kpi.fanpage ? kpi.fanpage.fan ?? 0 : null;
+  const tong = kpi ? kpi.tong : null;
+  const bang = {
+    'nghien-cuu': `${dem('nghien-cuu')} tài liệu`,
+    'viet-bai': `${dem('bai-viet')} bài · ${dem('ghi-chu')} ghi chú`,
+    'kiem-duyet': `${dem('kiem-duyet')} kiểm duyệt`,
+    'dang-facebook': `${dem('dang-bai')} bài đăng` + (fan !== null ? ` · ${fan} fan` : ''),
+    'do-so-lieu': tong ? `${tong.bai} bài · ${tong.camXuc + tong.binhLuan + tong.chiaSe} tương tác` : `${dem('bao-cao')} báo cáo`,
+    'tra-loi-comment': `${kpi && kpi.binhLuanMoi ? kpi.binhLuanMoi.length : 0} bình luận`,
+  };
+  for (const [id, text] of Object.entries(bang)) C.datBangPhong(id, text);
+}
+
+async function taiDuAn() {
+  if (location.port !== '4317') return;
+  try {
+    const r = await fetch('./api/du-an', { cache: 'no-store' });
+    if (!r.ok) return;
+    duAn = await r.json();
+    veBangPhong();
+    if ($('du-an').classList.contains('hien')) veDuAn();
+  } catch (e) { /* bỏ qua */ }
+}
+
+function buocTiepTheo() {
+  const co = (loai) => duAn.taiLieu.some((t) => t.loai === loai);
+  if (!co('bai-viet') && !co('ghi-chu')) return 'Chưa có bài viết — giao phòng Viết bài soạn bài đầu tiên (ô Giao việc bên dưới, hoặc nhờ Claude Code chạy phòng Viết bài).';
+  if (!co('bai-viet')) return 'Có ghi chú chờ viết — chạy phòng Viết bài.';
+  if (!co('kiem-duyet')) return 'Bài nháp đã có — chạy phòng Kiểm duyệt (7 điểm).';
+  if (soViecCot('cho-dang')) return 'Có bài đã PASS — sang phòng Đăng Facebook đăng bài (cần bạn nói "gửi").';
+  if (duAn.kpi) return 'Đã đăng — đo lại số liệu sau 24 giờ: node tools\\facebook-poster\\keo-du-lieu.mjs';
+  return 'Kéo số liệu fanpage: node tools\\facebook-poster\\keo-du-lieu.mjs';
+}
+const loaiTen = { 'nghien-cuu': 'Nghiên cứu', 'ghi-chu': 'Ghi chú', 'bai-viet': 'Bài viết', 'kiem-duyet': 'Kiểm duyệt', 'dang-bai': 'Đăng bài', 'tra-loi-comment': 'Trả lời comment', 'bao-cao': 'Báo cáo' };
+
+function veDuAn() {
+  const d = duAn; if (!d) return;
+  const kpi = d.kpi, fan = kpi && kpi.fanpage ? kpi.fanpage : null, tong = kpi ? kpi.tong : null;
+  const tile = (so, nhan) => `<div class="o"><b>${so}</b><span>${esc(nhan)}</span></div>`;
+  $('da-ten').textContent = d.duAn.ten + (fan ? ' · ' + fan.ten : '');
+  $('da-phu').textContent = `${d.duAn.trangThai} · hôm nay ${d.ngay} · ${d.taiLieu.length} tài liệu · cập nhật ${String(d.luc).slice(11, 16)} UTC`;
+  const canLam = soViecCot('cho') + soViecCot('dang-lam');
+
+  // Tổng quan
+  const gan = d.viec.slice(0, 7).map((v) => `<div class="da-dong"><span class="cham" style="background:${(DOI_MAP[v.phong] || {}).mauCss || '#888'}"></span><span class="ten">${esc(v.ten)}</span><span class="ngay">${esc(v.ngay || '')}</span></div>`).join('')
+    || '<div class="da-giua">Chưa có việc nào. Các việc hiện ra từ file thật trong research/, content/, reports/.</div>';
+  const hd = S.hoatDong.slice(0, 6).map((l) => `<div class="da-dong"><span class="cham" style="background:#ffc857"></span><span class="ten">[${esc(l.ten)}] ${esc(l.noiDung)}</span><span class="ngay">${esc(l.gio)}</span></div>`).join('');
+  $('da-tongquan').innerHTML =
+    `<div class="da-o">${tile(fan ? fan.fan ?? 0 : '—', 'FAN TRANG')}${tile(tong ? tong.bai : '—', 'BÀI ĐĂNG')}${tile(tong ? tong.camXuc : '—', 'CẢM XÚC')}${tile(tong ? tong.binhLuan : '—', 'BÌNH LUẬN')}${tile(d.soViecHomNay, 'VIỆC HÔM NAY')}${tile(canLam, 'CẦN LÀM')}</div>` +
+    `<div class="da-hai"><div class="da-khung"><h5>VIỆC GẦN ĐÂY</h5>${gan}</div><div class="da-khung"><h5>BƯỚC TIẾP THEO</h5><div class="da-giua">${esc(buocTiepTheo())}</div>${hd ? `<h5 style="margin-top:12px">HOẠT ĐỘNG THẬT (HOOK)</h5>${hd}` : ''}</div></div>`;
+
+  // Kanban
+  const cot = [['cho', 'CẦN LÀM'], ['dang-lam', 'ĐANG LÀM'], ['cho-dang', 'CHỜ ĐĂNG'], ['xong', 'ĐÃ XONG']];
+  $('da-kanban').innerHTML = `<div class="da-kb">${cot.map(([id, ten]) => {
+    const ds = d.viec.filter((v) => v.cot === id);
+    return `<div class="da-cot" data-cot="${id}"><h5><span>${ten}</span><span>${ds.length}</span></h5>${ds.slice(0, 14).map((v) => {
+      const m = (DOI_MAP[v.phong] || {}).mauCss || '#888';
+      return `<div class="da-the" style="--mau:${m}">${esc(v.ten)}<div class="meta"><span>${esc((DOI_MAP[v.phong] || { ten: v.phong }).ten)}</span><span>${esc(v.ngay || '')}</span></div></div>`;
+    }).join('') || '<div class="da-giua">—</div>'}</div>`;
+  }).join('')}</div>`;
+
+  // Số liệu
+  let sl;
+  if (!kpi) sl = '<div class="da-giua">Chưa có số liệu. Chạy:<br><code>node tools\\facebook-poster\\keo-du-lieu.mjs</code><br>để kéo số liệu thật từ Graph API (dùng Page Access Token trong secrets/).</div>';
+  else {
+    const maxTd = Math.max(1, ...kpi.posts.map((p) => p.camXuc + p.binhLuan + p.chiaSe));
+    sl = `<div class="da-o">${tile(fan.fan ?? 0, 'LƯỢT THÍCH TRANG')}${tile(fan.nguoiTheoDoi ?? 0, 'NGƯỜI THEO DÕI')}${tile(tong.bai, 'BÀI ĐĂNG')}${tile(tong.camXuc, 'CẢM XÚC')}${tile(tong.binhLuan, 'BÌNH LUẬN')}${tile(tong.chiaSe, 'CHIA SẺ')}</div>`;
+    sl += `<div class="da-khung" style="margin-bottom:10px"><h5>NGUỒN</h5><div class="da-giua">${esc(fan.ten)} · kéo lúc ${esc(kpi.luc || '')} · file reports/${esc(kpi._file || '')}</div></div>`;
+    if (kpi.posts.length) sl += `<div class="da-khung"><h5>BÀI ĐĂNG (${kpi.posts.length})</h5>${kpi.posts.map((p) => `<div class="da-dong" style="display:block"><div class="ten">${esc(p.noiDung || '(không có chữ)')}</div><div class="ngay">${esc(p.thoiGian)} · ${p.camXuc} cảm xúc · ${p.binhLuan} bình luận · ${p.chiaSe} chia sẻ</div><div class="da-vach" style="width:${Math.max(4, Math.round(((p.camXuc + p.binhLuan + p.chiaSe) / maxTd) * 100))}%"></div></div>`).join('')}</div>`;
+    else sl += '<div class="da-giua">Trang chưa có bài đăng nào.</div>';
+    if (kpi.binhLuanMoi && kpi.binhLuanMoi.length) sl += `<div class="da-khung" style="margin-top:10px"><h5>BÌNH LUẬN MỚI (${kpi.binhLuanMoi.length})</h5>${kpi.binhLuanMoi.map((b) => `<div class="da-dong"><span class="cham" style="background:#35e0ff"></span><span class="ten"><b>${esc(b.ten)}</b>: ${esc(b.noiDung)}</span><span class="ngay">${esc((b.thoiGian || '').slice(0, 10))}</span></div>`).join('')}</div>`;
+  }
+  $('da-soliu').innerHTML = sl;
+
+  // Tài liệu
+  $('da-tailieu').innerHTML = `<table class="da-bang"><thead><tr><th>FILE</th><th>LOẠI</th><th>KB</th><th>NGÀY</th></tr></thead><tbody>${d.taiLieu.map((t) => `<tr><td>${esc(t.duongDan)}</td><td>${esc(loaiTen[t.loai] || t.loai)}</td><td>${t.kb}</td><td>${esc(t.luc.slice(0, 10))}</td></tr>`).join('') || '<tr><td colspan="4" class="da-giua">Chưa có tài liệu.</td></tr>'}</tbody></table>`;
+}
+
+async function moDuAn() {
+  $('du-an').classList.add('hien');
+  if (location.port !== '4317') {
+    $('da-phu').textContent = 'Cần chạy server trên máy: node van-phong-ai\\server.mjs';
+    $('da-tongquan').innerHTML = '<div class="da-giua">Bản trên GitHub Pages không đọc được file trong marketing-ai-agent. Mở bản chạy trên máy (http://localhost:4317/van-phong-ai/) để xem Dự án, Kanban, Số liệu, Tài liệu thật.</div>';
+    return;
+  }
+  if (!duAn) await taiDuAn();
+  if (duAn) veDuAn();
+}
+$('nut-du-an').onclick = moDuAn;
+$('da-dong').onclick = () => $('du-an').classList.remove('hien');
+document.querySelectorAll('.da-tab button').forEach((b) => {
+  b.onclick = () => {
+    document.querySelectorAll('.da-tab button').forEach((x) => x.classList.toggle('chon', x === b));
+    document.querySelectorAll('.da-trang').forEach((t) => t.classList.toggle('chon', t.id === b.dataset.tab));
+  };
+});
+setTimeout(taiDuAn, 900);
+
 /* ---------- nhịp đồng hồ 1 giây ---------- */
 setInterval(() => {
   S.gio++;

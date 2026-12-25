@@ -215,6 +215,9 @@ export function khoiTaoCanh() {
     taoTuong(p);
     g.add(dat(hop(1.8, 0.035, 0.55, 0xd9b08a), p.x, 0.05, cuaPhong(p).z));
     chuTrenSan(p);
+    p.bang = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false }));
+    p.bang.visible = false; p.bang.renderOrder = 5; p.bang.position.set(p.x, 1.5, p.z - 1.6);
+    g.add(p.bang);
     trangTri(p);
   }
 
@@ -284,6 +287,27 @@ export function khoiTaoCanh() {
     a.bong.position.set(0, 2.32, 0.15); a.bong.visible = true;
     a.bongHet = performance.now() + ms;
   }
+  /* bảng số liệu thật treo trên phòng (như bảng trạng thái các phòng trong SOZO) */
+  function datBangPhong(id, text) {
+    const p = layPhong(id); if (!p || !p.bang) return;
+    if (!text) { p.bang.visible = false; return; }
+    const co = 34, trai = 14, phai = 14, font = `600 ${co}px "Segoe UI",system-ui,sans-serif`;
+    const c = document.createElement('canvas'); let x = c.getContext('2d');
+    x.font = font;
+    const w = Math.ceil(x.measureText(text).width) + trai + 20 + phai, h = co + 22;
+    c.width = w; c.height = h; x = c.getContext('2d');
+    x.beginPath(); x.roundRect(2, 2, w - 4, h - 4, (h - 4) / 2);
+    x.fillStyle = 'rgba(248,250,255,0.95)'; x.fill();
+    x.beginPath(); x.arc(trai + 8, h / 2, 6, 0, Math.PI * 2); x.fillStyle = p.mauCss; x.fill();
+    x.font = font; x.fillStyle = '#111528'; x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.fillText(text, trai + 20, h / 2 + 1);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const m = p.bang.material;
+    if (m.map) m.map.dispose();
+    m.map = t; m.needsUpdate = true;
+    const H = 0.48; p.bang.scale.set(H * w / h, H, 1);
+    p.bang.visible = true;
+  }
   const batPhong = (id, bat) => { layPhong(id).bat = bat; };
   const focusPhong = (p) => { camDich = { tam: new THREE.Vector3(p.x, 0, p.z), zoom: 1.9 }; };
   const datLaiToanCanh = () => { camDich = { tam: TAM.clone(), zoom: 1 }; };
@@ -343,7 +367,7 @@ export function khoiTaoCanh() {
 
   return {
     scene, cam, controls, renderer, phong: layPhong, nhan,
-    diTheo, datBong, batPhong, focusPhong, datLaiToanCanh, capNhat,
+    diTheo, datBong, batPhong, datBangPhong, focusPhong, datLaiToanCanh, capNhat,
     datChonPhong: (cb) => { onChonPhong = cb; },
   };
 }
