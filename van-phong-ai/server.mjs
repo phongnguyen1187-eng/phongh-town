@@ -59,7 +59,8 @@ async function kiemFacebook() {
   try {
     const pg = await goi(`/${cfg.pageId}?fields=name,fan_count,followers_count`);
     if (pg.error) return { trangThai: 'loi', ten: cfg.tenFanpage, pageId: cfg.pageId, mo: pg.error.message };
-    const bai = await goi(`/${cfg.pageId}/feed?limit=1&fields=id`);
+    // dùng /me/posts (token trang): /{pageId}/feed bị #10 dù token đủ quyền
+    const bai = await goi(`/me/posts?limit=1&fields=id`);
     const thieu = bai.error ? bai.error.message : '';
     return {
       trangThai: thieu ? 'thieu-quyen' : 'da-ket-noi', ten: pg.name, pageId: cfg.pageId,
