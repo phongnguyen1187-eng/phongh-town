@@ -72,6 +72,7 @@ Prompt gốc (lấy từ `CAU-LENH.md` Bước 3) + phụ kiện riêng cho từ
 | `giam-doc` | mũ miện vàng nhỏ + cặp da (sinh 25/12/2026, cho `van-phong-ai/`) |
 | `dieu-phoi` | tai nghe có micro + đồng hồ tròn, tay chỉ về phía trước (sinh 25/12/2026, cho `van-phong-ai/`) |
 | `chinh` | mũ lưỡi trai nhỏ + túi đeo chéo đựng thư (sinh 25/12/2026, cho `van-phong-ai/`) |
+| `it` | kính tròn nhỏ + tai nghe, cầm cờ lê bạc và laptop (sinh 25/12/2026, cho phòng IT trong `van-phong-ai/`) |
 
 **Lưu ý khi sinh lại:** nền phải là **cyan (#00FFFF)** — không dùng magenta hay xanh lá, MiniMax sẽ dịch màu và hắt màu lên thân nhân vật. Nền trắng cũng không dùng được vì MiniMax cho ra backdrop kem ấm, trùng màu lông.
 

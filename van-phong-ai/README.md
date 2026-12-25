@@ -20,10 +20,11 @@ Bản dựng theo series **"Văn phòng AI agent 3D"** của TikTok `@vhtk_nguoi
 | Phòng Đăng Facebook | Đăng Facebook | `Read KIEM.md`, `Bash · post.mjs preview`, `Bash · post.mjs publish` |
 | Phòng Đo số liệu | Đo số liệu | `Read reports/`, `Bash · tính tỉ lệ tương tác`, `Write BAO_CAO.md` |
 | Phòng Trả lời comment | Trả lời comment | `Read content/bình-luận`, `Phân loại · 5 nhóm`, `Write TRA_LOI.md` |
+| Phòng IT | IT | `Read shared/database.json`, `Bash · kiểm tra modem & mạng`, `Bash · kiểm tra website & Facebook`, `Write bao-cao-it.md` |
 | Chợ trái cây | Chợ trái cây | Cửa hàng TONY FRUIT — trang trí, đứng quầy |
 | Phòng họp · Sảnh lễ tân · Khu làm việc mở | — | Trang trí |
 
-Nhân vật dùng lại 7 ảnh `linh_vat_moi/` của PhongH Town + 3 ảnh mới `giam-doc`, `dieu-phoi`, `chinh` (xem `NGUON.md` mục 2).
+Nhân vật dùng lại 7 ảnh `linh_vat_moi/` của PhongH Town + 4 ảnh mới `giam-doc`, `dieu-phoi`, `chinh`, `it` (xem `NGUON.md` mục 2).
 
 ## 2. Chạy trên máy
 
@@ -46,11 +47,11 @@ Server chỉ làm 3 việc: trả file tĩnh của `phongh-town/` (để trang d
 | Việc | Cách làm |
 |---|---|
 | Giao việc | Gõ vào ô dưới cùng rồi Enter (hoặc bấm 1 trong 4 nút gợi ý) |
-| Kịch bản theo từ khoá | *báo cáo/tổng kết/số liệu/bán hàng* → Đo số liệu + Trả lời comment + Viết bài + Kiểm duyệt · *comment/trả lời/bình luận* → Trả lời comment + Kiểm duyệt + Đăng Facebook · *viết/đăng/fanpage/nội dung/bài* → Nghiên cứu + Viết bài + Kiểm duyệt + Đăng Facebook · còn lại → cả 6 phòng |
+| Kịch bản theo từ khoá | *báo cáo/tổng kết/số liệu/bán hàng* → Đo số liệu + Trả lời comment + Viết bài + Kiểm duyệt · *comment/trả lời/bình luận* → Trả lời comment + Kiểm duyệt + Đăng Facebook · *viết/đăng/fanpage/nội dung/bài* → Nghiên cứu + Viết bài + Kiểm duyệt + Đăng Facebook · *mạng/wifi/modem/máy tính/website/tài khoản/hệ thống/sao lưu/sql…* → **Phòng IT** · còn lại → cả 6 phòng marketing |
 | **Tự động** | Chạy hết các bước. **Duyệt tay**: dừng ngay trước bước `post.mjs publish`, hiện nút **Duyệt — cho đăng** (giống cổng duyệt của `marketing-ai-agent`) |
 | **▶ Chạy thử** | Tự gõ lần lượt 4 câu mẫu, ăn theo kịch bản, có phụ đề dưới màn hình; `#auto` trong link cũng bật |
 | **⏺ Quay màn hình** | Trình duyệt hỏi chọn tab/cửa sổ → chọn tab này → tự bật Chạy thử → bấm **⏹ Dừng quay** → tải `van-phong-24-7.webm` |
-| **📋 Dự án** | Mở bảng dữ liệu thật (chỉ khi chạy server cục bộ, cổng 4317): Tổng quan · Kanban · Số liệu · Tài liệu — đọc file thật trong `marketing-ai-agent/` (xem mục 3b) |
+| **📋 Dự án** | Mở bảng dữ liệu thật (chỉ khi chạy server cục bộ, cổng 4317): Tổng quan · Hiệu quả · Kanban · Số liệu · Tài liệu — đọc file thật trong `marketing-ai-agent/` (xem mục 3b) |
 | **🔌 Kết nối** | Bảng **Kết nối nền tảng** (mô hình SOZO `/admin/connections`, chỉ bản chạy máy): trạng thái thật của Facebook Page (kiểm trực tiếp Graph API), Google Workspace/MISA, ERP Bravo, giám sát mạng (theo `.mcp.json`), kênh khác liệt kê chưa kết nối (mục 3c) |
 | Xem gần | Bấm vào một phòng (camera phóng tới phòng) · **Toàn cảnh** để về lại · kéo để xoay, lăn để phóng to |
 | Lúc rảnh | Nhân vật rời bàn đi lại trong phòng rồi về bàn gõ phím; Chính đi tuần giữa Giám đốc – Điều phối – Sảnh |
@@ -111,14 +112,14 @@ Giới hạn: hook `PreToolUse` của Claude Code không phải lúc nào cũng 
 
 **Trừ phần "thật":** bảng treo trên phòng và bảng 📋 Dự án (Tổng quan / Kanban / Số liệu / Tài liệu) đọc **file thật** của `marketing-ai-agent/` và **số liệu fanpage thật** kéo bằng Graph API — không bịa số.
 
-Muốn agent thật làm việc: dùng 6 phòng trong `agents/` qua subagent (`nghien-cuu`, `viet-bai`, `kiem-duyet`, `dang-facebook`, `do-so-lieu`, `tra-loi-comment`) — quy trình vẫn là `research/` → `content/` → `reports/`.
+Muốn agent thật làm việc: dùng 7 phòng trong `agents/` qua subagent (`nghien-cuu`, `viet-bai`, `kiem-duyet`, `dang-facebook`, `do-so-lieu`, `tra-loi-comment`, `it`) — quy trình vẫn là `research/` → `content/` → `reports/`.
 
 ## 6. Các file
 
 | File | Việc |
 |---|---|
 | `index.html` | Giao diện: thanh trên, bảng ĐỘI NGŨ, TRUNG TÂM GIÁM SÁT, ô giao việc, CSS |
-| `cau-hinh.js` | Mặt bằng 12 phòng, 10 nhân vật, 4 kịch bản việc, 4 câu mẫu |
+| `cau-hinh.js` | Mặt bằng 13 phòng, 11 nhân vật, 5 kịch bản việc, 4 câu mẫu |
 | `canh.js` | Cảnh 3D Three.js: toà nhà, đồ đạc, nhân vật (sprite PNG), bong bóng, camera trực giao |
 | `app.js` | Luồng mô phỏng, bảng trực tiếp, nút bấm, quay màn hình, đọc sự kiện hook |
 | `server.mjs` | Server Node cổng 4317 (file tĩnh + 2 API) |

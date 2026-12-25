@@ -28,6 +28,7 @@ const ACC = {
   'viet-bai': 'The character holds a small pencil up in one hand and looks down as if writing.',
   'kiem-duyet': 'The character wears a tiny monocle and folds both arms calmly.',
   'dang-facebook': 'The character wears a small headset with a microphone and waves enthusiastically.',
+  'it': 'The character wears tiny round glasses and a small headset, holds a small silver wrench in one hand and a tiny laptop under the other arm.',
   'do-so-lieu': 'The character wears a small bandana printed with a bar chart and holds a tiny magnifier.',
   'tra-loi-comment': 'The character holds a small rounded blank speech bubble prop in one hand.',
   'cho-trai-cay': 'The character wears a tiny straw hat shaped like a fruit basket and holds a small red apple.',

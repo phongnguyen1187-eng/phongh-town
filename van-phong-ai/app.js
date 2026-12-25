@@ -378,6 +378,7 @@ function veBangPhong() {
     'dang-facebook': `${dem('dang-bai')} bài đăng` + (fan !== null ? ` · ${fan} fan` : ''),
     'do-so-lieu': tong ? `${tong.bai} bài · ${tong.camXuc + tong.binhLuan + tong.chiaSe} tương tác` : `${dem('bao-cao')} báo cáo`,
     'tra-loi-comment': `${kpi && kpi.binhLuanMoi ? kpi.binhLuanMoi.length : 0} bình luận`,
+    'it': d.it ? `${d.it.suKien7Ngay} sự kiện mạng 7n` : 'chưa có dữ liệu',
   };
   for (const [id, text] of Object.entries(bang)) C.datBangPhong(id, text);
 }

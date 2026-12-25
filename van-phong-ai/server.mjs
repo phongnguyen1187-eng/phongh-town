@@ -98,6 +98,17 @@ async function docKetNoi() {
   return data;
 }
 
+function docIt() {
+  try {
+    const j = JSON.parse(fs.readFileSync(path.join(GOC_DU_AN, '..', 'shared', 'database.json'), 'utf8'));
+    const ne = Array.isArray(j.networkEvents) ? j.networkEvents : [];
+    const al = Array.isArray(j.alerts) ? j.alerts : [];
+    const t7 = Date.now() - 7 * 864e5;
+    const trong7n = (x, k) => new Date(x[k] || 0).getTime() > t7;
+    return { suKienMang: ne.length, suKien7Ngay: ne.filter((e) => trong7n(e, 'timestamp')).length, canhBao7Ngay: al.filter((a) => trong7n(a, 'createdAt')).length, luc: ne.length ? ne[ne.length - 1].timestamp : null };
+  } catch { return null; }
+}
+
 function docDuAn() {
   const taiLieu = [];
   const them = (loai, thuMuc, f) => {
@@ -141,14 +152,14 @@ function docDuAn() {
   const homNay = new Date().toISOString().slice(0, 10);
   viec.sort((a, b) => (b.ngay === homNay) - (a.ngay === homNay) || b.ngay.localeCompare(a.ngay));
 
-  const doiNgu = ['nghien-cuu', 'viet-bai', 'kiem-duyet', 'dang-facebook', 'do-so-lieu', 'tra-loi-comment'].map((id) => ({
+  const doiNgu = ['nghien-cuu', 'viet-bai', 'kiem-duyet', 'dang-facebook', 'do-so-lieu', 'tra-loi-comment', 'it'].map((id) => ({
     id, coVaiTro: fs.existsSync(path.join(GOC_DU_AN, 'agents', id, 'VAI_TRO.md')), soViec: viec.filter((v) => v.phong === id).length,
   }));
 
   return {
     luc: new Date().toISOString(), ngay: homNay,
     duAn: { ten: 'TONY FRUIT — Fanpage', trangThai: 'Đang chạy', fanpage: kpi && kpi.fanpage ? kpi.fanpage.ten : (kpi ? '' : '') },
-    doiNgu, taiLieu, viec, soViecHomNay: viec.filter((v) => v.ngay === homNay).length, kpi,
+    doiNgu, taiLieu, viec, soViecHomNay: viec.filter((v) => v.ngay === homNay).length, kpi, it: docIt(),
   };
 }
 

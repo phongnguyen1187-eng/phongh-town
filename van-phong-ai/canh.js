@@ -13,7 +13,7 @@ export function khoiTaoCanh() {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x070812);
 
-  const TAM = new THREE.Vector3(-5.3, 0, -7.5);
+  const TAM = new THREE.Vector3(-2, 0, -7.5);
   const HUONG = new THREE.Vector3(0, 0.82, 0.57).normalize();
   const cam = new THREE.OrthographicCamera(-30, 30, 18, -18, 0.1, 300);
   cam.position.copy(TAM).addScaledVector(HUONG, 70);
@@ -31,7 +31,7 @@ export function khoiTaoCanh() {
   let camDich = null;
   function datLaiCamera() {
     const asp = innerWidth / innerHeight;
-    const hW = Math.max(27.5, 17.5 * asp), hH = hW / asp;
+    const hW = Math.max(37.5, 17.5 * asp), hH = hW / asp;
     cam.left = -hW; cam.right = hW; cam.top = hH; cam.bottom = -hH;
     cam.updateProjectionMatrix();
   }
@@ -50,19 +50,19 @@ export function khoiTaoCanh() {
   const g = new THREE.Group(); scene.add(g);
 
   /* ---------- nền + đường ---------- */
-  g.add(dat(hop(51, 0.4, 26, 0x0d101e), 0, -0.2, -2.5));
+  g.add(dat(hop(63, 0.4, 26, 0x0d101e), 6, -0.2, -2.5));
   for (const z of [DUONG_A, DUONG_B]) {
-    g.add(dat(hop(47, 0.04, 2.4, 0x161a2b), 0, 0.025, z));
-    for (let x = -22; x <= 22; x += 1.5) g.add(dat(hop(0.7, 0.02, 0.12, 0x4b5272), x, 0.055, z));
+    g.add(dat(hop(59, 0.04, 2.4, 0x161a2b), 6, 0.025, z));
+    for (let x = -22; x <= 34; x += 1.5) g.add(dat(hop(0.7, 0.02, 0.12, 0x4b5272), x, 0.055, z));
   }
-  for (const x of [-12, 0, 12]) {
+  for (const x of [-12, 0, 12, 24]) {
     g.add(dat(hop(1.0, 0.04, 23.4, 0x141827), x, 0.022, -2.5));
     for (let z = -13.5; z <= 8.5; z += 1.6) g.add(dat(hop(0.12, 0.02, 0.7, 0x3f4664), x, 0.05, z));
   }
-  g.add(dat(hop(64, 0.04, 3.2, 0x161a2b), 0, 0.02, 12.2));
-  for (let x = -30; x <= 30; x += 1.6) g.add(dat(hop(0.8, 0.02, 0.14, 0x4b5272), x, 0.05, 12.2));
-  g.add(dat(hop(53, 0.06, 0.9, 0x1f2438), 0, 0.03, 10.45));
-  g.add(dat(hop(51, 0.05, 0.1, new THREE.MeshBasicMaterial({ color: 0xff5fa2 })), 0, 0.07, -15.35));
+  g.add(dat(hop(76, 0.04, 3.2, 0x161a2b), 6, 0.02, 12.2));
+  for (let x = -30; x <= 40; x += 1.6) g.add(dat(hop(0.8, 0.02, 0.14, 0x4b5272), x, 0.05, 12.2));
+  g.add(dat(hop(65, 0.06, 0.9, 0x1f2438), 6, 0.03, 10.45));
+  g.add(dat(hop(63, 0.05, 0.1, new THREE.MeshBasicMaterial({ color: 0xff5fa2 })), 6, 0.07, -15.35));
 
   /* ---------- đồ đạc ---------- */
   function taoBan(x, z, opt = {}) {
@@ -200,6 +200,17 @@ export function khoiTaoCanh() {
     else if (p.id === 'dang-facebook') { taoCay(X + 4.45, Z - 2.1); taoTuHoSo(X - 4.5, Z - 2.2); taoBang(X - 2.4, Z - 2.85, 1.8); }
     else if (p.id === 'tra-loi-comment') { taoCay(X + 4.45, Z - 2.1); taoTuHoSo(X - 4.5, Z - 2.2); taoBang(X - 2.4, Z - 2.85, 1.8); }
     else if (p.id === 'do-so-lieu') { taoCay(X + 4.45, Z - 2.1); taoTuHoSo(X - 4.5, Z - 2.2); taoBang(X - 2.4, Z - 2.85, 1.8); }
+    else if (p.id === 'it') {
+      // tủ server + màn hình giám sát + router treo tường
+      const tuServer = (x, z, mauLed) => {
+        g.add(dat(hop(0.8, 1.55, 0.6, 0x1a2133), x, 0.8, z));
+        for (let i = 0; i < 5; i++) g.add(dat(hop(0.58, 0.05, 0.03, mauLed), x, 0.42 + i * 0.26, z + 0.32));
+      };
+      tuServer(X - 4.4, Z - 2.3, 0x22d3ee); tuServer(X - 3.5, Z - 2.3, 0x4ade80);
+      taoBang(X + 1.2, Z - 2.85, 2.6);
+      g.add(dat(hop(0.5, 0.09, 0.34, 0x0f1626), X + 4.2, 1.42, Z - 2.85));
+      g.add(dat(hop(0.5, 0.03, 0.03, 0x22d3ee), X + 4.2, 1.48, Z - 2.68));
+    }
   }
   for (const p of PHONG) {
     p.sang = 0; p.bat = false; p.manHinh = null;

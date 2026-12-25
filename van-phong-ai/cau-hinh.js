@@ -8,7 +8,7 @@ export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', 
 export const cssMau = (hex) => '#' + hex.toString(16).padStart(6, '0');
 
 /* ---------- mặt bằng ---------- */
-export const RONG = 11, SAU = 6.2, COT = [-18, -6, 6, 18], HANG = [-11.1, -2.5, 6.1];
+export const RONG = 11, SAU = 6.2, COT = [-18, -6, 6, 18, 30], HANG = [-11.1, -2.5, 6.1];
 export const DUONG_A = -6.8, DUONG_B = 1.8;
 
 // hang 0: cửa phía NAM (ra đường A) · hang 1: cửa phía BẮC (ra đường A) · hang 2: cửa phía BẮC (ra đường B)
@@ -21,6 +21,7 @@ export const PHONG = [
   { id: 'viet-bai',        ten: 'PHÒNG VIẾT BÀI',        cot: 1, hang: 1, mau: 0x3a2d63, agent: 'viet-bai',        kieu: 'ban' },
   { id: 'kiem-duyet',      ten: 'PHÒNG KIỂM DUYỆT',      cot: 2, hang: 1, mau: 0x28493d, agent: 'kiem-duyet',      kieu: 'ban' },
   { id: 'dang-facebook',   ten: 'PHÒNG ĐĂNG FACEBOOK',   cot: 3, hang: 1, mau: 0x243f58, agent: 'dang-facebook',   kieu: 'ban' },
+  { id: 'it',              ten: 'PHÒNG IT',              cot: 4, hang: 1, mau: 0x163a4a, agent: 'it',              kieu: 'it' },
   { id: 'do-so-lieu',      ten: 'PHÒNG ĐO SỐ LIỆU',      cot: 0, hang: 2, mau: 0x47392a, agent: 'do-so-lieu',      kieu: 'ban' },
   { id: 'tra-loi-comment', ten: 'PHÒNG TRẢ LỜI COMMENT', cot: 1, hang: 2, mau: 0x372c50, agent: 'tra-loi-comment', kieu: 'ban' },
   { id: 'cho-trai-cay',    ten: 'CHỢ TRÁI CÂY',          cot: 2, hang: 2, mau: 0x3d4426, agent: 'cho-trai-cay',    kieu: 'cho' },
@@ -49,6 +50,7 @@ export const DOI = [
   { id: 'dang-facebook',    ten: 'Đăng Facebook',   mau: 0x38bdf8, phong: 'dang-facebook' },
   { id: 'do-so-lieu',       ten: 'Đo số liệu',      mau: 0xffb454, phong: 'do-so-lieu' },
   { id: 'tra-loi-comment',  ten: 'Trả lời comment', mau: 0xf472b6, phong: 'tra-loi-comment' },
+  { id: 'it',               ten: 'IT',              mau: 0x22d3ee, phong: 'it' },
   { id: 'cho-trai-cay',     ten: 'Chợ trái cây',    mau: 0xa3e635, phong: 'cho-trai-cay' },
 ];
 export const DOI_MAP = Object.fromEntries(DOI.map((d) => [d.id, d]));
@@ -88,6 +90,13 @@ export const KICH_BAN = [
     ],
   },
   {
+    tuKhoa: /mạng|wifi|wi-fi|modem|router|thiết bị|máy tính|máy in|camera|server|sql|sao lưu|backup|website|web|domain|ssl|tài khoản|khoá|khóa|hệ thống|internet|switch|nas|mật khẩu|lỗi|it\b/i,
+    dauRa: 'bao-cao-it.md',
+    viec: [
+      { phong: 'it', ten: 'Kiểm tra hệ thống IT', buoc: [['Read', 'shared/database.json'], ['Bash', 'kiểm tra modem & mạng'], ['Bash', 'kiểm tra website & Facebook'], ['Write', 'bao-cao-it.md']] },
+    ],
+  },
+  {
     tuKhoa: /$^/, // không khớp → cả đội cùng làm
     dauRa: 'bao-cao.md',
     viec: [
@@ -108,5 +117,5 @@ export const DS_AUTO = [
   'Soạn báo cáo tuần về bán hàng',
   'Viết bài đăng fanpage về trái cây theo mùa',
   'Trả lời comment hôm nay',
-  'Lên kế hoạch chiến dịch trái cây theo mùa',
+  'Kiểm tra thiết bị mạng và hệ thống công ty',
 ];
