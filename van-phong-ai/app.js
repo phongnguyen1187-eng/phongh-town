@@ -359,7 +359,7 @@ async function pollHook() {
     for (const ev of j.suKien) themLog(ev.ten || 'Claude', (ev.congCu ? ev.congCu + ' · ' : '') + (ev.chiTiet || ev.loai || ''), '#ffc857');
   } catch (e) { hookTat = true; }
 }
-setInterval(pollHook, 2500);
+if (location.port === '4317') setInterval(pollHook, 2500); // chỉ khi chạy server cục bộ (GitHub Pages không có /api)
 
 /* ---------- nhịp đồng hồ 1 giây ---------- */
 setInterval(() => {
