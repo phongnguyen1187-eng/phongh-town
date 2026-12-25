@@ -457,13 +457,47 @@ function veDuAn() {
   veHieuQua();
 }
 
+/* markdown -> HTML gọn để đọc báo cáo trong app (tiêu đề, gạch đầu dòng, bảng, in đậm) */
+function mdSangHtml(txt) {
+  const inline = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  const L = String(txt).replace(/\r/g, '').split('\n');
+  let html = '', i = 0;
+  while (i < L.length) {
+    const l = L[i];
+    if (!l.trim()) { i++; continue; }
+    const h = l.match(/^(#{1,3})\s+(.*)$/);
+    if (h) { const n = h[1].length + 1; html += `<h${n}>${inline(h[2])}</h${n}>`; i++; continue; }
+    if (/^\s*-{3,}\s*$/.test(l)) { html += '<hr>'; i++; continue; }
+    if (/^\s*\|.*\|\s*$/.test(l)) {
+      const rows = [];
+      while (i < L.length && /^\s*\|.*\|\s*$/.test(L[i])) {
+        const cells = L[i].trim().replace(/^\||\|$/g, '').split('|').map((x) => x.trim());
+        if (!cells.every((x) => /^:?-{2,}:?$/.test(x))) rows.push(cells);
+        i++;
+      }
+      html += '<table class="md-bang">' + rows.map((r, k) => '<tr>' + r.map((c) => (k ? `<td>${inline(c)}</td>` : `<th>${inline(c)}</th>`)).join('') + '</tr>').join('') + '</table>';
+      continue;
+    }
+    if (/^\s*([-*]|\d+[.)])\s+/.test(l)) {
+      const items = [];
+      while (i < L.length && /^\s*([-*]|\d+[.)])\s+/.test(L[i])) { items.push('<li>' + inline(L[i].replace(/^\s*([-*]|\d+[.)])\s+/, '')) + '</li>'); i++; }
+      html += '<ul>' + items.join('') + '</ul>';
+      continue;
+    }
+    html += `<p>${inline(l)}</p>`; i++;
+  }
+  return `<div class="da-md">${html}</div>`;
+}
+
 async function xemTaiLieu(dd) {
   const kh = $('da-xem');
   if (!kh) return;
   kh.innerHTML = `<div class="da-giua">Đang đọc ${esc(dd)}…</div>`;
   try {
     const j = await (await fetch('./api/tai-lieu?file=' + encodeURIComponent(dd))).json();
-    kh.innerHTML = `<div class="da-khung"><h5>${esc(dd)}</h5><pre class="da-noi-dung">${esc(j.loi || j.noiDung || '')}</pre></div>`;
+    const nd = j.loi || j.noiDung || '';
+    const than = /\.md$/i.test(dd) ? mdSangHtml(nd) : `<pre class="da-noi-dung">${esc(nd)}</pre>`;
+    kh.innerHTML = `<div class="da-khung"><h5>${esc(dd)}</h5>${than}</div>`;
     kh.scrollIntoView({ block: 'nearest' });
   } catch (e) { kh.innerHTML = `<div class="da-giua">Lỗi đọc file: ${esc(e.message)}</div>`; }
 }
