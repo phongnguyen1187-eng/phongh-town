@@ -41,6 +41,56 @@ const GOC_DU_AN = path.resolve(ROOT, '..');
 const dsThuMuc = (dir) => { try { return fs.readdirSync(path.join(GOC_DU_AN, dir)); } catch { return []; } };
 const slug = (f) => f.replace(/\.md$/i, '').replace(/^\d{4}[-_]?\d{2}[-_]?\d{2}[-_]?/, '');
 
+/* ---------- bảng KẾT NỐI: trạng thái kết nối nền tảng thật ---------- */
+const FB_DIR = path.join(GOC_DU_AN, 'tools', 'facebook-poster');
+let knCache = { luc: 0, data: null };
+
+async function kiemFacebook() {
+  let cfg;
+  try { cfg = JSON.parse(fs.readFileSync(path.join(FB_DIR, 'config.json'), 'utf8')); } catch { return { trangThai: 'chua-ket-noi', mo: 'Chưa có tools/facebook-poster/config.json' }; }
+  let token = '';
+  try { token = fs.readFileSync(path.join(FB_DIR, 'secrets', 'facebook-page-token.txt'), 'utf8').trim(); } catch {}
+  if (!token) return { trangThai: 'chua-ket-noi', ten: cfg.tenFanpage, pageId: cfg.pageId, mo: 'Chưa có token trong tools/facebook-poster/secrets/facebook-page-token.txt' };
+  const GV = cfg.graphVersion || 'v23.0';
+  const goi = async (p) => {
+    const r = await fetch(`https://graph.facebook.com/${GV}${p}${p.includes('?') ? '&' : '?'}access_token=${encodeURIComponent(token)}`, { signal: AbortSignal.timeout(7000) });
+    return r.json();
+  };
+  try {
+    const pg = await goi(`/${cfg.pageId}?fields=name,fan_count,followers_count`);
+    if (pg.error) return { trangThai: 'loi', ten: cfg.tenFanpage, pageId: cfg.pageId, mo: pg.error.message };
+    const bai = await goi(`/${cfg.pageId}/feed?limit=1&fields=id`);
+    const thieu = bai.error ? bai.error.message : '';
+    return {
+      trangThai: thieu ? 'thieu-quyen' : 'da-ket-noi', ten: pg.name, pageId: cfg.pageId,
+      fan: pg.fan_count ?? 0, nguoiTheoDoi: pg.followers_count ?? 0,
+      mo: thieu ? 'Token thiếu quyền đọc/đăng (pages_read_engagement / pages_manage_posts). Tạo lại token trong Graph API Explorer: tick trang → Continue rồi chạy lay-token.mjs.' : '',
+      luc: new Date().toISOString(),
+    };
+  } catch (e) { return { trangThai: 'loi', ten: cfg.tenFanpage, pageId: cfg.pageId, mo: 'Không gọi được Graph API: ' + e.message }; }
+}
+
+function docMcp() {
+  try {
+    const j = JSON.parse(fs.readFileSync(path.join(ROOT, '..', '..', '.mcp.json'), 'utf8'));
+    return Object.keys(j.mcpServers || {});
+  } catch { return []; }
+}
+
+async function docKetNoi() {
+  if (knCache.data && Date.now() - knCache.luc < 45000) return knCache.data;
+  const facebook = await kiemFacebook();
+  const fileKpi = dsThuMuc('reports').filter((f) => /^du-lieu-fanpage-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort();
+  const data = {
+    luc: new Date().toISOString(),
+    facebook,
+    mcp: docMcp(),
+    soLieu: fileKpi.length ? { ngay: (fileKpi[fileKpi.length - 1].match(/\d{4}-\d{2}-\d{2}/) || [''])[0], file: 'reports/' + fileKpi[fileKpi.length - 1] } : null,
+  };
+  knCache = { luc: Date.now(), data };
+  return data;
+}
+
 function docDuAn() {
   const taiLieu = [];
   const them = (loai, thuMuc, f) => {
@@ -116,6 +166,11 @@ const server = http.createServer((req, res) => {
 
   if (duong.endsWith('/api/du-an') && req.method === 'GET') {
     try { return traJson(res, 200, docDuAn()); } catch (e) { return traJson(res, 500, { loi: e.message }); }
+  }
+
+  if (duong.endsWith('/api/ket-noi') && req.method === 'GET') {
+    docKetNoi().then((d) => traJson(res, 200, d)).catch((e) => traJson(res, 500, { loi: e.message }));
+    return;
   }
 
   if (duong.endsWith('/api/giao-viec') && req.method === 'POST') {

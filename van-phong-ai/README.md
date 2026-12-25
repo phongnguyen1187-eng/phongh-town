@@ -51,6 +51,7 @@ Server chỉ làm 3 việc: trả file tĩnh của `phongh-town/` (để trang d
 | **▶ Chạy thử** | Tự gõ lần lượt 4 câu mẫu, ăn theo kịch bản, có phụ đề dưới màn hình; `#auto` trong link cũng bật |
 | **⏺ Quay màn hình** | Trình duyệt hỏi chọn tab/cửa sổ → chọn tab này → tự bật Chạy thử → bấm **⏹ Dừng quay** → tải `van-phong-24-7.webm` |
 | **📋 Dự án** | Mở bảng dữ liệu thật (chỉ khi chạy server cục bộ, cổng 4317): Tổng quan · Kanban · Số liệu · Tài liệu — đọc file thật trong `marketing-ai-agent/` (xem mục 3b) |
+| **🔌 Kết nối** | Bảng **Kết nối nền tảng** (mô hình SOZO `/admin/connections`, chỉ bản chạy máy): trạng thái thật của Facebook Page (kiểm trực tiếp Graph API), Google Workspace/MISA, ERP Bravo, giám sát mạng (theo `.mcp.json`), kênh khác liệt kê chưa kết nối (mục 3c) |
 | Xem gần | Bấm vào một phòng (camera phóng tới phòng) · **Toàn cảnh** để về lại · kéo để xoay, lăn để phóng to |
 | Lúc rảnh | Nhân vật rời bàn đi lại trong phòng rồi về bàn gõ phím; Chính đi tuần giữa Giám đốc – Điều phối – Sảnh |
 
@@ -75,6 +76,16 @@ node tools\facebook-poster\keo-du-lieu.mjs
 lệnh này ghi `reports/du-lieu-fanpage-<ngày>.json` + `.md` (cho phòng Đo số liệu) và `content/binh-luan-<ngày>.md` nếu có bình luận (cho phòng Trả lời comment). Trang tự cập nhật khi mở lại / bấm 📋 Dự án.
 
 Giới hạn: GitHub Pages không đọc được file ngoài repo phongh-town → bảng 📋 Dự án chỉ có trên **bản chạy máy** (localhost:4317). Bảng chưa tự làm mới liên tục (mở lại bảng hoặc F5 sau khi file thay đổi, trừ khi có hook).
+
+## 3c. Bảng 🔌 KẾT NỐI — mô hình SOZO `/admin/connections`
+
+Nút **🔌 Kết nối** trên thanh trên (chỉ bản chạy máy — `GET /van-phong-ai/api/ket-noi`). Đọc trạng thái thật từ máy, **không lưu và không hiện token**:
+
+| Nền tảng | Cách lấy trạng thái |
+|---|---|
+| **Facebook Page** (đăng bài · đo số liệu) | đọc `tools/facebook-poster/config.json` + `secrets/facebook-page-token.txt`, gọi Graph API thật: `da-ket-noi` (đọc được `/feed`) · `thieu-quyen` (Graph báo thiếu `pages_read_engagement`/`pages_manage_posts`, hoặc lỗi #200 khi đăng) · `chua-ket-noi` · `loi`. Hiện tên trang, fan, ngày kéo số liệu gần nhất; nút "Kiểm tra lại". Cache 45 giây. |
+| Google Workspace (Gmail · Drive · Chat · MISA), ERP Bravo, giám sát mạng | có tên server tương ứng trong `D:\MCP GOOGLE\.mcp.json` → "Đang kết nối qua MCP trong Claude Code" |
+| Instagram, Threads, TikTok, YouTube, Google Ads, Meta Ads, GA4/Search Console, LinkedIn, Zalo · Telegram | liệt kê là **chưa kết nối** — cần OAuth/API riêng của từng kênh |
 
 ## 4. Hook Claude Code (tùy chọn, giống video "Claude tự gắn hook")
 

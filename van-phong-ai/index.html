@@ -114,15 +114,33 @@ body.dang-quay #goi-y,body.dang-quay #hong-dan{display:none}
   background:rgba(10,11,24,.7);padding:4px 12px;border-radius:999px;border:1px solid var(--vien);pointer-events:none;white-space:nowrap}
 
 /* ---- bảng DỰ ÁN (mô hình SOZO: dữ liệu thật từ marketing-ai-agent) ---- */
-#du-an{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(4,5,12,.72);backdrop-filter:blur(4px)}
-#du-an.hien{display:flex}
+#du-an,#ket-noi{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(4,5,12,.72);backdrop-filter:blur(4px)}
+#du-an.hien,#ket-noi.hien{display:flex}
+.kn-luoi{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.kn-the{border:1px solid var(--vien);border-radius:10px;background:rgba(15,18,34,.7);padding:12px 13px}
+.kn-the .dau{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+.kn-the .bieu{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-size:17px;background:rgba(24,27,48,.9);border:1px solid #2a2f4c;flex:none}
+.kn-the .ten{font-weight:700;font-size:13.5px}
+.kn-the .trang{margin-left:auto;font-size:9px;letter-spacing:.07em;padding:2px 8px;border-radius:999px;border:1px solid var(--vien);color:var(--chu-mo);white-space:nowrap}
+.kn-the.ok .trang{border-color:var(--xanh);color:var(--xanh)}
+.kn-the.warn .trang{border-color:var(--vang);color:var(--vang)}
+.kn-the.loi .trang{border-color:#ff7a7a;color:#ff7a7a}
+.kn-the .mo{font-size:12px;color:var(--chu-mo);line-height:1.55}
+.kn-the .mo b{color:var(--chu)}
+.kn-the .hang-nut{margin-top:8px;display:flex;gap:6px}
+.kn-the .hang-nut button{padding:5px 11px;border-radius:8px;border:1px solid var(--vien);background:rgba(24,27,48,.9);font-size:11.5px}
+.kn-the .hang-nut button:hover{border-color:var(--cy);color:var(--cy)}
+.kn-nhom{margin-top:14px;border:1px solid var(--vien);border-radius:10px;background:rgba(15,18,34,.55);padding:10px 13px}
+.kn-nhom h5{margin:0 0 6px;font-size:10.5px;letter-spacing:.1em;color:var(--chu-mo)}
+.kn-nhom .ds{display:flex;flex-wrap:wrap;gap:6px}
+.kn-nhom .ds span{font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--vien);color:var(--chu-mo)}
 .da-hop{width:min(1120px,94vw);height:min(780px,90vh);display:flex;flex-direction:column;border:1px solid #2c3150;border-radius:14px;background:#0b0d1c;box-shadow:0 22px 60px rgba(0,0,0,.65);overflow:hidden}
 .da-dau{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #1e2238}
 .da-nhan{font-size:10px;letter-spacing:.16em;color:var(--chu-mo)}
 .da-ten{font-size:20px;font-weight:800;letter-spacing:.01em}
 .da-phu{font-size:12px;color:var(--chu-mo);margin-top:2px}
-#da-dong{padding:6px 12px;border-radius:8px;border:1px solid var(--vien);background:rgba(18,21,38,.85);font-size:12px}
-#da-dong:hover{border-color:var(--hong);color:var(--hong)}
+#da-dong,#kn-dong{padding:6px 12px;border-radius:8px;border:1px solid var(--vien);background:rgba(18,21,38,.85);font-size:12px;color:var(--chu)}
+#da-dong:hover,#kn-dong:hover{border-color:var(--hong);color:var(--hong)}
 .da-tab{display:flex;gap:6px;padding:10px 18px;border-bottom:1px solid #1e2238}
 .da-tab button{padding:6px 14px;border-radius:999px;border:1px solid var(--vien);background:transparent;color:var(--chu-mo);font-size:12px}
 .da-tab button.chon{border-color:var(--cy);color:var(--cy);background:rgba(53,224,255,.08)}
@@ -180,6 +198,7 @@ body.dang-quay #goi-y,body.dang-quay #hong-dan{display:none}
   <div class="gio" id="dong-ho">02:59:00</div>
   <div class="nut-nhom">
     <button id="nut-du-an">📋 Dự án</button>
+    <button id="nut-ket-noi">🔌 Kết nối</button>
     <button id="nut-toancanh">Toàn cảnh</button>
     <button id="nut-chaythu">▶ Chạy thử</button>
     <button id="nut-quay">⏺ Quay màn hình</button>
@@ -238,6 +257,16 @@ body.dang-quay #goi-y,body.dang-quay #hong-dan{display:none}
       <div class="da-trang" id="da-soliu"></div>
       <div class="da-trang" id="da-tailieu"></div>
     </div>
+  </div>
+</section>
+
+<section id="ket-noi">
+  <div class="da-hop">
+    <div class="da-dau">
+      <div><div class="da-nhan">QUẢN TRỊ</div><div class="da-ten">Kết nối nền tảng</div><div class="da-phu" id="kn-phu">Đang kiểm tra kết nối…</div></div>
+      <button id="kn-dong">✕ Đóng</button>
+    </div>
+    <div class="da-than" id="kn-than"></div>
   </div>
 </section>
 

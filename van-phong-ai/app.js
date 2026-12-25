@@ -467,6 +467,43 @@ document.querySelectorAll('.da-tab button').forEach((b) => {
 });
 setTimeout(taiDuAn, 900);
 
+/* ---------- bảng KẾT NỐI nền tảng (mô hình SOZO: /admin/connections) ---------- */
+async function veKetNoi() {
+  const than = $('kn-than');
+  if (location.port !== '4317') {
+    $('kn-phu').textContent = 'Cần chạy server trên máy: node van-phong-ai\\server.mjs';
+    than.innerHTML = '<div class="da-giua">Bản trên GitHub Pages không đọc được cấu hình kết nối trên máy. Mở bản chạy máy (http://localhost:4317/van-phong-ai/) rồi bấm 🔌 Kết nối.</div>';
+    return;
+  }
+  let d;
+  try { const r = await fetch('./api/ket-noi', { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); d = await r.json(); }
+  catch (e) { $('kn-phu').textContent = 'Lỗi đọc trạng thái kết nối'; than.innerHTML = '<div class="da-giua">' + esc(e.message) + '</div>'; return; }
+  const fb = d.facebook || {};
+  const coMcp = (ten) => (d.mcp || []).includes(ten);
+  const the = (o) => `<div class="kn-the ${o.loai}"><div class="dau"><div class="bieu">${o.bieu}</div><div class="ten">${esc(o.ten)}</div><span class="trang">${esc(o.nhan)}</span></div><div class="mo">${o.mo}</div>${o.nut ? `<div class="hang-nut">${o.nut}</div>` : ''}</div>`;
+  const ttFb = { 'da-ket-noi': ['ok', 'ĐÃ KẾT NỐI'], 'thieu-quyen': ['warn', 'THIẾU QUYỀN'], 'chua-ket-noi': ['', 'CHƯA KẾT NỐI'], 'loi': ['loi', 'LỖI'] }[fb.trangThai] || ['', 'CHƯA KẾT NỐI'];
+  const moFb = [];
+  if (fb.ten) moFb.push(`Trang: <b>${esc(fb.ten)}</b>${fb.pageId ? ' (id ' + esc(String(fb.pageId)) + ')' : ''}`);
+  if (typeof fb.fan === 'number') moFb.push(`Fan: <b>${fb.fan}</b> · Người theo dõi: <b>${fb.nguoiTheoDoi ?? 0}</b>`);
+  if (d.soLieu) moFb.push(`Số liệu đã kéo: <b>${esc(d.soLieu.ngay)}</b> · <code>${esc(d.soLieu.file)}</code>`);
+  if (fb.mo) moFb.push(esc(fb.mo));
+  moFb.push('Lấy/cập nhật token: <code>node tools\\facebook-poster\\lay-token.mjs</code> — xem HUONG-DAN-DANG-BAI-FACEBOOK.md mục 4');
+  const moMcp = (list) => list.some(coMcp) ? `Đang nối qua MCP trong Claude Code: <b>${list.filter(coMcp).map(esc).join(', ')}</b>` : 'Chưa thấy trong <code>.mcp.json</code> của máy.';
+  than.innerHTML = `<div class="kn-luoi">
+    ${the({ loai: ttFb[0], bieu: '📘', ten: 'Facebook Page (đăng bài · đo số liệu)', nhan: ttFb[1], mo: moFb.join('<br>'), nut: '<button id="kn-kiemlai">Kiểm tra lại</button>' })}
+    ${the({ loai: (coMcp('employee-email-manager') || coMcp('gmail-reader')) ? 'ok' : '', bieu: '✉️', ten: 'Google Workspace · Gmail · Drive · Chat · MISA', nhan: (coMcp('employee-email-manager') || coMcp('gmail-reader')) ? 'ĐANG KẾT NỐI' : 'CHƯA KẾT NỐI', mo: moMcp(['employee-email-manager', 'gmail-reader']) })}
+    ${the({ loai: coMcp('sql-bravo') ? 'ok' : '', bieu: '🗄️', ten: 'ERP Bravo (SQL Server)', nhan: coMcp('sql-bravo') ? 'ĐANG KẾT NỐI' : 'CHƯA KẾT NỐI', mo: moMcp(['sql-bravo']) })}
+    ${the({ loai: coMcp('network-monitor') ? 'ok' : '', bieu: '📡', ten: 'Giám sát mạng nội bộ', nhan: coMcp('network-monitor') ? 'ĐANG KẾT NỐI' : 'CHƯA KẾT NỐI', mo: moMcp(['network-monitor']) })}
+  </div>
+  <div class="kn-nhom"><h5>KÊNH KHÁC — CHƯA KẾT NỐI (cần OAuth/API riêng của từng kênh)</h5><div class="ds">${['Instagram', 'Threads', 'TikTok', 'YouTube', 'Google Ads', 'Meta Ads', 'GA4 · Search Console', 'LinkedIn', 'Zalo · Telegram'].map((x) => `<span>${x}</span>`).join('')}</div></div>
+  <div class="da-giua" style="margin-top:10px">Chỉ hiện trạng thái thật đọc từ máy: file cấu hình, token và <code>.mcp.json</code>. Trang này không lưu và không hiện token.</div>`;
+  $('kn-phu').textContent = 'Kiểm tra lúc ' + String(d.luc || '').slice(11, 19) + ' UTC · Facebook đọc trực tiếp từ Graph API (cache 45 giây)';
+  const b = $('kn-kiemlai'); if (b) b.onclick = () => veKetNoi();
+}
+function moKetNoi() { $('ket-noi').classList.add('hien'); veKetNoi(); }
+$('nut-ket-noi').onclick = moKetNoi;
+$('kn-dong').onclick = () => $('ket-noi').classList.remove('hien');
+
 /* ---------- nhịp đồng hồ 1 giây ---------- */
 setInterval(() => {
   S.gio++;
