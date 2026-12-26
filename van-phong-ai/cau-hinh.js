@@ -115,6 +115,14 @@ export function chonKichBan(text) {
   // IT kiểm tra theo từng điểm mạng (VP212, VP19MCT) — báo cáo riêng từng nơi
   const ma = (t.match(/vp212|vp19mct/) || [])[0];
   const skill = (t.match(/network-troubleshoot|personal-security-audit|startup-it-troubleshooting|network-security/) || [])[0];
+  if (kb.dauRa === 'bao-cao-it.md' && skill && ma) {
+    const ten = ma.toUpperCase();
+    return {
+      ...kb,
+      dauRa: `IT_KIEM_TRA_${ten}_${skill}.md`,
+      viec: [{ phong: 'it', ten: `${ten} · ${skill}`, buoc: [['Read', `.claude/skills/${skill}/SKILL.md`], ['Read', `reports/it-mang-${ten}-*.json`], ['Skill', skill], ['Write', `IT_KIEM_TRA_${ten}.md`]] }],
+    };
+  }
   if (kb.dauRa === 'bao-cao-it.md' && skill) {
     return {
       ...kb,

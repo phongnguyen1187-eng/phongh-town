@@ -112,6 +112,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #goi-y button.skill:hover{border-color:var(--cy);color:#fff}
 #goi-y select{font-size:11px;padding:3px 10px;border-radius:999px;border:1px solid var(--vien);background:rgba(14,16,30,.8);color:var(--chu-mo);font-family:inherit;cursor:pointer;max-width:150px}
 #goi-y select:hover{border-color:var(--cy);color:var(--cy)}
+#goi-y select.vp{border-color:#2b6f84;color:#8fe9fa;background:rgba(18,48,58,.6);font-weight:600}
+#goi-y select.vp:hover{border-color:var(--cy);color:#fff}
 body.dang-quay #goi-y,body.dang-quay #hong-dan{display:none}
 
 #hong-dan{position:fixed;left:calc(50% + 0px);top:306px;transform:translateX(-50%);z-index:13;font-size:11px;color:#6b7398;
@@ -277,12 +279,22 @@ body.dang-quay #goi-y,body.dang-quay #hong-dan{display:none}
     <button id="nut-gui" title="Giao việc (Enter)">➤</button>
   </div>
   <div id="goi-y">
-    <button data-vd="Kiểm tra hệ thống IT VP212">Kiểm tra hệ thống IT VP212</button>
-    <button data-vd="Kiểm tra hệ thống IT VP19MCT">Kiểm tra hệ thống IT VP19MCT</button>
-    <button class="skill" data-vd="Chẩn đoán mạng nội bộ và kết nối Internet theo skill network-troubleshoot" title="Skill network-troubleshoot — DNS, TCP, TLS, proxy, Internet">🩺 Chẩn đoán mạng</button>
-    <button class="skill" data-vd="Kiểm tra bảo mật mạng nội bộ, router và Wi-Fi theo skill personal-security-audit" title="Skill personal-security-audit — bảo mật mạng nội bộ, router, Wi-Fi, máy tính, truy cập từ xa">🔒 Bảo mật mạng nội bộ</button>
-    <button class="skill" data-vd="Khắc phục sự cố IT và Internet theo skill startup-it-troubleshooting" title="Skill startup-it-troubleshooting — Wi-Fi, DNS, VPN, Internet chậm, sự cố IT">🛠 Sự cố IT</button>
-    <button class="skill" data-vd="Rà soát bảo mật mạng và firewall theo skill network-security" title="Skill network-security — traffic, PCAP, firewall, IDS/IPS">🛡 Rà soát bảo mật mạng</button>
+    <select id="goi-y-vp212" class="vp" title="Tác vụ riêng cho VP212" aria-label="Tác vụ cho VP212">
+      <option value="">🏢 VP212 ▾</option>
+      <option value="Kiểm tra hệ thống IT VP212">Kiểm tra hệ thống IT</option>
+      <option value="Chẩn đoán mạng nội bộ và kết nối Internet tại VP212 theo skill network-troubleshoot">🩺 Chẩn đoán mạng</option>
+      <option value="Kiểm tra bảo mật mạng nội bộ, router và Wi-Fi tại VP212 theo skill personal-security-audit">🔒 Bảo mật mạng nội bộ</option>
+      <option value="Khắc phục sự cố IT và Internet tại VP212 theo skill startup-it-troubleshooting">🛠 Sự cố IT</option>
+      <option value="Rà soát bảo mật mạng và firewall tại VP212 theo skill network-security">🛡 Rà soát bảo mật mạng</option>
+    </select>
+    <select id="goi-y-vp19mct" class="vp" title="Tác vụ riêng cho VP19MCT" aria-label="Tác vụ cho VP19MCT">
+      <option value="">🏢 VP19MCT ▾</option>
+      <option value="Kiểm tra hệ thống IT VP19MCT">Kiểm tra hệ thống IT</option>
+      <option value="Chẩn đoán mạng nội bộ và kết nối Internet tại VP19MCT theo skill network-troubleshoot">🩺 Chẩn đoán mạng</option>
+      <option value="Kiểm tra bảo mật mạng nội bộ, router và Wi-Fi tại VP19MCT theo skill personal-security-audit">🔒 Bảo mật mạng nội bộ</option>
+      <option value="Khắc phục sự cố IT và Internet tại VP19MCT theo skill startup-it-troubleshooting">🛠 Sự cố IT</option>
+      <option value="Rà soát bảo mật mạng và firewall tại VP19MCT theo skill network-security">🛡 Rà soát bảo mật mạng</option>
+    </select>
     <select id="goi-y-chon" title="Gợi ý việc khác" aria-label="Gợi ý việc khác">
       <option value="">＋ Gợi ý khác</option>
       <option value="Soạn báo cáo tuần về bán hàng">Soạn báo cáo tuần</option>

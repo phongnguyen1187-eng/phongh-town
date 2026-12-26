@@ -317,7 +317,7 @@ $('nut-gui').onclick = () => gui($('o-nhap').value);
 $('o-nhap').addEventListener('keydown', (e) => { if (e.key === 'Enter') gui($('o-nhap').value); });
 $('kieu-chay').onchange = (e) => { S.cheDo = e.target.value; };
 document.querySelectorAll('#goi-y button').forEach((b) => { b.onclick = () => gui(b.dataset.vd); });
-$('goi-y-chon').onchange = (e) => { const v = e.target.value; if (v) { gui(v); e.target.value = ''; } };
+document.querySelectorAll('#goi-y select').forEach((s) => { s.onchange = () => { const v = s.value; if (v) { gui(v); s.value = ''; } }; });
 $('nut-toancanh').onclick = () => C.datLaiToanCanh();
 $('nut-chaythu').onclick = () => batAuto(!S.auto);
 
