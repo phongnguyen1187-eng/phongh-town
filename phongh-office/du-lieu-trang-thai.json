@@ -1,5 +1,5 @@
 {
- "capNhat": "2026-12-26T09:28:07.473Z",
+ "capNhat": "2026-12-26T09:28:20.977Z",
  "viec": [
   {
    "id": "V20261226-3730",
@@ -19,5 +19,9 @@
   "choThu": 0,
   "soDon": 0
  },
- "daThue": []
+ "daThue": [
+  "healthcare-clinical-evidence-agent",
+  "healthcare-innovation-strategist",
+  "healthcare-sovereign-health-systems-agent"
+ ]
 }
