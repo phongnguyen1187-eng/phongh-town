@@ -461,8 +461,8 @@ function veDuAn() {
 
 /* ---------- tab MẠNG IT: số liệu kiểm tra theo từng điểm mạng (VP212, VP19MCT…) ---------- */
 async function taiItMang() {
-  if (location.port !== '4317') return;
-  try { itMang = await (await fetch('./api/it-mang', { cache: 'no-store' })).json(); } catch { itMang = null; }
+  const url = location.port === '4317' ? './api/it-mang' : './du-lieu-tinh/it-mang.json';
+  try { itMang = await (await fetch(url, { cache: 'no-store' })).json(); } catch { itMang = null; }
 }
 
 function veItMang() {
@@ -483,6 +483,18 @@ function veItMang() {
           <li>Giám sát mạng: ${esc(so(gs.suKienMang))} sự kiện · ${esc(so(gs.suKien7Ngay))} trong 7 ngày${gs.lucCuoi ? ` · sự kiện cuối ${esc(String(gs.lucCuoi).slice(0, 10))}` : ''}</li>
         </ul></div>`;
     }
+    if (m.trangThai === 'ok' && m.ruijie && m.ruijie.ok) {
+      const r = m.ruijie, tb = r.thietBi || {}, cl = r.client || {}, ll = r.luuLuong || {}, w = r.wan || {}, cb = r.canhBao || {}, off = r.offline || [];
+      return `<div class="da-khung" style="margin-bottom:10px">
+        <div class="hq-hang"><h5 style="margin:0">${esc(m.ma)} — ${esc(m.ten)}</h5><span class="hq-pill ${off.length ? 'warn' : 'ok'}">● ${off.length ? 'CẦN CHÚ Ý' : 'OK'}</span><span style="margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--chu-mo)">${esc(String(d.luc || '').slice(11, 16))} UTC</span></div>
+        <div class="da-o" style="grid-template-columns:repeat(4,1fr);margin:8px 0">${o(so(tb.online) + '/' + so(tb.tong), 'THIẾT BỊ ONLINE')}${o(so(cl.tong), 'MÁY KHÁCH ĐANG NỐI')}${o(so(cb.tong), 'CẢNH BÁO')}${o((w.binhThuong || []).length + '/' + ((w.binhThuong || []).length + (w.loi || []).length), 'WAN BÌNH THƯỜNG')}</div>
+        <ul class="da-md" style="margin:0;padding-left:18px;font-size:12.5px">
+          <li>Ruijie Cloud · dự án <b>${esc(r.duAn)}</b> — Gateway ${esc(so(tb.gateway?.online))}/${esc(so(tb.gateway?.tong))} · Switch ${esc(so(tb.switch?.online))}/${esc(so(tb.switch?.tong))} · AP ${esc(so(tb.ap?.online))}/${esc(so(tb.ap?.tong))}</li>
+          <li>${esc(so(cl.tong))} thiết bị: Wi-Fi ${esc(so(cl.wifi))} · có dây ${esc(so(cl.coDay))}${cl.dinh24h ? ` · cao điểm 24h ${esc(cl.dinh24h.tong)} lúc ${esc(cl.dinh24h.luc)}` : ''}</li>
+          <li>Lưu lượng: xuống ${esc(so(ll.xuongMbps, ' Mbps'))} · lên ${esc(so(ll.lenMbps, ' Mbps'))}${ll.dinh24hMbps ? ` · cao điểm 24h ${esc(ll.dinh24hMbps)} Mbps` : ''}</li>
+          ${off.length ? `<li>⚠️ Offline: ${off.map((x) => `${esc(x.ten || '(không tên)')} (${esc(x.model)}${x.lastOnline ? ' · từ ' + esc(x.lastOnline) : ''})`).join(' · ')}</li>` : ''}
+        </ul></div>`;
+    }
     if (m.trangThai === 'chua-ket-noi') {
       return `<div class="da-khung" style="margin-bottom:10px">
         <div class="hq-hang"><h5 style="margin:0">${esc(m.ma)} — ${esc(m.ten)}</h5><span class="hq-pill warn">● CHƯA KẾT NỐI TỪ XA</span></div>
@@ -490,7 +502,7 @@ function veItMang() {
         <div class="da-giua" style="margin-top:4px">Cần cung cấp:</div>
         <ul class="da-md" style="margin:2px 0 0;padding-left:18px;font-size:12.5px">${(m.canCungCap || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
     }
-    return `<div class="da-khung" style="margin-bottom:10px"><div class="hq-hang"><h5 style="margin:0">${esc(m.ma)} — ${esc(m.ten)}</h5><span class="hq-pill">● LỖI</span></div><div class="da-giua">${esc(m.modem?.loi || m.kiemTraUrl?.loi || 'chưa kiểm tra được')}</div></div>`;
+    return `<div class="da-khung" style="margin-bottom:10px"><div class="hq-hang"><h5 style="margin:0">${esc(m.ma)} — ${esc(m.ten)}</h5><span class="hq-pill">● LỖI</span></div><div class="da-giua">${esc(m.modem?.loi || m.kiemTraUrl?.loi || m.ruijie?.loi || 'chưa kiểm tra được')}</div></div>`;
   }).join('');
   const dv = d.dichVuChung;
   const khoiDv = dv ? `<div class="da-khung"><h5>DỊCH VỤ DÙNG CHUNG</h5><div class="da-giua">Website tonyfruit.vn: HTTP ${esc(dv.website?.http ?? 'lỗi')}${dv.website?.certHetHan ? ` · chứng chỉ hết hạn ${esc(String(dv.website.certHetHan).slice(0, 16))}` : ''} · SQL 192.168.1.245: ${(dv.sql || []).map((s) => `cổng ${s.port} ${s.ok ? 'mở' : 'đóng'}`).join(' · ')}</div></div>` : '';

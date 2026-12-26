@@ -1,0 +1,412 @@
+{
+ "luc": "2026-12-26T03:40:25.311Z",
+ "ngay": "2026-12-26",
+ "mang": [
+  {
+   "luc": "2026-12-26T03:40:25.311Z",
+   "ngay": "2026-12-26",
+   "ma": "VP19MCT",
+   "ten": "Chi nhánh 2",
+   "loai": "tu-xa",
+   "lan": "172.21.0.0/16 (mạng nội bộ trên Ruijie Cloud)",
+   "ghiChu": "Chi nhánh 2 — IT quản lý từ xa qua Ruijie Cloud (dự án Tonyq2kho, được chia sẻ quyền Read & Write từ tài khoản hieu@minhnguyen.com.vn).",
+   "trangThai": "ok",
+   "ruijie": {
+    "ok": true,
+    "duAn": "Tonyq2kho",
+    "groupId": 6311882,
+    "chuDuAn": "hieu@minhnguyen.com.vn",
+    "thietBi": {
+     "tong": 19,
+     "online": 18,
+     "offline": 1,
+     "gateway": {
+      "online": 1,
+      "tong": 1
+     },
+     "switch": {
+      "online": 7,
+      "tong": 8
+     },
+     "ap": {
+      "online": 10,
+      "tong": 10
+     }
+    },
+    "theoModel": [
+     {
+      "model": "AP720-L",
+      "loai": "AP",
+      "online": 1,
+      "offline": 0
+     },
+     {
+      "model": "EG710XS",
+      "loai": "EGW",
+      "online": 1,
+      "offline": 0
+     },
+     {
+      "model": "ES208GC",
+      "loai": "ESW",
+      "online": 2,
+      "offline": 0
+     },
+     {
+      "model": "ES209GC-P",
+      "loai": "ESW",
+      "online": 2,
+      "offline": 0
+     },
+     {
+      "model": "ES216GC2MS",
+      "loai": "ESW",
+      "online": 1,
+      "offline": 0
+     },
+     {
+      "model": "ES220GS-P",
+      "loai": "ESW",
+      "online": 0,
+      "offline": 1
+     },
+     {
+      "model": "ES224GC2MS",
+      "loai": "ESW",
+      "online": 2,
+      "offline": 0
+     },
+     {
+      "model": "RAP2200(E)",
+      "loai": "EAP",
+      "online": 1,
+      "offline": 0
+     },
+     {
+      "model": "RAP2260(G)",
+      "loai": "EAP",
+      "online": 4,
+      "offline": 0
+     },
+     {
+      "model": "RAP6262(G)",
+      "loai": "EAP",
+      "online": 4,
+      "offline": 0
+     }
+    ],
+    "dsThietBi": [
+     {
+      "ten": "Dong goi",
+      "model": "RAP6262(G)",
+      "trangThai": "online",
+      "client": 21,
+      "ip": "172.21.65.65",
+      "lastOnline": "2026-12-18 12:59"
+     },
+     {
+      "ten": "Kho 6",
+      "model": "RAP6262(G)",
+      "trangThai": "online",
+      "client": 10,
+      "ip": "172.21.172.34",
+      "lastOnline": "2026-12-18 12:59"
+     },
+     {
+      "ten": "KhoB",
+      "model": "RAP6262(G)",
+      "trangThai": "online",
+      "client": null,
+      "ip": "172.21.57.83",
+      "lastOnline": "2026-12-18 12:57"
+     },
+     {
+      "ten": "Kho_A",
+      "model": "RAP6262(G)",
+      "trangThai": "online",
+      "client": 8,
+      "ip": "172.21.78.158",
+      "lastOnline": "2026-12-18 12:59"
+     },
+     {
+      "ten": "SwitchwifiTret",
+      "model": "ES209GC-P",
+      "trangThai": "online",
+      "client": null,
+      "ip": "172.21.243.198",
+      "lastOnline": "2026-12-18 12:55"
+     },
+     {
+      "ten": "Switchwifi_lau1",
+      "model": "ES209GC-P",
+      "trangThai": "online",
+      "client": null,
+      "ip": "172.21.244.155",
+      "lastOnline": "2026-12-18 12:55"
+     },
+     {
+      "ten": "Ruijie",
+      "model": "RAP2260(G)",
+      "trangThai": "online",
+      "client": 26,
+      "ip": "172.21.48.226",
+      "lastOnline": "2026-12-18 12:58"
+     },
+     {
+      "ten": "ApSanh",
+      "model": "RAP2260(G)",
+      "trangThai": "online",
+      "client": 3,
+      "ip": "172.21.50.27",
+      "lastOnline": "2026-12-18 12:59"
+     },
+     {
+      "ten": "Ruijie",
+      "model": "RAP2260(G)",
+      "trangThai": "online",
+      "client": 24,
+      "ip": "172.21.50.32",
+      "lastOnline": "2026-12-18 12:59"
+     },
+     {
+      "ten": "APmeetingroom",
+      "model": "RAP2260(G)",
+      "trangThai": "online",
+      "client": 2,
+      "ip": "172.21.1.236",
+      "lastOnline": "2026-12-18 12:59"
+     },
+     {
+      "ten": "SwL2_2",
+      "model": "ES208GC",
+      "trangThai": "online",
+      "client": 6,
+      "ip": "172.21.18.205",
+      "lastOnline": "2026-12-18 12:55"
+     },
+     {
+      "ten": "SwL2_1",
+      "model": "ES208GC",
+      "trangThai": "online",
+      "client": null,
+      "ip": "172.21.19.47",
+      "lastOnline": "2026-12-25 18:57"
+     },
+     {
+      "ten": "Ap_L2",
+      "model": "RAP2200(E)",
+      "trangThai": "online",
+      "client": 8,
+      "ip": "172.21.122.15",
+      "lastOnline": "2026-12-18 12:57"
+     },
+     {
+      "ten": "VP_lau1",
+      "model": "ES224GC2MS",
+      "trangThai": "online",
+      "client": 23,
+      "ip": "172.21.116.181",
+      "lastOnline": "2026-12-18 12:55"
+     },
+     {
+      "ten": "VP_tret",
+      "model": "ES224GC2MS",
+      "trangThai": "online",
+      "client": 24,
+      "ip": "172.21.116.100",
+      "lastOnline": "2026-12-18 12:55"
+     },
+     {
+      "ten": "phongdata",
+      "model": "ES216GC2MS",
+      "trangThai": "online",
+      "client": 8,
+      "ip": "172.21.44.14",
+      "lastOnline": "2026-12-18 12:55"
+     },
+     {
+      "ten": "710",
+      "model": "EG710XS",
+      "trangThai": "online",
+      "client": 16,
+      "ip": "115.79.58.72",
+      "lastOnline": "2026-12-18 12:58"
+     },
+     {
+      "ten": "APIT",
+      "model": "AP720-L",
+      "trangThai": "online",
+      "client": 2,
+      "ip": "172.21.154.250",
+      "lastOnline": "2026-12-18 13:02"
+     },
+     {
+      "ten": "SwitchcameraTT",
+      "model": "ES220GS-P",
+      "trangThai": "offline",
+      "client": null,
+      "ip": "172.21.84.171",
+      "lastOnline": "2026-08-18 13:58"
+     }
+    ],
+    "offline": [
+     {
+      "ten": "SwitchcameraTT",
+      "model": "ES220GS-P",
+      "ip": "172.21.84.171",
+      "lastOnline": "2026-08-18 13:58"
+     }
+    ],
+    "client": {
+     "tong": 178,
+     "wifi": 101,
+     "wifi24": 6,
+     "wifi5": 95,
+     "coDay": 62,
+     "khongRoh": 15,
+     "theoLoai": [
+      {
+       "ten": "Smartphone",
+       "so": 100
+      },
+      {
+       "ten": "PC",
+       "so": 54
+      },
+      {
+       "ten": "Office devices",
+       "so": 12
+      },
+      {
+       "ten": "IoT devices",
+       "so": 7
+      },
+      {
+       "ten": "Tablets",
+       "so": 1
+      },
+      {
+       "ten": "Network Devices",
+       "so": 1
+      },
+      {
+       "ten": "Smartwatch",
+       "so": 1
+      },
+      {
+       "ten": "Other",
+       "so": 2
+      }
+     ],
+     "dinh24h": {
+      "luc": "2026-12-25 15:10",
+      "active": 108,
+      "tong": 127
+     },
+     "moiNhat": {
+      "luc": "2026-12-26 10:10",
+      "active": 88,
+      "tong": 100
+     }
+    },
+    "luuLuong": {
+     "luc": "2026-12-26 11:10:00",
+     "xuongMbps": 23.1,
+     "lenMbps": 1.8,
+     "dinh24hMbps": 58
+    },
+    "wan": {
+     "binhThuong": [
+      "WAN",
+      "WAN1"
+     ],
+     "loi": []
+    },
+    "canhBao": {
+     "tong": 0,
+     "ds": []
+    }
+   },
+   "dichVuChung": null
+  },
+  {
+   "luc": "2026-12-25T08:59:08.453Z",
+   "ngay": "2026-12-25",
+   "ma": "VP212",
+   "ten": "Trụ sở (văn phòng hiện tại)",
+   "loai": "tai-cho",
+   "lan": "192.168.1.0/23",
+   "ghiChu": "Mạng tại văn phòng — IT quản lý tại chỗ.",
+   "trangThai": "ok",
+   "modem": {
+    "ok": true,
+    "nhan": "EG2100-P",
+    "firmware": "EG_RGOS",
+    "host": "192.168.1.1",
+    "wan": "14.161.27.63",
+    "cpu5s": 23.1,
+    "cpu1m": 21.1,
+    "cpu5m": 19.3,
+    "ramPhanTram": 78.1,
+    "uptime": "16:15:54:04",
+    "khoiDong": "2026-12-08 17:05:02",
+    "congUp": 3,
+    "congTong": 3,
+    "arp": 95,
+    "dhcp": 68,
+    "client": 100
+   },
+   "giamSat": {
+    "ok": true,
+    "suKienMang": 433,
+    "suKien7Ngay": 0,
+    "canhBao7Ngay": 0,
+    "lucCuoi": "2026-12-10T06:54:44.866Z"
+   },
+   "dichVuChung": {
+    "website": {
+     "url": "https://tonyfruit.vn",
+     "http": 200,
+     "ms": 496,
+     "certHetHan": "Feb 11 15:48:05 2027 GMT"
+    },
+    "sql": [
+     {
+      "host": "192.168.1.245",
+      "port": 45631,
+      "ok": true,
+      "ms": 2
+     },
+     {
+      "host": "192.168.1.245",
+      "port": 1433,
+      "ok": false,
+      "loi": "timeout"
+     }
+    ]
+   }
+  }
+ ],
+ "dichVuChung": {
+  "website": {
+   "url": "https://tonyfruit.vn",
+   "http": 200,
+   "ms": 496,
+   "certHetHan": "Feb 11 15:48:05 2027 GMT"
+  },
+  "sql": [
+   {
+    "host": "192.168.1.245",
+    "port": 45631,
+    "ok": true,
+    "ms": 2
+   },
+   {
+    "host": "192.168.1.245",
+    "port": 1433,
+    "ok": false,
+    "loi": "timeout"
+   }
+  ]
+ }
+}
