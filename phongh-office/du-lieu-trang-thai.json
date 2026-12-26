@@ -1,33 +1,11 @@
 {
- "capNhat": "2026-12-26T09:32:03.143Z",
- "viec": [
-  {
-   "id": "V20261226-590e",
-   "luc": "2026-12-26T09:31:54.214Z",
-   "phongBan": "marketing",
-   "phongBanTen": "Marketing",
-   "agent": null,
-   "agentTen": null,
-   "noiDung": "Vi?c ki?m tra d?ng b? local ? Pages",
-   "trangThai": "cho",
-   "ketQua": ""
-  }
- ],
- "don": [
-  {
-   "id": "D20261226-0706",
-   "luc": "2026-12-26T09:31:54.262Z",
-   "khach": "KH ki?m tra d?ng b?",
-   "goi": "landing-page",
-   "gia": 3000000,
-   "trangThai": "da-thu",
-   "ghiChu": ""
-  }
- ],
+ "capNhat": "2026-12-26T09:37:01.361Z",
+ "viec": [],
+ "don": [],
  "tong": {
-  "daThu": 3000000,
+  "daThu": 0,
   "choThu": 0,
-  "soDon": 1
+  "soDon": 0
  },
  "daThue": []
 }
