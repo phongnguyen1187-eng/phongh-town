@@ -111,7 +111,17 @@ Sinh bằng **MiniMax Image-01** (`image-01`) qua API `api.minimax.io`, ngày 24
 
 ---
 
-## 5. Không dùng gì
+## 5. Nội thất Văn phòng PhongH — Kenney Furniture Kit (CC0)
+
+Nguồn: <https://kenney.nl/assets/furniture-kit> (Furniture Kit 2.0) · **CC0 1.0 Universal** · tải ngày 26/12/2026 · lưu ở `phongh-office/mo_hinh/FurnitureKit/` (25 file GLB + `License.txt`).
+
+Dùng 23 mẫu: `desk`, `deskCorner`, `chairDesk`, `chairModernCushion`, `chairRounded`, `computerKeyboard`, `computerMouse`, `laptop`, `lampRoundTable`, `plantSmall1-3`, `pottedPlant`, `bookcaseOpen`, `bookcaseClosedWide`, `rugRounded`, `rugRectangle`, `loungeDesignSofa`, `loungeChair`, `sideTable`, `trashcan`, `speakerSmall`, `tableCoffeeGlass`. Màu được tô lại trong code (`phongh-office/canh.js`): gỗ óc chó, kim loại đồng brass, vải nỉ theo màu phòng ban.
+
+Cảnh 3D cũng dùng thêm **RoomEnvironment** từ three.js examples (MIT, <https://github.com/mrdoob/three.js>) — chép ở `vendor/addons/environments/RoomEnvironment.js` — để tính phản chiếu môi trường cho kính/kim loại. Sàn gỗ, màn hình số liệu, logo sân PHONGH vẽ bằng canvas trong code, không dùng ảnh ngoài.
+
+---
+
+## 7. Không dùng gì
 
 - Không dùng mô hình, ảnh hay nhạc không rõ giấy phép.
 - Không dùng ảnh chụp người thật từ mạng.

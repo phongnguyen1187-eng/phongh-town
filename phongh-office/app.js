@@ -3,7 +3,7 @@ import { $, esc, PHONG, PHONG_BAN, NGUON, TONG_AGENT, layPhong, layPhongBan, viT
 import { khoiTaoCanh } from './canh.js';
 import { GOI, GOI_MAP, KINH_TIPS, taoNoiDungGoi } from './goi-dich-vu.js';
 
-const C = khoiTaoCanh();
+const C = await khoiTaoCanh();
 const nv = C.nhan;
 const PB_MAP = Object.fromEntries(PHONG_BAN.map((pb) => [pb.id, pb]));
 

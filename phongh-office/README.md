@@ -33,6 +33,10 @@ Dựng từ nghiên cứu thị trường (xem [`NGHIEN-CUU.md`](NGHIEN-CUU.md))
   - **🧑‍💼 Thuê đội của gói** → cài đúng các agent của gói vào `.claude/agents/phongh/` (cần server máy).
 - **Đơn hàng & doanh thu**: ghi khách / gói / giá / trạng thái (Đã báo giá → Đã cọc → Đã thu tiền), bấm chuyển trạng thái, tổng **Đã thu / Chờ thu**. Lưu ở `du-lieu/don.json` (API `GET/POST /phongh-office/api/don`).
 
+## Giao diện 3D (26/12/2026 — bản nâng cấp "văn phòng kính hiện đại")
+
+Sàn đá bóng + viền đồng, sàn gỗ óc chó từng phòng (texture vẽ bằng canvas), vách kính trong + khung kim loại tối, tường nhấn sau bàn với đèn LED màu phòng ban, thảm tròn màu phòng ban, nội thất 3D thật từ **Kenney Furniture Kit (CC0)**: bàn làm việc, ghế, laptop, bàn phím/chuột, đèn bàn, cây cảnh, kệ sách, ghế sofa/lounge, thùng rác; màn hình số liệu phát sáng (vẽ bằng canvas); đèn LED hành lang, logo **PHONGH** trên sân, đổ bóng mềm, ánh sáng vàng ấm + phản chiếu môi trường (RoomEnvironment). Nhân vật có vòng sáng màu phòng ban dưới chân.
+
 ## Có gì trong văn phòng
 
 | Thành phần | Nguồn thật |
@@ -81,6 +85,7 @@ Thư mục `phongh-office/du-lieu/` (việc, sự kiện, cache .md) nằm trong
 | `tools/cap-nhat-viec.cjs` | Cập nhật nhanh 1 việc (dang-lam / xong / loi / cho) từ terminal |
 | `tools/gen-nhan-vat.mjs` | Sinh 18 ảnh trưởng phòng (MiniMax Image-01, nền cyan) |
 | `linh_vat/` | 18 ảnh PNG trưởng phòng (gốc `linh_vat_goc/` bị gitignore) |
+| `mo_hinh/FurnitureKit/` | 25 mô hình GLB nội thất Kenney Furniture Kit (CC0) + License.txt |
 | `chay.cmd` | Double-click để chạy server (cổng 3421) |
 
 ## Cập nhật dữ liệu khi repo agency-agents có agent mới

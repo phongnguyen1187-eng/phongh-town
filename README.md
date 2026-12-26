@@ -18,6 +18,8 @@ Thư mục này là một repo Git nối với <https://github.com/phongnguyen11
 
 **Cập nhật (26/12/2026): PhongH — 18 ảnh trưởng phòng riêng + bảng điều khiển việc thật.** Sinh 18 ảnh nhân vật mới (MiniMax Image-01, `phongh-office/linh_vat/`); thanh trên thêm ô **VIỆC CHỜ** và **ĐÃ THU**; phòng trong 3D treo số *việc chờ / đang làm*; nút **📝 Giao việc cho agent này** trong hồ sơ agent; nút **📋 Copy lệnh làm tất cả việc đang chờ**; lệnh copy dùng `phongh-office/tools/cap-nhat-viec.cjs` để Claude Code cập nhật trạng thái chắc chắn.
 
+**Cập nhật (26/12/2026): PhongH — giao diện 3D "văn phòng kính hiện đại".** Thay cảnh 3D cũ bằng văn phòng kính: sàn gỗ óc chó, vách kính + khung kim loại, thảm + đèn LED màu phòng ban, tường nhấn, nội thất 3D thật **Kenney Furniture Kit (CC0)** (`phongh-office/mo_hinh/FurnitureKit/`, 25 mẫu), màn hình phát sáng, đèn LED hành lang, logo PHONGH trên sân, bóng đổ mềm + RoomEnvironment (`vendor/addons/environments/`). Ghi nguồn ở NGUON.md mục 7.
+
 ---
 
 ## 1. Bạn sẽ có gì
