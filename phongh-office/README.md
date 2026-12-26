@@ -66,6 +66,8 @@ Trên **GitHub Pages không có server** → xem được danh mục/3D/tìm ki�
 
 **⚠️ Repo `phongh-town` là PUBLIC** — mọi thứ trong `du-lieu-trang-thai.json` (nội dung việc, tên khách hàng, giá trị đơn, doanh thu) **công khai trên GitHub**. Đừng ghi tên khách/giá bạn không muốn công khai; muốn che thì tắt đồng bộ (đừng chạy server có sync, hoặc xoá `phongh-office/du-lieu-trang-thai.json` khỏi repo).
 
+**Lưu ý GitHub Pages:** Pages có giới hạn ~10 lần build/giờ. Thay đổi dồn dập trong thời gian ngắn thì dữ liệu vẫn được push lên repo (không mất), nhưng bản Pages có thể cập nhật trễ tới lần build thành công kế tiếp — bấm **☁ Đồng bộ** để đẩy ngay khi cần. Dữ liệu cũ vẫn còn trong lịch sử git của repo công khai.
+
 ## API cục bộ (trong `tools/serve.mjs`, chỉ khi chạy server trên máy)
 
 | Route | Việc |
