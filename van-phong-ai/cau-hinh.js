@@ -114,6 +114,14 @@ export function chonKichBan(text) {
   const kb = KICH_BAN.find((k) => k.tuKhoa.test(t)) || KICH_BAN[KICH_BAN.length - 1];
   // IT kiểm tra theo từng điểm mạng (VP212, VP19MCT) — báo cáo riêng từng nơi
   const ma = (t.match(/vp212|vp19mct/) || [])[0];
+  const skill = (t.match(/network-troubleshoot|personal-security-audit|startup-it-troubleshooting|network-security/) || [])[0];
+  if (kb.dauRa === 'bao-cao-it.md' && skill) {
+    return {
+      ...kb,
+      dauRa: `bao-cao-${skill}.md`,
+      viec: [{ phong: 'it', ten: `Chạy skill ${skill}`, buoc: [['Read', `.claude/skills/${skill}/SKILL.md`], ['Skill', skill], ['Write', 'bao-cao-it.md']] }],
+    };
+  }
   if (kb.dauRa === 'bao-cao-it.md' && ma) {
     const ten = ma.toUpperCase();
     return {

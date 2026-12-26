@@ -317,6 +317,7 @@ $('nut-gui').onclick = () => gui($('o-nhap').value);
 $('o-nhap').addEventListener('keydown', (e) => { if (e.key === 'Enter') gui($('o-nhap').value); });
 $('kieu-chay').onchange = (e) => { S.cheDo = e.target.value; };
 document.querySelectorAll('#goi-y button').forEach((b) => { b.onclick = () => gui(b.dataset.vd); });
+$('goi-y-chon').onchange = (e) => { const v = e.target.value; if (v) { gui(v); e.target.value = ''; } };
 $('nut-toancanh').onclick = () => C.datLaiToanCanh();
 $('nut-chaythu').onclick = () => batAuto(!S.auto);
 
@@ -686,12 +687,10 @@ async function moDuAn() {
 $('nut-du-an').onclick = moDuAn;
 $('da-dong').onclick = () => $('du-an').classList.remove('hien');
 $('da-tailieu').onclick = (e) => { const tr = e.target.closest('tr[data-file]'); if (tr) xemTaiLieu(tr.dataset.file); };
-document.querySelectorAll('.da-tab button').forEach((b) => {
-  b.onclick = () => {
-    document.querySelectorAll('.da-tab button').forEach((x) => x.classList.toggle('chon', x === b));
-    document.querySelectorAll('.da-trang').forEach((t) => t.classList.toggle('chon', t.id === b.dataset.tab));
-  };
-});
+$('da-tab-chon').onchange = (e) => {
+  const id = e.target.value;
+  document.querySelectorAll('.da-trang').forEach((t) => t.classList.toggle('chon', t.id === id));
+};
 setTimeout(taiDuAn, 900);
 
 /* ---------- bảng KẾT NỐI nền tảng (mô hình SOZO: /admin/connections) ---------- */
