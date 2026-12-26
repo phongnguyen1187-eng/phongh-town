@@ -11,6 +11,32 @@ const S = {
   nhiemVu: [], hoatDong: [],
   hangDoi: [], dangBan: false, auto: false, autoIdx: 0, cheDo: 'tu-dong',
 };
+/* Bộ đếm trên đầu trang: lưu vào localStorage để F5 không về 0; lần đầu chưa có số thì mốc từ dữ liệu dự án */
+const KHOA_TK = 'agent-hq-thong-so';
+const ngayVn = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+let TK_GOC = { ngay: ngayVn(), homNay: 0, xong: 0, congCu: 0, coDuLieu: false };
+try {
+  const j = JSON.parse(localStorage.getItem(KHOA_TK) || 'null');
+  if (j && j.ngay === ngayVn()) TK_GOC = { ngay: j.ngay, homNay: j.homNay || 0, xong: j.xong || 0, congCu: j.congCu || 0, coDuLieu: true };
+} catch { /* trình duyệt chặn localStorage */ }
+function docThongSo() {
+  const ngay = ngayVn();
+  const goc = TK_GOC.ngay === ngay ? TK_GOC : { homNay: 0, xong: 0, congCu: 0, coDuLieu: false };
+  return { ngay, coDuLieu: goc.coDuLieu, homNay: goc.homNay + S.nhiemVu.length, xong: goc.xong + S.nhiemVu.filter((r) => r.tt === 'xong').length, congCu: goc.congCu + S.congCu };
+}
+function luuThongSo() {
+  try {
+    const t = docThongSo();
+    if (t.coDuLieu || t.homNay || t.xong || t.congCu) localStorage.setItem(KHOA_TK, JSON.stringify({ ngay: t.ngay, homNay: t.homNay, xong: t.xong, congCu: t.congCu, coDuLieu: true }));
+  } catch { /* bỏ qua */ }
+}
+function mocTuDuAn() {
+  if (!duAn) return;
+  if (docThongSo().coDuLieu) return; // đã có số lưu của hôm nay
+  TK_GOC = { ngay: ngayVn(), homNay: duAn.soViecHomNay || 0, xong: (duAn.viec || []).filter((v) => v.cot === 'xong').length, congCu: 0, coDuLieu: true };
+  luuThongSo();
+  capNhatThongSo();
+}
 const ui = { dn: $('dn-ds'), nv: $('nv-ds'), hd: $('hd-ds') };
 
 /* ---------- đồng hồ mô phỏng ---------- */
@@ -53,11 +79,13 @@ function datThe(a, tt, viec, phu = '') {
 function capNhatThongSo() {
   const ds = Object.values(nv);
   const dangLam = ds.filter((a) => a.trangThai === 'dang-lam').length;
+  const t = docThongSo();
   $('ts-danglam').textContent = dangLam;
-  $('ts-homnay').textContent = S.nhiemVu.length;
-  $('ts-xong').textContent = S.nhiemVu.filter((r) => r.tt === 'xong').length;
-  $('ts-congcu').textContent = S.congCu;
+  $('ts-homnay').textContent = t.homNay;
+  $('ts-xong').textContent = t.xong;
+  $('ts-congcu').textContent = t.congCu;
   $('dn-dem').textContent = dangLam + ' đang làm / ' + ds.length;
+  luuThongSo();
 }
 
 /* ---------- bảng Hoạt động trực tiếp ---------- */
@@ -396,6 +424,7 @@ async function taiDuAn() {
     if (!r.ok) return;
     duAn = await r.json();
     await Promise.all([taiSoLieuTuan(), taiKetNoiNhe(), taiItMang()]);
+    mocTuDuAn();
     veBangPhong();
     if ($('du-an').classList.contains('hien')) veDuAn();
   } catch (e) { /* bỏ qua */ }
