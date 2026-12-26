@@ -132,3 +132,5 @@ Nguồn: <https://github.com/msitarzewski/agency-agents> · giấy phép **MIT**
 | Ba.js + OrbitControls | `vendor/` (xem README chính) |
 
 File sinh ra: `phongh-office/du-lieu.js`. Nút "Đọc file .md" tải nguyên văn từ `raw.githubusercontent.com` (không chép nội dung repo vào dự án).
+
+**Thuê phòng ban (26/12/2026):** nút "Thuê phòng ban" tải file `.md` thật của agent từ GitHub (commit `20fd2f1`, vẫn giấy phép MIT của repo gốc) vào `D:\MCP GOOGLE\.claude\agents\phongh\<slug>.md` để dùng làm subagent Claude Code; có cache ở `phongh-office/du-lieu/md-cache/` (gitignored). Chỉ đổi frontmatter còn `name` (slug) + `description`; giữ nguyên nội dung body của repo.

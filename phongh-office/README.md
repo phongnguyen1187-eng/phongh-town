@@ -1,33 +1,67 @@
-# PhongH — Văn phòng AI 3D (18 phòng ban · 269 agent)
+# PhongH — Văn phòng AI 3D (18 phòng ban · 269 agent) + Giao việc thật
 
 Văn phòng 3D mới của PhongH Town, dựng theo repo GitHub **msitarzewski/agency-agents** (clip TikTok `@thaihuyai`): 18 phòng ban theo `divisions.json`, 269 agent thật đọc từ frontmatter từng file `.md` (tên, mô tả, vibe, emoji, đường dẫn file). Repo gốc giấy phép **MIT**.
 
-- **Xem trên mạng:** <https://phongnguyen1187-eng.github.io/phongh-town/phongh-office/>
-- **Chạy trên máy:** trong `phongh-town/` chạy `node tools\serve.mjs` → <http://localhost:3421/phongh-office/> (hoặc double-click `phongh-office\chay.cmd`). Đây là trang tĩnh, **không cần server riêng** như AGENT HQ.
+- **Xem trên mạng (chỉ xem):** <https://phongnguyen1187-eng.github.io/phongh-town/phongh-office/>
+- **Làm việc trên máy (đủ tính năng):** trong `phongh-town/` chạy `node tools\serve.mjs` → <http://localhost:3421/phongh-office/> (hoặc double-click `phongh-office\chay.cmd`)
 
-## Có gì
+## Làm việc kiếm tiền — quy trình 4 bước
+
+1. **Thuê phòng ban** (chỉ cần làm 1 lần): bấm một phòng ban trong văn phòng → nút **🧑‍💼 Thuê phòng ban này — cài N agent vào Claude Code** (hoặc bấm vào 1 agent → **Thuê agent này**).
+   Server tải file `.md` thật của từng agent từ GitHub (bản commit `20fd2f1`) và cài vào `D:\MCP GOOGLE\.claude\agents\phongh\<slug>.md` — đúng định dạng subagent của Claude Code (`name` = slug, `description` = mô tả + phòng ban). Mở phiên Claude Code mới thì subagent mới có hiệu lực.
+   Gợi ý thứ tự thuê: **Marketing (37)**, **Kinh doanh (9)**, **Thiết kế (10)**, **Kỹ thuật (67 — nhiều nhất, thuê agent lẻ nếu ngại nặng)**. Nên thuê từng phòng ban một, đừng thuê hết 269 cùng lúc (danh sách subagent quá dài).
+2. **Giao việc**: bấm phòng ban (trong 3D hoặc bảng trái) → thanh dưới cùng tự chọn phòng đó → chọn agent (hoặc để *Cả phòng ban tự chọn*) → gõ việc → bấm **➤** (hoặc Enter).
+   Việc được ghi vào `phongh-office/du-lieu/viec/<id>.json` (trạng thái `cho`); hiện thông báo kèm nút **📋 Copy lệnh cho Claude Code**.
+3. **Chạy bằng Claude Code**: bấm **📋 Copy lệnh** → dán vào phiên Claude Code (cửa sổ này hoặc phiên mới trong `D:\MCP GOOGLE`). Lệnh yêu cầu Claude Code: đặt `trangThai: dang-lam` → gọi subagent `phongh` vừa thuê để làm → ghi sản phẩm ra file thật → cập nhật `trangThai: xong` + `ketQua`.
+4. **Theo dõi**: nút **📋 Việc** trên thanh trên → hàng đợi việc (chờ làm / đang làm / xong / lỗi) + **HOẠT ĐỘNG THẬT (HOOK)**.
+   Khi Claude Code chạy, hook `PreToolUse` ghi từng công cụ vào `du-lieu/events.jsonl`; văn phòng tự làm sáng phòng ban tương ứng, hiện bong bóng trên đầu agent và dòng *HOẠT ĐỘNG THẬT* ở đáy bảng trái (vàng).
+
+## Hook Claude Code (đã gắn)
+
+- File: `tools/hook-claude-code.mjs` — đọc JSON hook từ stdin, ghi 1 dòng `{luc, congCu, chiTiet, phong, agent, ten}`. Nhận diện agent qua `agent_type` trong payload (name của subagent); không có thì ghi `ten: Claude`.
+- Gắn/gỡ: `node phongh-office\tools\gan-hook.cjs` (gắn) · `--xem` (trạng thái) · `--go` (gỡ). Script sửa `D:\MCP GOOGLE\.claude\settings.json` và để sao lưu `settings.json.bak-phongh`.
+- Đã gắn sẵn hook PreToolUse trong `settings.json` ngày 26/12/2026. Hook có thể cần mở phiên Claude Code mới.
+- Lưu ý: hook ghi **mọi** lần gọi công cụ trong phiên Claude Code ở `D:\MCP GOOGLE` (kể cả việc không phải của agent PhongH) — đó là hoạt động thật, có thể lẫn việc tay.
+
+## Có gì trong văn phòng
 
 | Thành phần | Nguồn thật |
 |---|---|
 | 18 phòng trong 3D (6 cột × 3 hàng) | 18 phòng ban trong `divisions.json` — tên tiếng Việt + emoji + màu riêng từng phòng; sàn nhà lấy màu phòng ban |
 | Bảng "N agent" treo trên từng phòng | số file `.md` thật của phòng ban đó |
-| Bảng PHÒNG BAN bên trái | 18 phòng ban + số agent; ô **Tìm agent…** tìm trên toàn bộ 269 agent (tên, mô tả, vibe, slug) |
-| Bấm một phòng ban (bên trái hoặc bấm phòng trong 3D) | camera phóng tới phòng, mở danh sách **agent thật** của phòng ban: tên, emoji, mô tả |
-| Bấm một agent | mô tả + vibe + đường dẫn file; nút **📄 Đọc file .md** tải nguyên văn file từ `raw.githubusercontent.com` (cần mạng) và nút **↗ Mở trên GitHub** |
+| Bảng PHÒNG BAN bên trái | 18 phòng ban + số agent; ô **Tìm agent…** tìm trên toàn bộ 269 agent; cuối bảng là **HOẠT ĐỘNG THẬT (HOOK)** |
+| Bấm một phòng ban | camera phóng tới phòng, mở danh sách agent thật + nút **Thuê phòng ban** |
+| Bấm một agent | mô tả + vibe + đường dẫn file + subagent slug; nút **📄 Đọc file .md** (tải nguyên văn từ GitHub), **↗ Mở trên GitHub**, **🧑‍💼 Thuê agent này** |
+| Thanh **Giao việc** dưới cùng | chọn phòng ban / agent / nội dung → lưu việc + lệnh copy sẵn cho Claude Code |
+| Nút **📋 Việc** trên thanh trên | hàng đợi việc (chờ làm / đang làm / xong / lỗi, ketQua, copy lại lệnh) + hoạt động thật |
 | Trưởng phòng mỗi phòng | 1 nhân vật sprite (dùng lại 11 ảnh `../linh_vat_moi/`, gán theo phòng ban) + tên phòng, lúc rảnh đi lại trong phòng |
 
-Không có mô phỏng giao việc / quay màn hình như `van-phong-ai` — trang này để xem và tra cứu đội 269 agent.
+Trên **GitHub Pages không có server** → chỉ xem được danh mục/3D/tìm kiếm/đọc file `.md`; ô Giao việc, nút Thuê và Hoạt động thật cần bản chạy máy (`localhost`).
+
+## API cục bộ (trong `tools/serve.mjs`, chỉ khi chạy server trên máy)
+
+| Route | Việc |
+|---|---|
+| `GET /phongh-office/api/viec` | danh sách việc (`du-lieu/viec/*.json`, kèm `lenh`) + danh sách agent đã thuê |
+| `POST /phongh-office/api/viec` | tạo việc `{ phongBan, agent?, noiDung }` → trả `{ viec, lenh }` |
+| `GET /phongh-office/api/su-kien?since=N` | hoạt động thật hook ghi vào `du-lieu/events.jsonl` |
+| `GET /phongh-office/api/thue` | các slug đã cài trong `.claude/agents/phongh/` |
+| `POST /phongh-office/api/thue` | cài agent `{ phongBan, agent? }` từ GitHub → `.claude/agents/phongh/<slug>.md` (tải song song 8 file, có cache `du-lieu/md-cache/`) |
+
+Thư mục `phongh-office/du-lieu/` (việc, sự kiện, cache .md) nằm trong `.gitignore`.
 
 ## Các file
 
 | File | Việc |
 |---|---|
-| `du-lieu.js` | **Tự động sinh** bởi `tools/tao-du-lieu-phongh.cjs` — 18 phòng ban + 269 agent (tên, mô tả, vibe, emoji, file). Đừng sửa tay |
+| `du-lieu.js` | **Tự động sinh** bởi `tools/tao-du-lieu-phongh.cjs` — 18 phòng ban + 269 agent. Đừng sửa tay |
 | `cau-hinh.js` | Mặt bằng 6×3, tên tiếng Việt, màu sàn, danh sách nhân vật |
 | `canh.js` | Cảnh 3D Three.js (giống `van-phong-ai/canh.js`, bỏ kịch bản giao việc) |
-| `app.js` | Bảng phòng ban, tìm kiếm, cửa sổ hồ sơ phòng ban/agent, tải file `.md`, đi lại lúc rảnh |
+| `app.js` | Bảng phòng ban, tìm kiếm, hồ sơ phòng ban/agent, giao việc, hàng đợi, thuê phòng ban, hoạt động hook |
 | `index.html` | Giao diện + CSS |
-| `chay.cmd` | Double-click để chạy server tĩnh (cổng 3421) |
+| `tools/hook-claude-code.mjs` | Hook PreToolUse ghi hoạt động thật |
+| `tools/gan-hook.cjs` | Gắn / xem / gỡ hook trong `.claude/settings.json` (có sao lưu) |
+| `chay.cmd` | Double-click để chạy server (cổng 3421) |
 
 ## Cập nhật dữ liệu khi repo agency-agents có agent mới
 
@@ -43,5 +77,6 @@ Script chỉ đọc file `.md` của repo đó, **không chạy** script nào b�
 ## Giới hạn đã biết
 
 - Trưởng phòng dùng lại 11 ảnh nhân vật `linh_vat_moi/` (không sinh 18 ảnh mới).
-- Nút "Đọc file .md" cần Internet (gọi GitHub); không có mạng vẫn xem được mô tả/vibe, bấm "Mở trên GitHub" để xem sau.
-- Ảnh trong `../linh_vat_moi/` và Three.js trong `../vendor/` → mở qua server hoặc GitHub Pages, không mở file://.
+- Lệnh copy sẵn **không tự chạy** Claude Code — bạn dán vào phiên Claude Code để nó làm (an toàn, không tự ý gọi API tốn tiền).
+- Subagent mới thuê chỉ có hiệu lực sau khi mở phiên Claude Code mới (Claude Code đọc `.claude/agents/` lúc khởi động).
+- Nút "Đọc file .md" / "Thuê" cần Internet (gọi GitHub); đã tải 1 lần thì nằm trong `du-lieu/md-cache/`.

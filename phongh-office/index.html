@@ -59,7 +59,69 @@ button{font:inherit;color:inherit;cursor:pointer}
 .the-pb .ket-qua-ten{display:block;font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .the-pb .ket-qua-phu{display:block;font-size:10px;color:var(--chu-mo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-#hong-dan{position:fixed;left:calc(50% + 130px);bottom:18px;transform:translateX(-50%);z-index:13;font-size:11.5px;color:#6b7398;
+.nho-dem{display:inline-block;min-width:16px;padding:0 5px;margin-left:4px;border-radius:999px;background:var(--hong);color:#16040c;font-size:10px;font-weight:800;line-height:15px;text-align:center}
+.nho-dem.an{display:none}
+
+/* ---- hoạt động thật (hook) ở đáy bảng trái ---- */
+#hd-nho{display:none;flex:none;margin-top:7px;padding-top:7px;border-top:1px solid var(--vien);max-height:148px;overflow:hidden}
+#hd-nho.hien{display:block}
+#hd-nho .dau2{display:flex;justify-content:space-between;font-size:9.5px;letter-spacing:.1em;color:var(--vang);font-weight:700;margin-bottom:5px}
+#hd-nho .dau2 span{font-family:var(--mono);font-weight:400;color:var(--chu-mo)}
+.hd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:5px;font-family:var(--mono);font-size:10px;line-height:1.55;color:#c9d0ee}
+.hd .t{color:#5c6490;flex:none}
+.hd .ai{color:var(--vang);flex:none;max-width:92px;overflow:hidden;text-overflow:ellipsis}
+.hd .n{overflow:hidden;text-overflow:ellipsis}
+
+/* ---- thanh giao việc (dưới) ---- */
+#thanh-duoi{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:20;display:flex;justify-content:center;
+  width:min(900px,calc(100vw - 320px));padding:10px 0 14px;background:linear-gradient(rgba(7,8,18,0),rgba(7,8,18,.92) 55%)}
+#gv-wrap{display:flex;align-items:center;gap:6px;width:100%;padding:5px 6px 5px 8px;border-radius:12px;border:1px solid #2c3150;
+  background:rgba(14,16,30,.95);box-shadow:0 0 22px -12px var(--cy)}
+#gv-wrap:focus-within{border-color:var(--cy)}
+#gv-wrap select{background:rgba(24,27,46,.9);color:var(--chu);border:1px solid var(--vien);border-radius:8px;padding:6px 5px;font:inherit;font-size:11.5px;max-width:190px}
+#gv-wrap select#gv-agent{max-width:170px}
+#gv-noi-dung{flex:1;min-width:120px;background:none;border:0;outline:0;color:var(--chu);font:inherit;font-size:13.5px;padding:6px 4px}
+#gv-noi-dung::placeholder{color:#6b7398}
+#gv-gui{width:38px;height:34px;border-radius:9px;border:0;background:linear-gradient(135deg,#8b5cf6,#d946ef);color:#fff;font-size:15px;flex:none}
+#gv-gui:disabled{opacity:.45;cursor:default}
+
+/* ---- hàng đợi việc + thông báo ---- */
+#viec{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(4,5,12,.65);backdrop-filter:blur(3px)}
+#viec.hien{display:flex}
+#vc-dong{padding:6px 12px;border-radius:8px;border:1px solid var(--vien);background:rgba(18,21,38,.85);font-size:12px;color:var(--chu);flex:none}
+#vc-dong:hover{border-color:var(--hong);color:var(--hong)}
+.vc-the{border:1px solid var(--vien);border-left:3px solid var(--mau,#888);border-radius:10px;background:rgba(18,21,38,.65);padding:9px 12px;margin-bottom:8px}
+.vc-dau{display:flex;align-items:center;gap:8px}
+.vc-id{font-family:var(--mono);font-size:11px;color:var(--cy)}
+.vc-gio{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--chu-mo)}
+.trang-tt{font-size:9.5px;letter-spacing:.06em;padding:1px 7px;border-radius:999px;border:1px solid var(--vien);color:var(--chu-mo);white-space:nowrap}
+.trang-tt.cho{border-color:var(--vang);color:var(--vang)}
+.trang-tt.dang-lam{border-color:var(--cy);color:var(--cy)}
+.trang-tt.xong{border-color:var(--xanh);color:var(--xanh)}
+.trang-tt.loi{border-color:#ff7a7a;color:#ff7a7a}
+.vc-noi{font-size:13px;margin-top:5px;line-height:1.45}
+.vc-meta{font-size:11px;color:var(--chu-mo);margin-top:4px}
+.vc-kq{margin-top:6px;padding:6px 9px;border-radius:8px;background:rgba(8,10,20,.8);border:1px solid var(--vien);font-size:12px;white-space:pre-wrap;word-break:break-word}
+.vc-nut{display:flex;gap:6px;margin-top:7px}
+.vc-nut button{padding:4px 10px;border-radius:8px;border:1px solid var(--cy);background:rgba(53,224,255,.08);color:var(--cy);font-size:11.5px}
+.vc-nut button:hover{background:rgba(53,224,255,.18)}
+.vc-hd{margin-top:14px;border-top:1px solid #1e2238;padding-top:10px}
+.vc-hd h5{margin:0 0 6px;font-size:10.5px;letter-spacing:.12em;color:var(--vang)}
+#thong-bao{position:fixed;left:50%;bottom:86px;transform:translate(-50%,10px);opacity:0;z-index:45;pointer-events:none;
+  padding:12px 18px;border-radius:12px;border:1px solid var(--xanh);background:rgba(8,18,14,.95);box-shadow:0 0 30px -8px var(--xanh);
+  font-size:13.5px;transition:.2s;text-align:center;max-width:80vw}
+#thong-bao.hien{opacity:1;transform:translate(-50%,0)}
+#thong-bao b{display:block;font-family:var(--mono);font-size:15px;color:var(--xanh);margin-bottom:3px}
+#thong-bao.loi{border-color:#ff7a7a;box-shadow:0 0 30px -8px #ff7a7a}
+#thong-bao.loi b{color:#ff7a7a}
+#thong-bao button{margin-top:8px;padding:5px 12px;border-radius:8px;border:1px solid var(--cy);background:rgba(53,224,255,.1);color:var(--cy);font-size:12px}
+
+/* ---- nút thuê phòng ban / agent ---- */
+.thue-hang{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.thue-hang .thue-tt{font-size:11.5px;color:var(--chu-mo)}
+.nut-bam:disabled{opacity:.55;cursor:default}
+
+#hong-dan{position:fixed;left:calc(50% + 130px);bottom:76px;transform:translateX(-50%);z-index:13;font-size:11.5px;color:#6b7398;
   background:rgba(10,11,24,.75);padding:5px 14px;border-radius:999px;border:1px solid var(--vien);pointer-events:none;white-space:nowrap}
 
 /* ---- cửa sổ hồ sơ phòng ban / agent ---- */
@@ -111,6 +173,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="o"><b id="ts-agent">0</b><span>AGENT</span></div>
   </div>
   <div class="nut-nhom">
+    <button id="nut-viec">📋 Việc <span id="nv-dem" class="nho-dem an">0</span></button>
     <button id="nut-toancanh">Toàn cảnh</button>
   </div>
 </header>
@@ -119,9 +182,22 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="dau"><span>PHÒNG BAN</span><b id="pb-dem">18</b></div>
   <input id="o-tim" placeholder="Tìm agent…" autocomplete="off">
   <div id="ds-phong-ban"></div>
+  <div id="hd-nho">
+    <div class="dau2">HOẠT ĐỘNG THẬT (HOOK) <span id="hd-dem">0</span></div>
+    <div id="hd-ds"></div>
+  </div>
 </aside>
 
-<div id="hong-dan">Bấm một phòng ban để xem đội agent · kéo để xoay · lăn để phóng to</div>
+<footer id="thanh-duoi">
+  <div id="gv-wrap">
+    <select id="gv-phong" title="Phòng ban"></select>
+    <select id="gv-agent" title="Agent (để trống = cả phòng ban tự chọn)"></select>
+    <input id="gv-noi-dung" placeholder="Giao việc cho phòng ban… vd: Viết bài đăng fanpage về trái cây theo mùa" autocomplete="off">
+    <button id="gv-gui" title="Giao việc (Enter)">➤</button>
+  </div>
+</footer>
+
+<div id="hong-dan">Bấm một phòng ban để xem đội agent · gõ việc ở ô dưới rồi bấm ➤ · kéo để xoay · lăn để phóng to</div>
 
 <section id="ho-so">
   <div class="da-hop">
@@ -133,6 +209,17 @@ button{font:inherit;color:inherit;cursor:pointer}
   </div>
 </section>
 
+<section id="viec">
+  <div class="da-hop">
+    <div class="da-dau">
+      <div><div class="da-nhan">HÀNG ĐỢI VIỆC</div><div class="da-ten">Việc đã giao cho đội agent</div><div class="da-phu" id="vc-phu">…</div></div>
+      <button id="vc-dong">✕ Đóng</button>
+    </div>
+    <div class="da-than" id="vc-than"></div>
+  </div>
+</section>
+
+<div id="thong-bao"></div>
 <div id="loi"></div>
 
 <script type="importmap">

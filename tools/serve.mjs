@@ -1,24 +1,36 @@
 #!/usr/bin/env node
 /**
- * Server tĩnh cho thị trấn 3D — thay cho `python -m http.server` (máy này không có Python).
+ * Server cho PhongH Town + Văn phòng PhongH (thay cho `python -m http.server` — máy này không có Python).
  *
  *   node tools/serve.mjs            → chạy ở cổng 3421
  *   node tools/serve.mjs 8080       → chạy ở cổng khác
  *
- * Mở http://localhost:3421/
+ * Mở http://localhost:3421/ · Văn phòng PhongH: http://localhost:3421/phongh-office/
  *
- * Vì sao cần server thay vì mở file://
- * - Trình duyệt chặn tải mô hình 3D (.glb/.gltf) và texture qua file:// (CORS).
- * - Three.js dùng ES module nên cũng không chạy được từ file://.
+ * Ngoài file tĩnh, server làm thêm 4 việc cho Văn phòng PhongH (mục "Giao việc thật"):
+ *   GET  /phongh-office/api/viec            → danh sách việc đã giao (phongh-office/du-lieu/viec/*.json)
+ *   POST /phongh-office/api/viec            → tạo việc mới { phongBan, agent?, noiDung } → trả về lệnh copy cho Claude Code
+ *   GET  /phongh-office/api/su-kien?since=N → hoạt động thật hook Claude Code ghi vào du-lieu/events.jsonl
+ *   GET  /phongh-office/api/thue            → các agent đã cài vào .claude/agents/phongh/
+ *   POST /phongh-office/api/thue            → cài agent của phòng ban { phongBan, agent? } từ GitHub về .claude/agents/phongh/
  */
-
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import crypto from 'node:crypto';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = Number(process.argv[2]) || 3421;
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '..');            // phongh-town/
+const PORT = Number(process.argv[2]) || Number(process.env.PORT) || 3421;
+
+const OFFICE = path.join(ROOT, 'phongh-office');
+const DU_LIEU = path.join(OFFICE, 'du-lieu');
+const VIEC_DIR = path.join(DU_LIEU, 'viec');
+const EVENTS = path.join(DU_LIEU, 'events.jsonl');
+const MD_CACHE = path.join(DU_LIEU, 'md-cache');
+// D:\MCP GOOGLE\.claude\agents\phongh  (phongh-town → marketing-ai-agent → MCP GOOGLE)
+const CLAUDE_AGENTS = path.resolve(ROOT, '..', '..', '.claude', 'agents', 'phongh');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -40,8 +52,158 @@ const MIME = {
   '.woff2': 'font/woff2'
 };
 
-http.createServer((req, res) => {
-  const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+/* ---------- dữ liệu 18 phòng ban / 269 agent (du-lieu.js) ---------- */
+let duLieuCache = null;
+async function duLieu() {
+  if (!duLieuCache) duLieuCache = await import(pathToFileURL(path.join(OFFICE, 'du-lieu.js')).href);
+  return duLieuCache;
+}
+
+const traJson = (res, code, obj) => {
+  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(obj));
+};
+function docThan(req, gioiHan = 30000) {
+  return new Promise((resolve, reject) => {
+    let s = '';
+    req.on('data', (c) => { s += c; if (s.length > gioiHan) { reject(new Error('body quá lớn')); req.destroy(); } });
+    req.on('end', () => { try { resolve(JSON.parse(s || '{}')); } catch { reject(new Error('JSON hỏng')); } });
+    req.on('error', reject);
+  });
+}
+
+/* ---------- việc đã giao ---------- */
+function dsViec() {
+  try {
+    return fs.readdirSync(VIEC_DIR).filter((f) => f.endsWith('.json')).map((f) => {
+      try { return JSON.parse(fs.readFileSync(path.join(VIEC_DIR, f), 'utf8')); } catch { return null; }
+    }).filter(Boolean).sort((a, b) => String(b.luc).localeCompare(String(a.luc)));
+  } catch { return []; }
+}
+const docEvents = () => {
+  try {
+    return fs.readFileSync(EVENTS, 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+  } catch { return []; }
+};
+function daThue() {
+  try { return fs.readdirSync(CLAUDE_AGENTS).filter((f) => f.endsWith('.md')).map((f) => f.replace(/\.md$/, '')); } catch { return []; }
+}
+function taoLenh(v) {
+  const file = path.join(VIEC_DIR, v.id + '.json');
+  const agent = v.agent
+    ? `Dùng subagent \`${v.agent}\` (${v.agentTen})`
+    : `Dùng subagent phù hợp nhất trong phòng ban ${v.phongBanTen} (slug bắt đầu bằng \`${v.phongBan}-\` trong .claude/agents/phongh/; nếu phòng ban chưa được thuê thì báo tôi thuê trước)`;
+  return `Làm việc PhongH #${v.id} — phòng ${v.phongBanTen}: ${v.noiDung}\n` +
+    `File việc: ${file}\n` +
+    `1) Mở file việc, đặt "trangThai": "dang-lam".\n` +
+    `2) ${agent} để làm. Làm xong: ghi sản phẩm ra file thật, rồi cập nhật file việc: "trangThai": "xong", "ketQua": "<tóm tắt + đường dẫn sản phẩm>". Lỗi thì "trangThai": "loi", "ketQua": "<lỗi>".`;
+}
+
+/* ---------- thuê phòng ban: tải file .md thật từ GitHub → .claude/agents/phongh/<slug>.md ---------- */
+async function taiMd(file, repo, commit) {
+  const cache = path.join(MD_CACHE, file);
+  if (fs.existsSync(cache)) return fs.readFileSync(cache, 'utf8');
+  const url = `https://raw.githubusercontent.com/${repo}/${commit}/${file}`;
+  const r = await fetch(url, { signal: AbortSignal.timeout(20000) });
+  if (!r.ok) throw new Error(`GitHub HTTP ${r.status} cho ${file}`);
+  const nd = await r.text();
+  fs.mkdirSync(path.dirname(cache), { recursive: true });
+  fs.writeFileSync(cache, nd, 'utf8');
+  return nd;
+}
+function chuyenChoClaudeCode(md, agent, pb) {
+  const m = md.match(/^---\r?\n[\s\S]*?\r?\n---\s*\r?\n?/);
+  const than = m ? md.slice(m[0].length) : md;
+  const moTa = `${agent.moTa} — Phòng ban ${pb.tenVi} (PhongH · agency-agents)`;
+  return `---\nname: ${agent.slug}\ndescription: ${JSON.stringify(moTa)}\n---\n\n${than.trimStart()}`;
+}
+
+async function xuLyApi(req, res, duong, u) {
+  const { PHONG_BAN, NGUON } = await duLieu();
+  const pbMap = Object.fromEntries(PHONG_BAN.map((pb) => [pb.id, pb]));
+
+  if (duong === '/phongh-office/api/viec' && req.method === 'GET') {
+    const viec = dsViec().map((v) => ({ ...v, lenh: taoLenh(v) }));
+    return traJson(res, 200, { ok: true, viec, daThue: daThue(), nguon: { repo: NGUON.repo, commit: NGUON.commit } });
+  }
+
+  if (duong === '/phongh-office/api/viec' && req.method === 'POST') {
+    let j;
+    try { j = await docThan(req); } catch (e) { return traJson(res, 400, { ok: false, loi: e.message }); }
+    const noiDung = String(j.noiDung || '').trim();
+    if (!noiDung) return traJson(res, 400, { ok: false, loi: 'thiếu noiDung' });
+    const pb = pbMap[String(j.phongBan || '')];
+    if (!pb) return traJson(res, 400, { ok: false, loi: 'phòng ban không hợp lệ' });
+    const agent = j.agent ? pb.agents.find((a) => a.slug === j.agent) : null;
+    if (j.agent && !agent) return traJson(res, 400, { ok: false, loi: 'agent không thuộc phòng ban này' });
+    const now = new Date();
+    const id = 'V' + now.toISOString().slice(0, 10).replace(/-/g, '') + '-' + crypto.randomBytes(2).toString('hex');
+    const viec = {
+      id, luc: now.toISOString(), phongBan: pb.id, phongBanTen: pb.tenVi,
+      agent: agent ? agent.slug : null, agentTen: agent ? agent.ten : null,
+      noiDung: noiDung.slice(0, 2000), trangThai: 'cho', ketQua: '',
+    };
+    fs.mkdirSync(VIEC_DIR, { recursive: true });
+    fs.writeFileSync(path.join(VIEC_DIR, id + '.json'), JSON.stringify(viec, null, 1) + '\n', 'utf8');
+    return traJson(res, 200, { ok: true, viec, lenh: taoLenh(viec) });
+  }
+
+  if (duong === '/phongh-office/api/su-kien' && req.method === 'GET') {
+    const ds = docEvents();
+    const since = Number(u.searchParams.get('since') || 0);
+    if (!since) return traJson(res, 200, { tong: ds.length, suKien: [] });
+    const tu = Math.max(0, Math.min(since, Math.max(0, ds.length - 100)));
+    return traJson(res, 200, { tong: ds.length, suKien: ds.slice(tu).slice(-60) });
+  }
+
+  if (duong === '/phongh-office/api/thue' && req.method === 'GET') {
+    return traJson(res, 200, { ok: true, daCai: daThue(), thuMuc: CLAUDE_AGENTS });
+  }
+
+  if (duong === '/phongh-office/api/thue' && req.method === 'POST') {
+    let j;
+    try { j = await docThan(req); } catch (e) { return traJson(res, 400, { ok: false, loi: e.message }); }
+    const pb = pbMap[String(j.phongBan || '')];
+    if (!pb) return traJson(res, 400, { ok: false, loi: 'phòng ban không hợp lệ' });
+    let ds = pb.agents;
+    if (j.agent) {
+      const a = pb.agents.find((x) => x.slug === j.agent);
+      if (!a) return traJson(res, 400, { ok: false, loi: 'agent không thuộc phòng ban này' });
+      ds = [a];
+    }
+    fs.mkdirSync(CLAUDE_AGENTS, { recursive: true });
+    // tải song song 8 file một lúc cho nhanh (engineering có 67 agent)
+    const ketQua = new Array(ds.length);
+    let k = 0;
+    const nguoi = async () => {
+      while (k < ds.length) {
+        const i = k++, a = ds[i];
+        try {
+          const md = await taiMd(a.file, NGUON.repo, NGUON.commit);
+          fs.writeFileSync(path.join(CLAUDE_AGENTS, a.slug + '.md'), chuyenChoClaudeCode(md, a, pb), 'utf8');
+          ketQua[i] = { ok: a.slug };
+        } catch (e) { ketQua[i] = { loi: a.slug + ': ' + e.message }; }
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(8, ds.length) }, nguoi));
+    const daCai = ketQua.filter((x) => x.ok).map((x) => x.ok);
+    const loi = ketQua.filter((x) => x.loi).map((x) => x.loi);
+    return traJson(res, 200, { ok: loi.length === 0 || daCai.length > 0, daCai, loi, thuMuc: CLAUDE_AGENTS });
+  }
+
+  return traJson(res, 404, { ok: false, loi: 'API không tồn tại' });
+}
+
+const server = http.createServer(async (req, res) => {
+  const u = new URL(req.url || '/', 'http://localhost');
+  const urlPath = decodeURIComponent(u.pathname);
+
+  if (urlPath.startsWith('/phongh-office/api/')) {
+    try { await xuLyApi(req, res, urlPath, u); }
+    catch (e) { if (!res.headersSent) traJson(res, 500, { ok: false, loi: e.message }); }
+    return;
+  }
+
   let rel = urlPath === '/' ? '/index.html' : urlPath;
 
   // Chặn trèo ra ngoài thư mục dự án
@@ -75,6 +237,7 @@ http.createServer((req, res) => {
   });
 }).listen(PORT, () => {
   console.log(`PhongH Town đang chạy: http://localhost:${PORT}/`);
+  console.log(`Văn phòng PhongH:      http://localhost:${PORT}/phongh-office/`);
   console.log('Thư mục gốc: ' + ROOT);
   console.log('Nhấn Ctrl+C để tắt.');
 });

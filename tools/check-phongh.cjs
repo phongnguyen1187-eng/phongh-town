@@ -1,13 +1,16 @@
 /**
- * Kiem tra Van phong PhongH (18 phong ban, 269 agent tu repo agency-agents).
+ * Kiem tra Van phong PhongH: 18 phong ban, 269 agent, giao viec, thue phong ban, hoat dong hook.
  *   node tools/check-phongh.cjs        (can server dang chay: node tools/serve.mjs)
+ *   PHONGH_PORT=3422 node tools/check-phongh.cjs
  */
 const path = require('path');
+const { execFileSync } = require('child_process');
 const PUPPETEER_PATH = process.env.PUPPETEER_PATH || 'D:/MCP GOOGLE/node_modules/puppeteer';
 const puppeteer = require(PUPPETEER_PATH);
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'output');
 const PORT = process.env.PHONGH_PORT || 3421;
+const HOOK = path.join(ROOT, 'phongh-office', 'tools', 'hook-claude-code.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 (async () => {
@@ -25,13 +28,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await page.goto(`http://localhost:${PORT}/phongh-office/`, { waitUntil: 'networkidle2', timeout: 60000 });
   await sleep(3000);
 
-  // 1) toan canh
+  // 1) toan canh + server cuc bo
+  await page.waitForFunction(() => window.__phongh && window.__phongh.coServer, { timeout: 8000 }).catch(() => {});
   const a1 = await page.evaluate(() => ({
     phong: window.__phongh.PHONG.length,
     agent: window.__phongh.PHONG_BAN.reduce((s, p) => s + p.agents.length, 0),
     nhanVat: Object.keys(window.__phongh.C.nhan).length,
     thePhongBan: document.querySelectorAll('#ds-phong-ban .the-pb').length,
     tsAgent: document.getElementById('ts-agent').textContent,
+    coServer: window.__phongh.coServer,
+    chonPhong: document.getElementById('gv-phong').options.length,
   }));
   console.log('1) toan canh ->', JSON.stringify(a1));
   await page.screenshot({ path: path.join(OUT, 'phongh-toancanh.png') });
@@ -43,6 +49,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     mo: document.getElementById('ho-so').classList.contains('hien'),
     ten: document.getElementById('hs-ten').textContent,
     the: document.querySelectorAll('#hs-than .agent-the').length,
+    nutThue: !!document.querySelector('[data-thue-pb]'),
   }));
   console.log('2) mo phong ban ->', JSON.stringify(a2));
   await page.screenshot({ path: path.join(OUT, 'phongh-phongban.png') });
@@ -53,6 +60,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const a3 = await page.evaluate(() => ({
     ten: document.getElementById('hs-ten').textContent,
     coNutDoc: !!document.querySelector('[data-doc]'),
+    coNutThue: !!document.querySelector('[data-thue-agent]'),
   }));
   console.log('3) mo agent ->', JSON.stringify(a3));
   await page.click('[data-doc]');
@@ -74,6 +82,63 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     dem: document.getElementById('pb-dem').textContent,
   }));
   console.log('5) tim "tiktok" ->', JSON.stringify(a5));
+  await page.click('#o-tim', { clickCount: 3 });
+  await page.keyboard.press('Backspace');
+
+  // 6) GIAO VIEC: chon phong + agent, go viec, bam ➤ -> viec luu + toast co nut copy
+  await page.evaluate(() => window.__phongh.chonPhong('design'));
+  await sleep(300);
+  await page.select('#gv-agent', 'design-ui-designer');
+  await page.type('#gv-noi-dung', 'Thiết kế landing page bán khóa học');
+  await page.click('#gv-gui');
+  await sleep(1200);
+  const a6 = await page.evaluate(() => ({
+    viec: window.__phongh.viec.length,
+    dau: window.__phongh.viec[0] && { id: window.__phongh.viec[0].id, pb: window.__phongh.viec[0].phongBan, agent: window.__phongh.viec[0].agent, noiDung: window.__phongh.viec[0].noiDung, tt: window.__phongh.viec[0].trangThai },
+    coNutCopy: !!document.getElementById('tb-copy'),
+    badge: document.getElementById('nv-dem').textContent,
+    badgeAn: document.getElementById('nv-dem').classList.contains('an'),
+  }));
+  console.log('6) giao viec ->', JSON.stringify(a6));
+  const nutCopy = await page.$('#tb-copy');
+  if (nutCopy) await nutCopy.click();
+  await sleep(500);
+
+  // 7) bang VIEC DA GIAO
+  await page.click('#nut-viec');
+  await sleep(800);
+  const a7 = await page.evaluate(() => ({
+    hien: document.getElementById('viec').classList.contains('hien'),
+    the: document.querySelectorAll('#vc-than .vc-the').length,
+    phu: document.getElementById('vc-phu').textContent,
+  }));
+  console.log('7) hang doi viec ->', JSON.stringify(a7));
+  await page.screenshot({ path: path.join(OUT, 'phongh-viec.png') });
+  await page.click('#vc-dong');
+
+  // 8) THUE PHONG BAN: chon Healthcare (3 agent) -> bam nut thue -> co agent trong daThue
+  await page.evaluate(() => window.__phongh.moPhong('healthcare'));
+  await sleep(500);
+  await page.click('[data-thue-pb]');
+  await page.waitForFunction(() => window.__phongh.daThue.includes('healthcare-clinical-trial-specialist') || window.__phongh.daThue.length > 0, { timeout: 30000 });
+  await sleep(500);
+  const a8 = await page.evaluate(() => ({
+    daThue: window.__phongh.daThue,
+    nutSau: (document.querySelector('[data-thue-pb]') || {}).textContent,
+  }));
+  console.log('8) thue phong ban ->', JSON.stringify(a8));
+  await page.screenshot({ path: path.join(OUT, 'phongh-thue.png') });
+
+  // 9) HOAT DONG THAT: hook Claude Code ghi 1 su kien -> trang hien trong HOAT DONG TRUC TIEP
+  const ev = JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Write', tool_input: { file_path: 'D:/MCP GOOGLE/design/landing.html' }, agent_type: 'design-ui-designer' });
+  execFileSync(process.execPath, [HOOK], { input: ev });
+  await sleep(3500);
+  const a9 = await page.evaluate(() => ({
+    hien: document.getElementById('hd-nho').classList.contains('hien'),
+    dong: document.querySelectorAll('#hd-ds .hd').length,
+    dau: (document.querySelector('#hd-ds .hd') || {}).textContent,
+  }));
+  console.log('9) hoat dong hook ->', JSON.stringify(a9));
 
   console.log('\n== loi console (' + loi.length + ') ==');
   loi.slice(0, 15).forEach((l) => console.log('  ' + l));
