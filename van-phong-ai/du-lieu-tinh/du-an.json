@@ -1,0 +1,269 @@
+{
+ "luc": "2026-12-26T09:23:39.738Z",
+ "ngay": "2026-12-26",
+ "duAn": {
+  "ten": "TONY FRUIT — Fanpage",
+  "trangThai": "Đang chạy",
+  "fanpage": "Phong Farm"
+ },
+ "doiNgu": [
+  {
+   "id": "nghien-cuu",
+   "coVaiTro": true,
+   "soViec": 1
+  },
+  {
+   "id": "viet-bai",
+   "coVaiTro": true,
+   "soViec": 2
+  },
+  {
+   "id": "kiem-duyet",
+   "coVaiTro": true,
+   "soViec": 1
+  },
+  {
+   "id": "dang-facebook",
+   "coVaiTro": true,
+   "soViec": 1
+  },
+  {
+   "id": "do-so-lieu",
+   "coVaiTro": true,
+   "soViec": 4
+  },
+  {
+   "id": "tra-loi-comment",
+   "coVaiTro": true,
+   "soViec": 0
+  },
+  {
+   "id": "it",
+   "coVaiTro": true,
+   "soViec": 3
+  }
+ ],
+ "taiLieu": [
+  {
+   "ten": "IT_KIEM_TRA_VP19MCT_2026-12-26.md",
+   "duongDan": "du-lieu-tinh/tai-lieu/reports/IT_KIEM_TRA_VP19MCT_2026-12-26.md",
+   "loai": "bao-cao",
+   "kb": 2.3,
+   "luc": "2026-12-26T09:22:28.112Z"
+  },
+  {
+   "ten": "it-mang-VP19MCT-2026-12-26.json",
+   "duongDan": "du-lieu-tinh/tai-lieu/reports/it-mang-VP19MCT-2026-12-26.json",
+   "loai": "bao-cao",
+   "kb": 6.1,
+   "luc": "2026-12-26T09:22:28.111Z"
+  },
+  {
+   "ten": "IT_KIEM_TRA_VP212_2026-12-26.md",
+   "duongDan": "du-lieu-tinh/tai-lieu/reports/IT_KIEM_TRA_VP212_2026-12-26.md",
+   "loai": "bao-cao",
+   "kb": 1.6,
+   "luc": "2026-12-26T09:22:04.348Z"
+  },
+  {
+   "ten": "it-mang-VP212-2026-12-26.json",
+   "duongDan": "du-lieu-tinh/tai-lieu/reports/it-mang-VP212-2026-12-26.json",
+   "loai": "bao-cao",
+   "kb": 1.1,
+   "luc": "2026-12-26T09:22:04.346Z"
+  },
+  {
+   "ten": "it-mang-VP212-2026-12-25.json",
+   "duongDan": "du-lieu-tinh/tai-lieu/reports/it-mang-VP212-2026-12-25.json",
+   "loai": "bao-cao",
+   "kb": 1.1,
+   "luc": "2026-12-25T08:59:13.882Z"
+  },
+  {
+   "ten": "IT_KIEM_TRA_VP212_2026-12-25.md",
+   "duongDan": "du-lieu-tinh/tai-lieu/reports/IT_KIEM_TRA_VP212_2026-12-25.md",
+   "loai": "bao-cao",
+   "kb": 1.6,
+   "luc": "2026-12-25T08:59:13.882Z"
+  },
+  {
+   "ten": "BAO_CAO_2026-12-25.md",
+   "duongDan": "du-lieu-tinh/tai-lieu/reports/BAO_CAO_2026-12-25.md",
+   "loai": "bao-cao",
+   "kb": 2.5,
+   "luc": "2026-12-25T07:44:22.376Z"
+  },
+  {
+   "ten": "du-lieu-fanpage-2026-12-25.md",
+   "duongDan": "du-lieu-tinh/tai-lieu/reports/du-lieu-fanpage-2026-12-25.md",
+   "loai": "bao-cao",
+   "kb": 1,
+   "luc": "2026-12-25T07:28:27.683Z"
+  },
+  {
+   "ten": "du-lieu-fanpage-2026-12-25.json",
+   "duongDan": "du-lieu-tinh/tai-lieu/reports/du-lieu-fanpage-2026-12-25.json",
+   "loai": "bao-cao",
+   "kb": 1,
+   "luc": "2026-12-25T07:28:27.682Z"
+  },
+  {
+   "ten": "2026-12-25-qua-tet-trai-cay-2026-DANG.md",
+   "duongDan": "du-lieu-tinh/tai-lieu/content/2026-12-25-qua-tet-trai-cay-2026-DANG.md",
+   "loai": "dang-bai",
+   "kb": 0.5,
+   "luc": "2026-12-25T07:27:46.950Z"
+  },
+  {
+   "ten": "2026-12-25-qua-tet-trai-cay-2026-KIEM.md",
+   "duongDan": "du-lieu-tinh/tai-lieu/content/2026-12-25-qua-tet-trai-cay-2026-KIEM.md",
+   "loai": "kiem-duyet",
+   "kb": 0.8,
+   "luc": "2026-12-25T07:02:12.880Z"
+  },
+  {
+   "ten": "2026-12-25-qua-tet-trai-cay-2026.md",
+   "duongDan": "du-lieu-tinh/tai-lieu/content/2026-12-25-qua-tet-trai-cay-2026.md",
+   "loai": "bai-viet",
+   "kb": 2.1,
+   "luc": "2026-12-25T07:02:11.290Z"
+  },
+  {
+   "ten": "GHI_CHU_2026-12-25.md",
+   "duongDan": "du-lieu-tinh/tai-lieu/content/GHI_CHU_2026-12-25.md",
+   "loai": "ghi-chu",
+   "kb": 0.5,
+   "luc": "2026-12-25T07:02:07.926Z"
+  },
+  {
+   "ten": "BANG_DOI_THU_2026-12-21.md",
+   "duongDan": "du-lieu-tinh/tai-lieu/research/BANG_DOI_THU_2026-12-21.md",
+   "loai": "nghien-cuu",
+   "kb": 11,
+   "luc": "2026-12-21T04:04:50.619Z"
+  }
+ ],
+ "viec": [
+  {
+   "cot": "xong",
+   "ten": "IT: IT_KIEM_TRA_VP19MCT_2026-12-26",
+   "phong": "it",
+   "ngay": "2026-12-26",
+   "file": "reports/IT_KIEM_TRA_VP19MCT_2026-12-26.md"
+  },
+  {
+   "cot": "xong",
+   "ten": "Báo cáo: it-mang-VP19MCT-2026-12-26.json",
+   "phong": "do-so-lieu",
+   "ngay": "2026-12-26",
+   "file": "reports/it-mang-VP19MCT-2026-12-26.json"
+  },
+  {
+   "cot": "xong",
+   "ten": "IT: IT_KIEM_TRA_VP212_2026-12-26",
+   "phong": "it",
+   "ngay": "2026-12-26",
+   "file": "reports/IT_KIEM_TRA_VP212_2026-12-26.md"
+  },
+  {
+   "cot": "xong",
+   "ten": "Báo cáo: it-mang-VP212-2026-12-26.json",
+   "phong": "do-so-lieu",
+   "ngay": "2026-12-26",
+   "file": "reports/it-mang-VP212-2026-12-26.json"
+  },
+  {
+   "cot": "xong",
+   "ten": "Báo cáo: it-mang-VP212-2026-12-25.json",
+   "phong": "do-so-lieu",
+   "ngay": "2026-12-25",
+   "file": "reports/it-mang-VP212-2026-12-25.json"
+  },
+  {
+   "cot": "xong",
+   "ten": "IT: IT_KIEM_TRA_VP212_2026-12-25",
+   "phong": "it",
+   "ngay": "2026-12-25",
+   "file": "reports/IT_KIEM_TRA_VP212_2026-12-25.md"
+  },
+  {
+   "cot": "xong",
+   "ten": "Báo cáo: BAO_CAO_2026-12-25",
+   "phong": "do-so-lieu",
+   "ngay": "2026-12-25",
+   "file": "reports/BAO_CAO_2026-12-25.md"
+  },
+  {
+   "cot": "xong",
+   "ten": "Đã đăng: qua-tet-trai-cay-2026",
+   "phong": "dang-facebook",
+   "ngay": "2026-12-25",
+   "file": "content/2026-12-25-qua-tet-trai-cay-2026-DANG.md"
+  },
+  {
+   "cot": "cho-dang",
+   "ten": "PASS — qua-tet-trai-cay-2026",
+   "phong": "kiem-duyet",
+   "ngay": "2026-12-25",
+   "file": "content/2026-12-25-qua-tet-trai-cay-2026-KIEM.md"
+  },
+  {
+   "cot": "dang-lam",
+   "ten": "Bài: qua-tet-trai-cay-2026",
+   "phong": "viet-bai",
+   "ngay": "2026-12-25",
+   "file": "content/2026-12-25-qua-tet-trai-cay-2026.md"
+  },
+  {
+   "cot": "cho",
+   "ten": "Ghi chú chờ viết: GHI_CHU_2026-12-25",
+   "phong": "viet-bai",
+   "ngay": "2026-12-25",
+   "file": "content/GHI_CHU_2026-12-25.md"
+  },
+  {
+   "cot": "xong",
+   "ten": "Nghiên cứu: BANG_DOI_THU_2026-12-21",
+   "phong": "nghien-cuu",
+   "ngay": "2026-12-21",
+   "file": "research/BANG_DOI_THU_2026-12-21.md"
+  }
+ ],
+ "soViecHomNay": 4,
+ "kpi": {
+  "luc": "2026-12-25T07:28:27.680Z",
+  "ngay": "2026-12-25",
+  "fanpage": {
+   "ten": "Phong Farm",
+   "id": "1611874135337342",
+   "fan": 0,
+   "nguoiTheoDoi": 0,
+   "link": "https://www.facebook.com/1611874135337342"
+  },
+  "tong": {
+   "bai": 1,
+   "camXuc": 0,
+   "binhLuan": 0,
+   "chiaSe": 0
+  },
+  "posts": [
+   {
+    "id": "1611874135337342_122093340825608338",
+    "thoiGian": "2026-12-25T07:27:36+0000",
+    "noiDung": "Quà Tết trái cây năm nay bắt đầu từ giữa tháng 12 — 4 trong 5 tài khoản bán trái cây online mình theo dõi đã đăng nội dung Tết từ tháng 11–12.\nGiỏ quà được chia theo mức giá: có shop chia 6 mức từ 599.000đ đến 1.999.000đ theo dịp.\nBạn đang chọn quà Tết theo mức giá hay theo người",
+    "link": "https://www.facebook.com/122093340999608338/posts/122093340825608338",
+    "camXuc": 0,
+    "binhLuan": 0,
+    "chiaSe": 0
+   }
+  ],
+  "binhLuanMoi": [],
+  "_file": "du-lieu-fanpage-2026-12-25.json"
+ },
+ "it": {
+  "suKienMang": 433,
+  "suKien7Ngay": 0,
+  "canhBao7Ngay": 0,
+  "luc": "2026-12-10T06:54:44.866Z"
+ }
+}

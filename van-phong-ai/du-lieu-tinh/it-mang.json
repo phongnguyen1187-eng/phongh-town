@@ -1,9 +1,9 @@
 {
- "luc": "2026-12-26T03:40:25.311Z",
+ "luc": "2026-12-26T09:21:56.416Z",
  "ngay": "2026-12-26",
  "mang": [
   {
-   "luc": "2026-12-26T03:40:25.311Z",
+   "luc": "2026-12-26T09:21:56.416Z",
    "ngay": "2026-12-26",
    "ma": "VP19MCT",
    "ten": "Chi nhánh 2",
@@ -100,7 +100,7 @@
       "ten": "Dong goi",
       "model": "RAP6262(G)",
       "trangThai": "online",
-      "client": 21,
+      "client": 12,
       "ip": "172.21.65.65",
       "lastOnline": "2026-12-18 12:59"
      },
@@ -108,7 +108,7 @@
       "ten": "Kho 6",
       "model": "RAP6262(G)",
       "trangThai": "online",
-      "client": 10,
+      "client": 7,
       "ip": "172.21.172.34",
       "lastOnline": "2026-12-18 12:59"
      },
@@ -124,7 +124,7 @@
       "ten": "Kho_A",
       "model": "RAP6262(G)",
       "trangThai": "online",
-      "client": 8,
+      "client": 4,
       "ip": "172.21.78.158",
       "lastOnline": "2026-12-18 12:59"
      },
@@ -148,7 +148,7 @@
       "ten": "Ruijie",
       "model": "RAP2260(G)",
       "trangThai": "online",
-      "client": 26,
+      "client": 22,
       "ip": "172.21.48.226",
       "lastOnline": "2026-12-18 12:58"
      },
@@ -156,7 +156,7 @@
       "ten": "ApSanh",
       "model": "RAP2260(G)",
       "trangThai": "online",
-      "client": 3,
+      "client": 1,
       "ip": "172.21.50.27",
       "lastOnline": "2026-12-18 12:59"
      },
@@ -164,7 +164,7 @@
       "ten": "Ruijie",
       "model": "RAP2260(G)",
       "trangThai": "online",
-      "client": 24,
+      "client": 4,
       "ip": "172.21.50.32",
       "lastOnline": "2026-12-18 12:59"
      },
@@ -180,7 +180,7 @@
       "ten": "SwL2_2",
       "model": "ES208GC",
       "trangThai": "online",
-      "client": 6,
+      "client": 2,
       "ip": "172.21.18.205",
       "lastOnline": "2026-12-18 12:55"
      },
@@ -204,7 +204,7 @@
       "ten": "VP_lau1",
       "model": "ES224GC2MS",
       "trangThai": "online",
-      "client": 23,
+      "client": 10,
       "ip": "172.21.116.181",
       "lastOnline": "2026-12-18 12:55"
      },
@@ -212,7 +212,7 @@
       "ten": "VP_tret",
       "model": "ES224GC2MS",
       "trangThai": "online",
-      "client": 24,
+      "client": 21,
       "ip": "172.21.116.100",
       "lastOnline": "2026-12-18 12:55"
      },
@@ -220,7 +220,7 @@
       "ten": "phongdata",
       "model": "ES216GC2MS",
       "trangThai": "online",
-      "client": 8,
+      "client": 7,
       "ip": "172.21.44.14",
       "lastOnline": "2026-12-18 12:55"
      },
@@ -228,7 +228,7 @@
       "ten": "710",
       "model": "EG710XS",
       "trangThai": "online",
-      "client": 16,
+      "client": 15,
       "ip": "115.79.58.72",
       "lastOnline": "2026-12-18 12:58"
      },
@@ -236,7 +236,7 @@
       "ten": "APIT",
       "model": "AP720-L",
       "trangThai": "online",
-      "client": 2,
+      "client": 5,
       "ip": "172.21.154.250",
       "lastOnline": "2026-12-18 13:02"
      },
@@ -258,20 +258,20 @@
      }
     ],
     "client": {
-     "tong": 178,
-     "wifi": 101,
-     "wifi24": 6,
-     "wifi5": 95,
-     "coDay": 62,
-     "khongRoh": 15,
+     "tong": 115,
+     "wifi": 61,
+     "wifi24": 4,
+     "wifi5": 57,
+     "coDay": 45,
+     "khongRoh": 9,
      "theoLoai": [
       {
        "ten": "Smartphone",
-       "so": 100
+       "so": 61
       },
       {
        "ten": "PC",
-       "so": 54
+       "so": 35
       },
       {
        "ten": "Office devices",
@@ -279,11 +279,7 @@
       },
       {
        "ten": "IoT devices",
-       "so": 7
-      },
-      {
-       "ten": "Tablets",
-       "so": 1
+       "so": 3
       },
       {
        "ten": "Network Devices",
@@ -299,21 +295,21 @@
       }
      ],
      "dinh24h": {
-      "luc": "2026-12-25 15:10",
-      "active": 108,
-      "tong": 127
+      "luc": "2026-12-26 11:00",
+      "active": 91,
+      "tong": 109
      },
      "moiNhat": {
-      "luc": "2026-12-26 10:10",
-      "active": 88,
-      "tong": 100
+      "luc": "2026-12-26 15:50",
+      "active": 58,
+      "tong": 73
      }
     },
     "luuLuong": {
-     "luc": "2026-12-26 11:10:00",
-     "xuongMbps": 23.1,
-     "lenMbps": 1.8,
-     "dinh24hMbps": 58
+     "luc": "2026-12-26 17:00:00",
+     "xuongMbps": 13.2,
+     "lenMbps": 1.3,
+     "dinh24hMbps": 51.7
     },
     "wan": {
      "binhThuong": [
@@ -327,11 +323,32 @@
      "ds": []
     }
    },
-   "dichVuChung": null
+   "dichVuChung": {
+    "website": {
+     "url": "https://tonyfruit.vn",
+     "http": 200,
+     "ms": 2202,
+     "certHetHan": "Feb 11 15:48:05 2027 GMT"
+    },
+    "sql": [
+     {
+      "host": "192.168.1.245",
+      "port": 45631,
+      "ok": true,
+      "ms": 1
+     },
+     {
+      "host": "192.168.1.245",
+      "port": 1433,
+      "ok": false,
+      "loi": "timeout"
+     }
+    ]
+   }
   },
   {
-   "luc": "2026-12-25T08:59:08.453Z",
-   "ngay": "2026-12-25",
+   "luc": "2026-12-26T09:21:56.416Z",
+   "ngay": "2026-12-26",
    "ma": "VP212",
    "ten": "Trụ sở (văn phòng hiện tại)",
    "loai": "tai-cho",
@@ -344,17 +361,17 @@
     "firmware": "EG_RGOS",
     "host": "192.168.1.1",
     "wan": "14.161.27.63",
-    "cpu5s": 23.1,
-    "cpu1m": 21.1,
-    "cpu5m": 19.3,
-    "ramPhanTram": 78.1,
-    "uptime": "16:15:54:04",
-    "khoiDong": "2026-12-08 17:05:02",
+    "cpu5s": 22.8,
+    "cpu1m": 18.5,
+    "cpu5m": 18,
+    "ramPhanTram": 75.5,
+    "uptime": "17:16:16:51",
+    "khoiDong": "2026-12-08 17:05:05",
     "congUp": 3,
     "congTong": 3,
-    "arp": 95,
-    "dhcp": 68,
-    "client": 100
+    "arp": 49,
+    "dhcp": 59,
+    "client": 89
    },
    "giamSat": {
     "ok": true,
@@ -367,7 +384,7 @@
     "website": {
      "url": "https://tonyfruit.vn",
      "http": 200,
-     "ms": 496,
+     "ms": 2202,
      "certHetHan": "Feb 11 15:48:05 2027 GMT"
     },
     "sql": [
@@ -375,7 +392,7 @@
       "host": "192.168.1.245",
       "port": 45631,
       "ok": true,
-      "ms": 2
+      "ms": 1
      },
      {
       "host": "192.168.1.245",
@@ -391,7 +408,7 @@
   "website": {
    "url": "https://tonyfruit.vn",
    "http": 200,
-   "ms": 496,
+   "ms": 2202,
    "certHetHan": "Feb 11 15:48:05 2027 GMT"
   },
   "sql": [
@@ -399,7 +416,7 @@
     "host": "192.168.1.245",
     "port": 45631,
     "ok": true,
-    "ms": 2
+    "ms": 1
    },
    {
     "host": "192.168.1.245",

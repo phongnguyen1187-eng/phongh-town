@@ -245,6 +245,7 @@ async function batDau(text) {
   datThe(aChinh, 'xong', 'Đã trình báo cáo', '✓ Xong việc');
   veViec();
   hienThongBao(`<b>📄 ${esc(kb.dauRa)}</b>Báo cáo đã được trình lên Giám đốc`, 3000);
+  if (location.port !== '4317' && /^IT_KIEM_TRA_/i.test(kb.dauRa)) setTimeout(() => moBaoCaoIt(kb.dauRa), 900);
   datPhuDe('Việc này xong.');
   await cho(1500);
 }
@@ -389,9 +390,9 @@ function veBangPhong() {
 }
 
 async function taiDuAn() {
-  if (location.port !== '4317') return;
+  const url = location.port === '4317' ? './api/du-an' : './du-lieu-tinh/du-an.json';
   try {
-    const r = await fetch('./api/du-an', { cache: 'no-store' });
+    const r = await fetch(url, { cache: 'no-store' });
     if (!r.ok) return;
     duAn = await r.json();
     await Promise.all([taiSoLieuTuan(), taiKetNoiNhe(), taiItMang()]);
@@ -547,12 +548,35 @@ async function xemTaiLieu(dd) {
   if (!kh) return;
   kh.innerHTML = `<div class="da-giua">Đang đọc ${esc(dd)}…</div>`;
   try {
-    const j = await (await fetch('./api/tai-lieu?file=' + encodeURIComponent(dd))).json();
-    const nd = j.loi || j.noiDung || '';
+    let nd;
+    if (location.port === '4317') {
+      const j = await (await fetch('./api/tai-lieu?file=' + encodeURIComponent(dd))).json();
+      nd = j.loi || j.noiDung || '';
+    } else {
+      const r = await fetch('./' + dd, { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      nd = await r.text();
+    }
     const than = /\.md$/i.test(dd) ? mdSangHtml(nd) : `<pre class="da-noi-dung">${esc(nd)}</pre>`;
     kh.innerHTML = `<div class="da-khung"><h5>${esc(dd)}</h5>${than}</div>`;
     kh.scrollIntoView({ block: 'nearest' });
   } catch (e) { kh.innerHTML = `<div class="da-giua">Lỗi đọc file: ${esc(e.message)}</div>`; }
+}
+
+/* ---------- mở báo cáo IT vừa chạy (dùng chung dữ liệu du-an, kể cả bản tĩnh GitHub Pages) ---------- */
+async function moBaoCaoIt(tenFile) {
+  if (!duAn) await taiDuAn();
+  if (!itMang) await taiItMang();
+  $('du-an').classList.add('hien');
+  if (!duAn) return;
+  veDuAn();
+  const ds = duAn.taiLieu || [];
+  const ma = (String(tenFile).match(/IT_KIEM_TRA_([A-Z0-9]+)/) || [])[1];
+  const khop = ds.find((t) => t.ten === tenFile) || ds.find((t) => /^IT_KIEM_TRA_/.test(t.ten) && ma && t.ten.includes('_' + ma + '_')) || ds.find((t) => /^IT_KIEM_TRA_/.test(t.ten));
+  if (!khop) return;
+  const sel = $('da-tab-chon'); if (sel) sel.value = 'da-tailieu';
+  document.querySelectorAll('.da-trang').forEach((t) => t.classList.toggle('chon', t.id === 'da-tailieu'));
+  await xemTaiLieu(khop.duongDan);
 }
 
 /* ---------- tab HIỆU QUẢ (mô hình trang /performance của SOZO) ---------- */
@@ -566,12 +590,12 @@ const hqTru = (iso, soNgay) => { const d = new Date(iso + 'T00:00:00Z'); d.setUT
 const hqVn = (iso) => { const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; };
 
 async function taiSoLieuTuan() {
-  if (location.port !== '4317') return;
-  try { slTuan = (await (await fetch('./api/so-lieu-tuan', { cache: 'no-store' })).json()).muc || []; } catch { slTuan = []; }
+  const url = location.port === '4317' ? './api/so-lieu-tuan' : './du-lieu-tinh/so-lieu-tuan.json';
+  try { slTuan = (await (await fetch(url, { cache: 'no-store' })).json()).muc || []; } catch { slTuan = []; }
 }
 async function taiKetNoiNhe() {
-  if (location.port !== '4317') return;
-  try { knDuLieu = await (await fetch('./api/ket-noi', { cache: 'no-store' })).json(); } catch {}
+  const url = location.port === '4317' ? './api/ket-noi' : './du-lieu-tinh/ket-noi.json';
+  try { knDuLieu = await (await fetch(url, { cache: 'no-store' })).json(); } catch {}
 }
 
 function veHieuQua() {
@@ -645,6 +669,7 @@ function veHieuQua() {
 }
 
 async function hqLuu() {
+  if (location.port !== '4317') { alert('Bản GitHub Pages chỉ xem số liệu. Nhập số liệu trên bản chạy máy (http://localhost:4317/van-phong-ai/).'); return; }
   const g = (id) => ($(id) ? $(id).value.trim() : '');
   const so = {};
   for (const [k] of HQ_CHI_SO) { const v = g('hq-so-' + k); if (v !== '') so[k] = Number(v); }
@@ -673,16 +698,14 @@ $('da-hieuqua').onchange = (e) => { if (e.target.id === 'hq-chi-so') { hqChiSo =
 
 async function moDuAn() {
   $('du-an').classList.add('hien');
-  if (location.port !== '4317') {
-    $('da-phu').textContent = 'Cần chạy server trên máy: node van-phong-ai\\server.mjs';
-    $('da-tongquan').innerHTML = '<div class="da-giua">Bản trên GitHub Pages không đọc được file trong marketing-ai-agent. Mở bản chạy trên máy (http://localhost:4317/van-phong-ai/) để xem Dự án, Kanban, Số liệu, Tài liệu thật.</div>';
-    return;
-  }
   if (!duAn) await taiDuAn();
   if (!slTuan) await taiSoLieuTuan();
   if (!knDuLieu) await taiKetNoiNhe();
   if (!itMang) await taiItMang();
-  if (duAn) veDuAn();
+  if (duAn) { veDuAn(); return; }
+  $('da-phu').textContent = 'Chưa có dữ liệu tĩnh';
+  $('da-tongquan').innerHTML = '<div class="da-giua">Không đọc được dữ liệu. Mở bản chạy trên máy (http://localhost:4317/van-phong-ai/), hoặc chạy <code>node tools\\tao-du-lieu-tinh.mjs</code> để chụp dữ liệu cho GitHub Pages.</div>';
+  veItMang();
 }
 $('nut-du-an').onclick = moDuAn;
 $('da-dong').onclick = () => $('du-an').classList.remove('hien');
@@ -696,13 +719,11 @@ setTimeout(taiDuAn, 900);
 /* ---------- bảng KẾT NỐI nền tảng (mô hình SOZO: /admin/connections) ---------- */
 async function veKetNoi() {
   const than = $('kn-than');
-  if (location.port !== '4317') {
-    $('kn-phu').textContent = 'Cần chạy server trên máy: node van-phong-ai\\server.mjs';
-    than.innerHTML = '<div class="da-giua">Bản trên GitHub Pages không đọc được cấu hình kết nối trên máy. Mở bản chạy máy (http://localhost:4317/van-phong-ai/) rồi bấm 🔌 Kết nối.</div>';
-    return;
-  }
   let d;
-  try { const r = await fetch('./api/ket-noi', { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); d = await r.json(); }
+  try {
+    const url = location.port === '4317' ? './api/ket-noi' : './du-lieu-tinh/ket-noi.json';
+    const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); d = await r.json();
+  }
   catch (e) { $('kn-phu').textContent = 'Lỗi đọc trạng thái kết nối'; than.innerHTML = '<div class="da-giua">' + esc(e.message) + '</div>'; return; }
   const fb = d.facebook || {};
   const coMcp = (ten) => (d.mcp || []).includes(ten);
@@ -775,4 +796,4 @@ function vong() {
 }
 vong();
 
-window.__hq = { S, nv, C, gui, batAuto };
+window.__hq = { S, nv, C, gui, batAuto, moBaoCaoIt };

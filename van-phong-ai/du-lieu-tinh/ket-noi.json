@@ -1,0 +1,19 @@
+{
+ "luc": "2026-12-26T09:23:40.373Z",
+ "facebook": {
+  "trangThai": "loi",
+  "ten": "Phong Farm",
+  "pageId": "1611874135337342",
+  "mo": "Error validating access token: Session has expired on Friday, 25-Dec-26 01:00:00 PST. The current time is Saturday, 26-Dec-26 01:23:40 PST."
+ },
+ "mcp": [
+  "employee-email-manager",
+  "network-monitor",
+  "gmail-reader",
+  "sql-bravo"
+ ],
+ "soLieu": {
+  "ngay": "2026-12-25",
+  "file": "reports/du-lieu-fanpage-2026-12-25.json"
+ }
+}

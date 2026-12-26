@@ -1,0 +1,57 @@
+{
+ "luc": "2026-12-26T09:21:56.416Z",
+ "ngay": "2026-12-26",
+ "ma": "VP212",
+ "ten": "Trụ sở (văn phòng hiện tại)",
+ "loai": "tai-cho",
+ "lan": "192.168.1.0/23",
+ "ghiChu": "Mạng tại văn phòng — IT quản lý tại chỗ.",
+ "trangThai": "ok",
+ "modem": {
+  "ok": true,
+  "nhan": "EG2100-P",
+  "firmware": "EG_RGOS",
+  "host": "192.168.1.1",
+  "wan": "14.161.27.63",
+  "cpu5s": 22.8,
+  "cpu1m": 18.5,
+  "cpu5m": 18,
+  "ramPhanTram": 75.5,
+  "uptime": "17:16:16:51",
+  "khoiDong": "2026-12-08 17:05:05",
+  "congUp": 3,
+  "congTong": 3,
+  "arp": 49,
+  "dhcp": 59,
+  "client": 89
+ },
+ "giamSat": {
+  "ok": true,
+  "suKienMang": 433,
+  "suKien7Ngay": 0,
+  "canhBao7Ngay": 0,
+  "lucCuoi": "2026-12-10T06:54:44.866Z"
+ },
+ "dichVuChung": {
+  "website": {
+   "url": "https://tonyfruit.vn",
+   "http": 200,
+   "ms": 2202,
+   "certHetHan": "Feb 11 15:48:05 2027 GMT"
+  },
+  "sql": [
+   {
+    "host": "192.168.1.245",
+    "port": 45631,
+    "ok": true,
+    "ms": 1
+   },
+   {
+    "host": "192.168.1.245",
+    "port": 1433,
+    "ok": false,
+    "loi": "timeout"
+   }
+  ]
+ }
+}
