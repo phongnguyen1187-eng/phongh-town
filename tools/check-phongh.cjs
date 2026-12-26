@@ -4,6 +4,7 @@
  *   PHONGH_PORT=3422 node tools/check-phongh.cjs
  */
 const path = require('path');
+const fs = require('fs');
 const { execFileSync } = require('child_process');
 const PUPPETEER_PATH = process.env.PUPPETEER_PATH || 'D:/MCP GOOGLE/node_modules/puppeteer';
 const puppeteer = require(PUPPETEER_PATH);
@@ -39,6 +40,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     coServer: window.__phongh.coServer,
     chonPhong: document.getElementById('gv-phong').options.length,
   }));
+  const linhVatDir = path.join(ROOT, 'phongh-office', 'linh_vat');
+  a1.linhVat = fs.existsSync(linhVatDir) ? fs.readdirSync(linhVatDir).filter((x) => x.endsWith('.png')).length : 0;
   console.log('1) toan canh ->', JSON.stringify(a1));
   await page.screenshot({ path: path.join(OUT, 'phongh-toancanh.png') });
 
@@ -179,6 +182,30 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await page.evaluate(() => document.querySelector('.da-hop.rong').scrollTo(0, 0));
   await page.screenshot({ path: path.join(OUT, 'phongh-dichvu.png') });
   await page.click('#dv-dong');
+
+  // 14) copy tat ca viec cho + so lieu header
+  await page.click('#nut-viec'); await sleep(700);
+  const a14 = await page.evaluate(() => ({
+    nutTatCa: !!document.querySelector('[data-copy-het]'),
+    phu: document.getElementById('vc-phu').textContent,
+    tsViec: document.getElementById('ts-viec').textContent,
+    tsThu: document.getElementById('ts-thu').textContent,
+  }));
+  console.log('14) copy tat ca + header ->', JSON.stringify(a14));
+  const nutHet = await page.$('[data-copy-het]'); if (nutHet) { await nutHet.click(); await sleep(400); }
+  await page.click('#vc-dong');
+
+  // 15) giao nhanh tu ho so agent
+  await page.click('#ds-phong-ban .the-pb'); await sleep(600);
+  await page.click('#hs-than .agent-the'); await sleep(500);
+  const slug = await page.evaluate(() => (document.querySelector('[data-giao-agent]') || {}).dataset && document.querySelector('[data-giao-agent]').dataset.giaoAgent);
+  await page.click('[data-giao-agent]'); await sleep(500);
+  const a15 = await page.evaluate(() => ({
+    hoSoDong: !document.getElementById('ho-so').classList.contains('hien'),
+    gvAgent: document.getElementById('gv-agent').value,
+    gvPhong: document.getElementById('gv-phong').value,
+  }));
+  console.log('15) giao nhanh tu agent ->', JSON.stringify({ slug, ...a15 }));
 
   console.log('\n== loi console (' + loi.length + ') ==');
   loi.slice(0, 15).forEach((l) => console.log('  ' + l));

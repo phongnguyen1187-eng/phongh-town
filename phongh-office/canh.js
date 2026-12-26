@@ -200,7 +200,7 @@ export function khoiTaoCanh() {
     const v = viTriBan(p); a.g.position.set(v.x, 0, v.z);
     const bong = new THREE.Mesh(new THREE.CircleGeometry(0.34, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.38, depthWrite: false }));
     bong.rotation.x = -Math.PI / 2; bong.position.y = 0.125; a.g.add(bong);
-    const map = tex.load('../linh_vat_moi/' + d.sprite + '.png', (t) => { t.colorSpace = THREE.SRGBColorSpace; });
+    const map = tex.load('./linh_vat/' + d.sprite + '.png', (t) => { t.colorSpace = THREE.SRGBColorSpace; });
     a.spr = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false }));
     a.spr.scale.set(a.size, a.size, 1); a.spr.position.y = a.size * 0.36; a.g.add(a.spr);
     a.nhan = taoNhan(a); a.g.add(a.nhan);

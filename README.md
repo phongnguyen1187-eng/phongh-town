@@ -16,6 +16,8 @@ Thư mục này là một repo Git nối với <https://github.com/phongnguyen11
 
 **Cập nhật (26/12/2026): PhongH — tab 💼 Dịch vụ & Đơn hàng.** Từ nghiên cứu web/TikTok/Facebook/GitHub (`phongh-office/NGHIEN-CUU.md`): 6 gói dịch vụ bán được (landing page, content 30 ngày, chiến dịch đa kênh, tìm khách & chào hàng, MVP, tự động hoá) kèm agent thật + tiêu chí nghiệm thu → nút **Giao gói vào hàng đợi** / **Thuê đội của gói**; mục **Đơn hàng & doanh thu** (báo giá → cọc → đã thu, tổng đã thu/chờ thu; API `/phongh-office/api/don`).
 
+**Cập nhật (26/12/2026): PhongH — 18 ảnh trưởng phòng riêng + bảng điều khiển việc thật.** Sinh 18 ảnh nhân vật mới (MiniMax Image-01, `phongh-office/linh_vat/`); thanh trên thêm ô **VIỆC CHỜ** và **ĐÃ THU**; phòng trong 3D treo số *việc chờ / đang làm*; nút **📝 Giao việc cho agent này** trong hồ sơ agent; nút **📋 Copy lệnh làm tất cả việc đang chờ**; lệnh copy dùng `phongh-office/tools/cap-nhat-viec.cjs` để Claude Code cập nhật trạng thái chắc chắn.
+
 ---
 
 ## 1. Bạn sẽ có gì

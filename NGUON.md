@@ -128,7 +128,7 @@ Nguồn: <https://github.com/msitarzewski/agency-agents> · giấy phép **MIT**
 | 18 phòng ban (tên, màu, icon, thứ tự) | `divisions.json` của repo |
 | 269 agent (tên, mô tả, vibe, emoji, đường dẫn file) | frontmatter YAML của từng file `.md` trong 18 thư mục phòng ban |
 | Tên tiếng Việt + emoji + nhân vật của mỗi phòng ban | bảng `VI` trong `tools/tao-du-lieu-phongh.cjs` |
-| Trưởng phòng (nhân vật 3D) | dùng lại 11 ảnh `linh_vat_moi/` (MiniMax Image-01, xem mục 2) |
+| Trưởng phòng (nhân vật 3D) | **18 ảnh sinh riêng** 26/12/2026 bằng MiniMax Image-01 (cùng tài khoản/giấy phép mục 2, nền cyan #00FFFF) → `phongh-office/linh_vat/<id>.png` (gốc `phongh-office/linh_vat_goc/*.jpg`, gitignored). Script `phongh-office/tools/gen-nhan-vat.mjs` (phụ kiện theo phòng ban: mũ tốt nghiệp, cọ vẽ, cờ lê+laptop, máy tính tay, tay cầm game, bản đồ, ống nghe, loa, bia ngắm, thùng hàng, bảng kẹp+đồng hồ, kính lúp, cà vạt+cặp, khiên+chìa, kính VR+khối lập phương, đũa phép+hộp đồ nghề, phao+headset, kính bảo hộ+becher). Xoá nền bằng `tools/xoa-nen.cjs --src=phongh-office/linh_vat_goc --dest=phongh-office/linh_vat --names=... --no-balance` |
 | Ba.js + OrbitControls | `vendor/` (xem README chính) |
 
 File sinh ra: `phongh-office/du-lieu.js`. Nút "Đọc file .md" tải nguyên văn từ `raw.githubusercontent.com` (không chép nội dung repo vào dự án).

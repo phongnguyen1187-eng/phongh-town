@@ -37,9 +37,9 @@ export const layPhongBan = (id) => PHONG_BAN_MAP[id];
 export const cuaPhong = (p) => ({ x: p.x, z: p.cua === 'nam' ? p.z + SAU / 2 : p.z - SAU / 2 });
 export const viTriBan = (p) => ({ x: p.x, z: p.z - 0.05 });
 
-/* ---------- nhân vật: mỗi phòng ban một trưởng phòng (ảnh trong ../linh_vat_moi) ---------- */
+/* ---------- nhân vật: mỗi phòng ban một trưởng phòng (ảnh sinh riêng trong ./linh_vat/<id>.png) ---------- */
 export const DOI = PHONG.map((p) => ({
-  id: p.id, ten: p.ten, phong: p.id, sprite: p.nhanVat,
+  id: p.id, ten: p.ten, phong: p.id, sprite: p.id,
   mau: parseInt(p.mauCss.slice(1), 16), mauCss: p.mauCss,
 }));
 export const DOI_MAP = Object.fromEntries(DOI.map((d) => [d.id, d]));

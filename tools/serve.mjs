@@ -90,14 +90,15 @@ function daThue() {
   try { return fs.readdirSync(CLAUDE_AGENTS).filter((f) => f.endsWith('.md')).map((f) => f.replace(/\.md$/, '')); } catch { return []; }
 }
 function taoLenh(v) {
-  const file = path.join(VIEC_DIR, v.id + '.json');
+  const file = path.join(VIEC_DIR, v.id + '.json').replace(/\\/g, '/');
+  const capNhat = path.join(OFFICE, 'tools', 'cap-nhat-viec.cjs').replace(/\\/g, '/');
   const agent = v.agent
     ? `Dùng subagent \`${v.agent}\` (${v.agentTen})`
     : `Dùng subagent phù hợp nhất trong phòng ban ${v.phongBanTen} (slug bắt đầu bằng \`${v.phongBan}-\` trong .claude/agents/phongh/; nếu phòng ban chưa được thuê thì báo tôi thuê trước)`;
   return `Làm việc PhongH #${v.id} — phòng ${v.phongBanTen}: ${v.noiDung}\n` +
     `File việc: ${file}\n` +
-    `1) Mở file việc, đặt "trangThai": "dang-lam".\n` +
-    `2) ${agent} để làm. Làm xong: ghi sản phẩm ra file thật, rồi cập nhật file việc: "trangThai": "xong", "ketQua": "<tóm tắt + đường dẫn sản phẩm>". Lỗi thì "trangThai": "loi", "ketQua": "<lỗi>".`;
+    `1) Bắt đầu: node "${capNhat}" ${v.id} dang-lam\n` +
+    `2) ${agent} để làm. Làm xong: ghi sản phẩm ra file thật, rồi chạy: node "${capNhat}" ${v.id} xong "<tóm tắt + đường dẫn sản phẩm>". Lỗi thì: node "${capNhat}" ${v.id} loi "<lỗi>".`;
 }
 
 /* ---------- thuê phòng ban: tải file .md thật từ GitHub → .claude/agents/phongh/<slug>.md ---------- */

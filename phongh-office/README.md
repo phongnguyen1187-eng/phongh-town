@@ -44,7 +44,12 @@ Dựng từ nghiên cứu thị trường (xem [`NGHIEN-CUU.md`](NGHIEN-CUU.md))
 | Bấm một agent | mô tả + vibe + đường dẫn file + subagent slug; nút **📄 Đọc file .md** (tải nguyên văn từ GitHub), **↗ Mở trên GitHub**, **🧑‍💼 Thuê agent này** |
 | Thanh **Giao việc** dưới cùng | chọn phòng ban / agent / nội dung → lưu việc + lệnh copy sẵn cho Claude Code |
 | Nút **📋 Việc** trên thanh trên | hàng đợi việc (chờ làm / đang làm / xong / lỗi, ketQua, copy lại lệnh) + hoạt động thật |
-| Trưởng phòng mỗi phòng | 1 nhân vật sprite (dùng lại 11 ảnh `../linh_vat_moi/`, gán theo phòng ban) + tên phòng, lúc rảnh đi lại trong phòng |
+| Trưởng phòng mỗi phòng | 1 nhân vật sprite **sinh riêng cho từng phòng ban** (`phongh-office/linh_vat/<id>.png`, MiniMax Image-01) + tên phòng, lúc rảnh đi lại trong phòng |
+| Bảng số liệu trên thanh trên | 18 phòng ban · 269 agent · **việc chờ** · **đã thu** (cập nhật theo hàng đợi + đơn hàng) |
+| Bảng treo trên phòng trong 3D | số agent + **số việc đang chờ / đang làm** của phòng ban đó (tự cập nhật) |
+| Hồ sơ agent | thêm nút **📝 Giao việc cho agent này** → đóng hồ sơ, chọn sẵn agent ở ô giao việc, gõ việc là gửi |
+| Hàng đợi việc | nút **📋 Copy lệnh làm tất cả việc đang chờ** (một lệnh cho Claude Code làm lần lượt hết hàng đợi) |
+| Lệnh copy sẵn | gọi `tools/cap-nhat-viec.cjs <id> dang-lam|xong|loi ["ketQua"]` để Claude Code cập nhật trạng thái việc chắc chắn |
 
 Trên **GitHub Pages không có server** → chỉ xem được danh mục/3D/tìm kiếm/đọc file `.md`; ô Giao việc, nút Thuê và Hoạt động thật cần bản chạy máy (`localhost`).
 
@@ -73,6 +78,9 @@ Thư mục `phongh-office/du-lieu/` (việc, sự kiện, cache .md) nằm trong
 | `index.html` | Giao diện + CSS |
 | `tools/hook-claude-code.mjs` | Hook PreToolUse ghi hoạt động thật |
 | `tools/gan-hook.cjs` | Gắn / xem / gỡ hook trong `.claude/settings.json` (có sao lưu) |
+| `tools/cap-nhat-viec.cjs` | Cập nhật nhanh 1 việc (dang-lam / xong / loi / cho) từ terminal |
+| `tools/gen-nhan-vat.mjs` | Sinh 18 ảnh trưởng phòng (MiniMax Image-01, nền cyan) |
+| `linh_vat/` | 18 ảnh PNG trưởng phòng (gốc `linh_vat_goc/` bị gitignore) |
 | `chay.cmd` | Double-click để chạy server (cổng 3421) |
 
 ## Cập nhật dữ liệu khi repo agency-agents có agent mới
@@ -88,7 +96,7 @@ Script chỉ đọc file `.md` của repo đó, **không chạy** script nào b�
 
 ## Giới hạn đã biết
 
-- Trưởng phòng dùng lại 11 ảnh nhân vật `linh_vat_moi/` (không sinh 18 ảnh mới).
+- Trưởng phòng là 18 ảnh tĩnh sinh bằng MiniMax Image-01 (không xoay theo hướng đi, giống sprite cũ).
 - Lệnh copy sẵn **không tự chạy** Claude Code — bạn dán vào phiên Claude Code để nó làm (an toàn, không tự ý gọi API tốn tiền).
 - Subagent mới thuê chỉ có hiệu lực sau khi mở phiên Claude Code mới (Claude Code đọc `.claude/agents/` lúc khởi động).
 - Nút "Đọc file .md" / "Thuê" cần Internet (gọi GitHub); đã tải 1 lần thì nằm trong `du-lieu/md-cache/`.

@@ -41,9 +41,14 @@ function veTimKiem(text) {
     </div>`).join('') || '<div class="trong">Không tìm thấy agent nào.</div>';
 }
 
-/* ---------- bảng số trên từng phòng trong 3D ---------- */
+/* ---------- bảng số trên từng phòng trong 3D: số agent + việc đang chờ/đang làm ---------- */
 function veBangPhong() {
-  for (const p of PHONG) C.datBangPhong(p.id, p.soAgent + ' agent');
+  for (const p of PHONG) {
+    const ds = viec.filter((v) => v.phongBan === p.id && (v.trangThai === 'cho' || v.trangThai === 'dang-lam'));
+    const dang = ds.filter((v) => v.trangThai === 'dang-lam').length;
+    const text = p.soAgent + ' agent' + (dang ? ` · ${dang} đang làm` : ds.length ? ` · ${ds.length} việc chờ` : '');
+    if (p._bangCu !== text) { p._bangCu = text; C.datBangPhong(p.id, text); }
+  }
 }
 
 /* ---------- chọn phòng ban ---------- */
@@ -112,6 +117,7 @@ function moAgent(id, slug, giuDau) {
       ${a.vibe ? `<div class="vibe">“${esc(a.vibe)}”</div>` : ''}
       <div class="agent-file">${esc(a.file)}</div>
       <div class="hang-nut">
+        <button class="nut-bam" data-giao-agent="${esc(a.slug)}" data-giao-phong="${esc(id)}">📝 Giao việc cho agent này</button>
         <button class="nut-bam" data-doc="${esc(a.file)}">📄 Đọc file .md</button>
         <a class="nut-link" href="${urlGithub}" target="_blank" rel="noopener">↗ Mở trên GitHub</a>
         ${nutThue}
@@ -171,6 +177,9 @@ function capNhatBadge() {
   const b = $('nv-dem');
   b.textContent = dem;
   b.classList.toggle('an', dem === 0);
+  $('ts-viec').textContent = dem;
+  $('ts-thu').textContent = (Number(tongDon.daThu) || 0).toLocaleString('vi-VN') + ' đ';
+  veBangPhong();
 }
 
 async function taiViec() {
@@ -191,7 +200,10 @@ function veViec() {
   const dem = (tt) => viec.filter((v) => v.trangThai === tt).length;
   $('vc-phu').textContent = `${dem('cho')} chờ · ${dem('dang-lam')} đang làm · ${dem('xong')} xong · ${dem('loi')} lỗi · ${viec.length} việc`;
   const ttTen = { cho: 'CHỜ LÀM', 'dang-lam': 'ĐANG LÀM', xong: 'XONG', loi: 'LỖI' };
-  const ds = viec.map((v) => {
+  const hang = dem('cho')
+    ? `<div class="vc-hang"><button class="nut-bam" data-copy-het="1">📋 Copy lệnh làm tất cả ${dem('cho')} việc đang chờ</button></div>`
+    : '';
+  const ds = hang + viec.map((v) => {
     const pb = PB_MAP[v.phongBan] || { emoji: '🏢', tenVi: v.phongBan, mau: '#888' };
     return `<div class="vc-the" style="--mau:${pb.mau}">
       <div class="vc-dau"><span class="vc-id">#${esc(v.id)}</span><span class="trang-tt ${esc(v.trangThai)}">${ttTen[v.trangThai] || esc(v.trangThai)}</span><span class="vc-gio">${esc(String(v.luc || '').slice(0, 16).replace('T', ' '))}</span></div>
@@ -204,6 +216,15 @@ function veViec() {
   const hd = suKien.slice(-24).reverse().map((ev) => `<div class="hd"><span class="t">${esc(String(ev.luc || '').slice(11, 19))}</span><span class="ai">[${esc(ev.ten || 'Claude')}]</span><span class="n">${esc(ev.congCu)}${ev.chiTiet ? ' · ' + esc(ev.chiTiet) : ''}</span></div>`).join('')
     || '<div class="trong">Chưa có hoạt động. Gắn hook: <code>node phongh-office\\tools\\gan-hook.cjs</code> rồi mở phiên Claude Code mới.</div>';
   $('vc-than').innerHTML = ds + `<div class="vc-hd"><h5>HOẠT ĐỘNG THẬT (HOOK CLAUDE CODE)</h5>${hd}</div>`;
+}
+
+/* ---------- lệnh copy cho tất cả việc đang chờ ---------- */
+function taoLenhTatCa() {
+  const choDs = viec.filter((v) => v.trangThai === 'cho');
+  const capNhat = 'D:/MCP GOOGLE/marketing-ai-agent/phongh-town/phongh-office/tools/cap-nhat-viec.cjs';
+  const dong = choDs.map((v) => `- #${v.id} — phòng ${v.phongBanTen}${v.agent ? ' · agent ' + v.agent : ''}: ${String(v.noiDung).replace(/\s+/g, ' ').slice(0, 220)}`).join('\n');
+  return `Làm lần lượt ${choDs.length} việc PhongH đang chờ (cũ → mới, làm xong việc này mới sang việc kế):\n${dong}\n\n` +
+    `Với mỗi việc: đọc file D:/MCP GOOGLE/marketing-ai-agent/phongh-town/phongh-office/du-lieu/viec/<id>.json (có sẵn "lenh" hướng dẫn trong đó), rồi chạy: node "${capNhat}" <id> dang-lam; dùng subagent phù hợp (slug gợi ý trong noiDung nếu có; chưa thuê thì báo tôi thuê trước); làm xong ghi sản phẩm ra file thật rồi chạy: node "${capNhat}" <id> xong "<tóm tắt + đường dẫn sản phẩm>". Lỗi thì: node "${capNhat}" <id> loi "<lỗi>".`;
 }
 
 /* ---------- giao việc ---------- */
@@ -315,6 +336,7 @@ async function taiDon() {
     if (!j.ok) return;
     don = j.don || [];
     tongDon = j.tong || tongDon;
+    capNhatBadge();
     if (dvMo) veDichVu();
   } catch {}
 }
@@ -433,6 +455,15 @@ async function donTiep(id) {
   } catch (e) { hienThongBao('<b>Không cập nhật được đơn</b>' + esc(e.message), 4000, 'loi'); }
 }
 
+function giaoNhanh(phongId, slug) {
+  $('ho-so').classList.remove('hien');
+  dangXem = null;
+  chonPhong(phongId);
+  $('gv-agent').value = slug;
+  setTimeout(() => { $('gv-noi-dung').focus(); }, 50);
+  hienThongBao(`<b>Đã chọn agent ${esc(slug)}</b>Gõ việc ở ô dưới rồi bấm ➤ (hoặc Enter).`, 3200);
+}
+
 /* ---------- chọn phòng ban / agent ở ô giao việc ---------- */
 function dienPhongSelect() {
   $('gv-phong').innerHTML = PHONG.map((p) => `<option value="${esc(p.id)}">${esc(p.emoji)} ${esc(p.ten)} (${p.soAgent})</option>`).join('');
@@ -460,6 +491,8 @@ $('hs-than').onclick = (e) => {
   if (tPb) { thue(tPb.dataset.thuePb); return; }
   const tAg = e.target.closest('[data-thue-agent]');
   if (tAg) { thue(tAg.dataset.thuePhong, tAg.dataset.thueAgent); return; }
+  const tG = e.target.closest('[data-giao-agent]');
+  if (tG) { giaoNhanh(tG.dataset.giaoPhong, tG.dataset.giaoAgent); return; }
   const the = e.target.closest('.agent-the');
   if (the && chon) moAgent(chon, the.dataset.agent, true);
 };
@@ -483,6 +516,8 @@ $('nut-viec').onclick = () => {
 };
 $('vc-dong').onclick = () => { nhacMo = false; $('viec').classList.remove('hien'); };
 $('vc-than').onclick = (e) => {
+  const het = e.target.closest('[data-copy-het]');
+  if (het) { saoChep(taoLenhTatCa(), 'Đã copy lệnh làm tất cả việc đang chờ — dán vào Claude Code'); return; }
   const b = e.target.closest('[data-copy-viec]'); if (!b) return;
   const v = viec.find((x) => x.id === b.dataset.copyViec);
   if (v && v.lenh) saoChep(v.lenh, 'Đã copy lệnh cho Claude Code — dán vào Claude Code');
