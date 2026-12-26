@@ -372,6 +372,7 @@ setTimeout(() => { $('hong-dan').style.display = 'none'; }, 14000);
 
 /* dò server cục bộ: có thì bật giao việc / thuê phòng ban / hoạt động thật */
 (async function thuServer() {
+  if (/\.github\.io$/i.test(location.hostname)) return; // bản trên GitHub Pages: không có server cục bộ
   try {
     const r = await fetch('./api/viec', { cache: 'no-store' });
     if (!r.ok) return;
