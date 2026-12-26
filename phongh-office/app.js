@@ -1,6 +1,7 @@
 /* PhongH — Văn phòng AI 3D: 18 phòng ban, 269 agent thật (agency-agents) + Giao việc thật + Thuê phòng ban */
 import { $, esc, PHONG, PHONG_BAN, NGUON, TONG_AGENT, layPhong, layPhongBan, viTriBan, rand } from './cau-hinh.js';
 import { khoiTaoCanh } from './canh.js';
+import { GOI, GOI_MAP, KINH_TIPS, taoNoiDungGoi } from './goi-dich-vu.js';
 
 const C = khoiTaoCanh();
 const nv = C.nhan;
@@ -10,7 +11,8 @@ let chon = null;            // id phòng ban đang xem
 let dangXem = null;         // { phong, slug } đang mở trong cửa sổ hồ sơ
 let dangCai = null;         // khoá đang cài agent (phòng ban id hoặc slug)
 let viec = [], daThue = [], suKien = [];
-let coServer = false, nhacMo = false, hookTong = 0, tbHen = null;
+let coServer = false, nhacMo = false, hookTong = 0, hookSan = false, tbHen = null;
+let don = [], tongDon = { daThu: 0, choThu: 0, soDon: 0 }, dvMo = false, dangThueGoi = null, dangGuiGoi = null;
 const henSang = {};
 
 /* ---------- danh sách phòng ban (bên trái) ---------- */
@@ -278,15 +280,157 @@ function themHoatDong(ev) {
 async function pollSuKien() {
   if (!coServer) return;
   try {
-    const r = await fetch('./api/su-kien?since=' + hookTong, { cache: 'no-store' });
+    const r = await fetch(hookSan ? './api/su-kien?since=' + hookTong : './api/su-kien', { cache: 'no-store' });
     if (!r.ok) return;
     const j = await r.json();
-    if (hookTong === 0) { hookTong = j.tong || 0; return; }
-    if (!j.tong || j.tong === hookTong) return;
+    if (!hookSan) { hookSan = true; hookTong = j.tong || 0; return; } // lần đầu: chỉ lấy mốc, không đổ log cũ
+    if (!j.tong || j.tong <= hookTong) return;
     hookTong = j.tong;
     for (const ev of j.suKien || []) themHoatDong(ev);
     if (nhacMo) veViec();
   } catch {}
+}
+
+/* ---------- DỊCH VỤ & ĐƠN HÀNG (kiếm tiền) ---------- */
+const TT_DON = { 'bao-gia': 'ĐÃ BÁO GIÁ', 'da-coc': 'ĐÃ CỌC', 'da-thu': 'ĐÃ THU TIỀN' };
+const fmtTien = (n) => (Number(n) || 0).toLocaleString('vi-VN') + ' đ';
+
+function moDichVu() {
+  dvMo = true;
+  $('ho-so').classList.remove('hien');
+  $('viec').classList.remove('hien');
+  nhacMo = false; dangXem = null;
+  $('dich-vu').classList.add('hien');
+  veDichVu();
+  if (coServer) taiDon();
+}
+function dongDichVu() { dvMo = false; $('dich-vu').classList.remove('hien'); }
+
+async function taiDon() {
+  if (!coServer) return;
+  try {
+    const r = await fetch('./api/don', { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json();
+    if (!j.ok) return;
+    don = j.don || [];
+    tongDon = j.tong || tongDon;
+    if (dvMo) veDichVu();
+  } catch {}
+}
+
+function veDichVu() {
+  const kq = $('dv-than'); if (!kq) return;
+  const co = (goi) => goi.agents.filter((s) => daThue.includes(s)).length;
+  const tips = `<div class="goi-tips"><h5>5 BƯỚC KIẾM TIỀN (từ nghiên cứu thị trường AI agency 2026)</h5><ol>${KINH_TIPS.map((t) => `<li>${esc(t)}</li>`).join('')}</ol><div class="nguon">Nguồn &amp; số liệu tham khảo: <b>phongh-office/NGHIEN-CUU.md</b> — giá là gợi ý, tự điều chỉnh theo khách hàng và thị trường của bạn.</div></div>`;
+  const goiHtml = GOI.map((g) => {
+    const n = g.agents.length, da = co(g);
+    return `<div class="goi-the">
+      <div class="dau"><span class="bieu">${g.icon}</span><div><div class="ten">${esc(g.ten)}</div><div class="meta">${esc(g.thoiGian)} · <span class="gia">${esc(g.gia)}</span></div></div></div>
+      <div class="mo">${esc(g.moTa)}</div>
+      <ol>${g.buoc.map((b) => `<li>${esc(b)}</li>`).join('')}</ol>
+      <div>${g.agents.map((a) => `<span class="chip">${esc(a)}</span>`).join('')}</div>
+      <div class="meta">Đầu ra: ${g.dauRa.map(esc).join(' · ')}</div>
+      <div class="meta">Nghiệm thu: ${esc(g.chuan)}</div>
+      <div class="nut-hang">
+        <button class="nut-bam" data-gui-goi="${esc(g.id)}"${dangGuiGoi ? ' disabled' : ''}>${dangGuiGoi === g.id ? 'Đang giao…' : '➕ Giao gói vào hàng đợi'}</button>
+        <button class="nut-bam" data-thue-goi="${esc(g.id)}"${(!coServer || dangThueGoi) ? ' disabled' : ''}>${dangThueGoi === g.id ? 'Đang thuê đội…' : `🧑‍💼 Thuê đội của gói (${da}/${n})`}</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  const donHtml = !coServer
+    ? '<div class="trong">Ghi đơn &amp; doanh thu cần chạy server trên máy (<code>node tools\\serve.mjs</code> — hoặc double-click <code>phongh-office\\chay.cmd</code>).</div>'
+    : `<div class="don-tong"><span>Đã thu: <b>${fmtTien(tongDon.daThu)}</b></span><span>Chờ thu: <b>${fmtTien(tongDon.choThu)}</b></span><span>${tongDon.soDon || 0} đơn</span></div>
+      <div class="don-form">
+        <input id="don-khach" placeholder="Tên khách hàng" autocomplete="off">
+        <select id="don-goi">${GOI.map((g) => `<option value="${esc(g.id)}">${esc(g.icon)} ${esc(g.ten)}</option>`).join('')}<option value="khac">Khác / khác gói</option></select>
+        <input id="don-gia" type="number" min="0" step="100000" placeholder="Giá (đ)">
+        <select id="don-tt">${Object.entries(TT_DON).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
+        <button class="nut-bam" data-luu-don="1">＋ Lưu đơn</button>
+      </div>
+      ${don.map((d) => {
+        const g = GOI_MAP[d.goi];
+        const tt = d.trangThai === 'da-thu' ? 'xong' : d.trangThai === 'da-coc' ? 'dang-lam' : 'cho';
+        return `<div class="don-dong">
+          <span class="trang-tt ${tt}">${TT_DON[d.trangThai] || esc(d.trangThai)}</span>
+          <span class="ten">${esc(d.khach)} <span class="meta">· ${esc(g ? g.ten : (d.goi || 'khác'))}</span></span>
+          <span class="gia">${fmtTien(d.gia)}</span>
+          <span class="ngay">${esc(String(d.luc || '').slice(0, 10))}</span>
+          ${d.trangThai !== 'da-thu' ? `<button class="nut-bam" data-don-tiep="${esc(d.id)}">${d.trangThai === 'bao-gia' ? '→ Đã cọc' : '→ Đã thu'}</button>` : ''}
+        </div>`;
+      }).join('') || '<div class="trong">Chưa có đơn nào. Ghi đơn đầu tiên ở ô trên.</div>'}`;
+
+  kq.innerHTML = tips +
+    `<div class="dv-hang"><span class="dv-muc">GÓI DỊCH VỤ BÁN ĐƯỢC (${GOI.length})</span><input id="dv-khach" placeholder="Khách hàng cho gói (tuỳ chọn)" autocomplete="off"></div>` +
+    `<div class="goi-luoi">${goiHtml}</div>` +
+    `<div class="dv-muc">ĐƠN HÀNG &amp; DOANH THU</div>` + donHtml;
+}
+
+async function guiGoi(id) {
+  if (!coServer) { hienThongBao('<b>Chưa có server</b>Chạy <code>node tools\\serve.mjs</code> rồi mở lại trang.', 4500, 'loi'); return; }
+  const g = GOI_MAP[id]; if (!g) return;
+  const khach = ($('dv-khach') && $('dv-khach').value.trim()) || '';
+  const noiDung = taoNoiDungGoi(g, khach);
+  dangGuiGoi = id; veDichVu();
+  try {
+    const r = await fetch('./api/viec', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phongBan: g.phongBan[0], agent: null, noiDung }) });
+    const j = await r.json();
+    if (!r.ok || !j.ok) throw new Error(j.loi || ('HTTP ' + r.status));
+    viec.unshift({ ...j.viec, lenh: j.lenh });
+    capNhatBadge();
+    nhanSangPhong(g.phongBan[0], 4500);
+    hienThongBao(`<b>✓ Đã giao gói ${esc(g.ten)} — việc #${esc(j.viec.id)}</b>Dán lệnh dưới vào Claude Code để làm.<br><button id="tb-copy">📋 Copy lệnh cho Claude Code</button>`, 10000);
+    const nut = $('tb-copy'); if (nut) nut.onclick = () => saoChep(j.lenh, 'Đã copy lệnh — dán vào Claude Code');
+  } catch (e) { hienThongBao('<b>Không giao được gói</b>' + esc(e.message), 4500, 'loi'); }
+  dangGuiGoi = null; veDichVu();
+}
+
+async function thueGoi(id) {
+  if (!coServer) return;
+  const g = GOI_MAP[id]; if (!g) return;
+  dangThueGoi = id; veDichVu();
+  let ok = 0; const loi = [];
+  for (const pb of g.phongBan) {
+    try {
+      const r = await fetch('./api/thue', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phongBan: pb }) });
+      const j = await r.json();
+      if (j && j.daCai) { daThue = [...new Set([...daThue, ...j.daCai])]; ok += j.daCai.length; }
+      if (j && j.loi && j.loi.length) loi.push(j.loi[0]);
+      if (!r.ok) loi.push(j && j.loi ? String(j.loi).slice(0, 80) : 'HTTP ' + r.status);
+    } catch (e) { loi.push(pb + ': ' + e.message); }
+  }
+  dangThueGoi = null;
+  if (loi.length && !ok) hienThongBao('<b>Không thuê được đội của gói</b>' + esc(loi[0]), 5000, 'loi');
+  else hienThongBao(`<b>✓ Đã thuê đội gói ${esc(g.ten)} — ${ok} agent</b>${loi.length ? esc(loi.length + ' lỗi, vd: ' + loi[0]) : 'Đã cài vào .claude\\agents\\phongh\\ — mở phiên Claude Code mới để dùng.'}`, 5000, loi.length ? 'loi' : '');
+  veDichVu();
+  if (dangXem) veLaiHoSo();
+  capNhatBadge();
+}
+
+async function luuDon() {
+  const khach = ($('don-khach') && $('don-khach').value.trim()) || '';
+  if (!khach) { hienThongBao('<b>Thiếu tên khách</b>Nhập tên khách hàng rồi bấm Lưu đơn.', 2800, 'loi'); return; }
+  const goi = $('don-goi').value, gia = Number($('don-gia').value || 0), trangThai = $('don-tt').value;
+  try {
+    const r = await fetch('./api/don', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ khach, goi, gia, trangThai }) });
+    const j = await r.json();
+    if (!r.ok || !j.ok) throw new Error(j.loi || ('HTTP ' + r.status));
+    don = j.don; tongDon = j.tong; veDichVu();
+    hienThongBao(`<b>✓ Đã lưu đơn của ${esc(khach)}</b>${fmtTien(gia)} · ${TT_DON[trangThai]}`, 2600);
+  } catch (e) { hienThongBao('<b>Không lưu được đơn</b>' + esc(e.message), 4000, 'loi'); }
+}
+
+async function donTiep(id) {
+  const d = don.find((x) => x.id === id); if (!d) return;
+  const next = d.trangThai === 'bao-gia' ? 'da-coc' : 'da-thu';
+  try {
+    const r = await fetch('./api/don', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, trangThai: next }) });
+    const j = await r.json();
+    if (!r.ok || !j.ok) throw new Error(j.loi || ('HTTP ' + r.status));
+    don = j.don; tongDon = j.tong; veDichVu();
+    hienThongBao(`<b>Đơn ${esc(d.khach)} → ${TT_DON[next]}</b>${fmtTien(d.gia)}`, 2200);
+  } catch (e) { hienThongBao('<b>Không cập nhật được đơn</b>' + esc(e.message), 4000, 'loi'); }
 }
 
 /* ---------- chọn phòng ban / agent ở ô giao việc ---------- */
@@ -333,7 +477,10 @@ $('nut-toancanh').onclick = () => {
   C.datLaiToanCanh();
   veDanhSachPhong();
 };
-$('nut-viec').onclick = () => { nhacMo = true; $('viec').classList.add('hien'); veViec(); if (coServer) taiViec(); };
+$('nut-viec').onclick = () => {
+  $('ho-so').classList.remove('hien'); $('dich-vu').classList.remove('hien'); dvMo = false; dangXem = null;
+  nhacMo = true; $('viec').classList.add('hien'); veViec(); if (coServer) taiViec();
+};
 $('vc-dong').onclick = () => { nhacMo = false; $('viec').classList.remove('hien'); };
 $('vc-than').onclick = (e) => {
   const b = e.target.closest('[data-copy-viec]'); if (!b) return;
@@ -342,6 +489,15 @@ $('vc-than').onclick = (e) => {
 };
 $('gv-phong').onchange = dienAgentSelect;
 $('gv-gui').onclick = guiViec;
+$('nut-dichvu').onclick = moDichVu;
+$('dv-dong').onclick = dongDichVu;
+$('dv-than').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.guiGoi) guiGoi(b.dataset.guiGoi);
+  else if (b.dataset.thueGoi) thueGoi(b.dataset.thueGoi);
+  else if (b.dataset.luuDon) luuDon();
+  else if (b.dataset.donTiep) donTiep(b.dataset.donTiep);
+};
 $('gv-noi-dung').addEventListener('keydown', (e) => { if (e.key === 'Enter') guiViec(); });
 C.datChonPhong((p) => moPhong(p.id));
 
@@ -399,5 +555,7 @@ function vong() {
 }
 vong();
 
-window.__phongh = { PHONG, PHONG_BAN, NGUON, C, moPhong, moAgent, chonPhong, guiViec, taiViec, saoChep,
-  get coServer() { return coServer; }, get viec() { return viec; }, get daThue() { return daThue; } };
+window.__phongh = { PHONG, PHONG_BAN, NGUON, GOI, C, moPhong, moAgent, chonPhong, guiViec, taiViec, saoChep,
+  moDichVu, guiGoi, thueGoi, luuDon, donTiep, taiDon,
+  get coServer() { return coServer; }, get viec() { return viec; }, get daThue() { return daThue; },
+  get don() { return don; }, get tongDon() { return tongDon; } };

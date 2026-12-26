@@ -29,6 +29,7 @@ const DU_LIEU = path.join(OFFICE, 'du-lieu');
 const VIEC_DIR = path.join(DU_LIEU, 'viec');
 const EVENTS = path.join(DU_LIEU, 'events.jsonl');
 const MD_CACHE = path.join(DU_LIEU, 'md-cache');
+const DON_FILE = path.join(DU_LIEU, 'don.json');
 // D:\MCP GOOGLE\.claude\agents\phongh  (phongh-town → marketing-ai-agent → MCP GOOGLE)
 const CLAUDE_AGENTS = path.resolve(ROOT, '..', '..', '.claude', 'agents', 'phongh');
 
@@ -150,10 +151,50 @@ async function xuLyApi(req, res, duong, u) {
 
   if (duong === '/phongh-office/api/su-kien' && req.method === 'GET') {
     const ds = docEvents();
-    const since = Number(u.searchParams.get('since') || 0);
-    if (!since) return traJson(res, 200, { tong: ds.length, suKien: [] });
+    const sinceRaw = u.searchParams.get('since');
+    if (sinceRaw === null || sinceRaw === '') return traJson(res, 200, { tong: ds.length, suKien: [] });
+    const since = Math.max(0, Number(sinceRaw) || 0);
     const tu = Math.max(0, Math.min(since, Math.max(0, ds.length - 100)));
     return traJson(res, 200, { tong: ds.length, suKien: ds.slice(tu).slice(-60) });
+  }
+
+  if (duong === '/phongh-office/api/don') {
+    const docDon = () => { try { const j = JSON.parse(fs.readFileSync(DON_FILE, 'utf8')); return Array.isArray(j) ? j : []; } catch { return []; } };
+    const tongDon = (ds) => ({
+      daThu: ds.filter((d) => d.trangThai === 'da-thu').reduce((s, d) => s + (Number(d.gia) || 0), 0),
+      choThu: ds.filter((d) => d.trangThai !== 'da-thu').reduce((s, d) => s + (Number(d.gia) || 0), 0),
+      soDon: ds.length,
+    });
+    const ghiDon = (ds) => { fs.mkdirSync(DU_LIEU, { recursive: true }); fs.writeFileSync(DON_FILE, JSON.stringify(ds, null, 1) + '\n', 'utf8'); };
+    if (req.method === 'GET') { const ds = docDon(); return traJson(res, 200, { ok: true, don: ds, tong: tongDon(ds) }); }
+    if (req.method === 'POST') {
+      let j;
+      try { j = await docThan(req); } catch (e) { return traJson(res, 400, { ok: false, loi: e.message }); }
+      const TT = ['bao-gia', 'da-coc', 'da-thu'];
+      const ds = docDon();
+      if (j.id) {
+        const d = ds.find((x) => x.id === j.id);
+        if (!d) return traJson(res, 404, { ok: false, loi: 'không có đơn ' + j.id });
+        if (j.trangThai && TT.includes(j.trangThai)) d.trangThai = j.trangThai;
+        if (j.ghiChu !== undefined) d.ghiChu = String(j.ghiChu).slice(0, 500);
+        d.capNhat = new Date().toISOString();
+        ghiDon(ds);
+        return traJson(res, 200, { ok: true, don: ds, tong: tongDon(ds) });
+      }
+      const khach = String(j.khach || '').trim();
+      if (!khach) return traJson(res, 400, { ok: false, loi: 'thiếu tên khách' });
+      const gia = Number(j.gia);
+      if (!Number.isFinite(gia) || gia < 0) return traJson(res, 400, { ok: false, loi: 'giá phải là số ≥ 0' });
+      const now = new Date();
+      const donMoi = {
+        id: 'D' + now.toISOString().slice(0, 10).replace(/-/g, '') + '-' + crypto.randomBytes(2).toString('hex'),
+        luc: now.toISOString(), khach: khach.slice(0, 120), goi: String(j.goi || '').slice(0, 80),
+        gia, trangThai: TT.includes(j.trangThai) ? j.trangThai : 'bao-gia', ghiChu: String(j.ghiChu || '').slice(0, 500),
+      };
+      ds.unshift(donMoi);
+      ghiDon(ds);
+      return traJson(res, 200, { ok: true, don: ds, tong: tongDon(ds), moi: donMoi });
+    }
   }
 
   if (duong === '/phongh-office/api/thue' && req.method === 'GET') {

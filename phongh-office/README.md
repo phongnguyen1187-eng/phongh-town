@@ -23,6 +23,16 @@ Văn phòng 3D mới của PhongH Town, dựng theo repo GitHub **msitarzewski/a
 - Đã gắn sẵn hook PreToolUse trong `settings.json` ngày 26/12/2026. Hook có thể cần mở phiên Claude Code mới.
 - Lưu ý: hook ghi **mọi** lần gọi công cụ trong phiên Claude Code ở `D:\MCP GOOGLE` (kể cả việc không phải của agent PhongH) — đó là hoạt động thật, có thể lẫn việc tay.
 
+## 💼 Kiếm tiền: tab DỊCH VỤ + ĐƠN HÀNG (26/12/2026)
+
+Dựng từ nghiên cứu thị trường (xem [`NGHIEN-CUU.md`](NGHIEN-CUU.md)). Nút **💼 Dịch vụ** trên thanh trên mở bảng gồm:
+
+- **5 bước kiếm tiền** tóm tắt từ nghiên cứu (chọn 1 ngách, bán kết quả không bán giờ, giá theo giá trị, thu 50% trước, luôn có bước kiểm chứng).
+- **6 gói dịch vụ bán được** (`goi-dich-vu.js`): Landing page bán hàng · Content 30 ngày (Fanpage + TikTok) · Chiến dịch marketing đa kênh · Tìm khách & chào hàng · MVP phần mềm/web app · Khảo sát → tự động hoá quy trình. Mỗi gói có: thời gian, giá gợi ý, các bước (theo runbook NEXUS của agency-agents), agent thật (slug), đầu ra, tiêu chí nghiệm thu.
+  - **➕ Giao gói vào hàng đợi** → tạo việc (kèm tên khách nếu điền) và trả lệnh copy cho Claude Code.
+  - **🧑‍💼 Thuê đội của gói** → cài đúng các agent của gói vào `.claude/agents/phongh/` (cần server máy).
+- **Đơn hàng & doanh thu**: ghi khách / gói / giá / trạng thái (Đã báo giá → Đã cọc → Đã thu tiền), bấm chuyển trạng thái, tổng **Đã thu / Chờ thu**. Lưu ở `du-lieu/don.json` (API `GET/POST /phongh-office/api/don`).
+
 ## Có gì trong văn phòng
 
 | Thành phần | Nguồn thật |
@@ -55,6 +65,8 @@ Thư mục `phongh-office/du-lieu/` (việc, sự kiện, cache .md) nằm trong
 | File | Việc |
 |---|---|
 | `du-lieu.js` | **Tự động sinh** bởi `tools/tao-du-lieu-phongh.cjs` — 18 phòng ban + 269 agent. Đừng sửa tay |
+| `goi-dich-vu.js` | 6 gói dịch vụ + 5 bước kiếm tiền + `taoNoiDungGoi()` |
+| `NGHIEN-CUU.md` | Tóm tắt nghiên cứu web · TikTok · Facebook · GitHub + nguồn |
 | `cau-hinh.js` | Mặt bằng 6×3, tên tiếng Việt, màu sàn, danh sách nhân vật |
 | `canh.js` | Cảnh 3D Three.js (giống `van-phong-ai/canh.js`, bỏ kịch bản giao việc) |
 | `app.js` | Bảng phòng ban, tìm kiếm, hồ sơ phòng ban/agent, giao việc, hàng đợi, thuê phòng ban, hoạt động hook |

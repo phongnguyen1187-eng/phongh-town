@@ -132,13 +132,53 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // 9) HOAT DONG THAT: hook Claude Code ghi 1 su kien -> trang hien trong HOAT DONG TRUC TIEP
   const ev = JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Write', tool_input: { file_path: 'D:/MCP GOOGLE/design/landing.html' }, agent_type: 'design-ui-designer' });
   execFileSync(process.execPath, [HOOK], { input: ev });
-  await sleep(3500);
+  await sleep(4500);
   const a9 = await page.evaluate(() => ({
     hien: document.getElementById('hd-nho').classList.contains('hien'),
     dong: document.querySelectorAll('#hd-ds .hd').length,
     dau: (document.querySelector('#hd-ds .hd') || {}).textContent,
   }));
   console.log('9) hoat dong hook ->', JSON.stringify(a9));
+
+  // 10) DICH VU & DON HANG: mo bang, giao goi, ghi don, chuyen trang thai, tong doanh thu
+  const viecTruoc = await page.evaluate(() => window.__phongh.viec.length);
+  await page.click('#nut-dichvu');
+  await sleep(700);
+  const a10 = await page.evaluate(() => ({
+    hien: document.getElementById('dich-vu').classList.contains('hien'),
+    goi: document.querySelectorAll('#dv-than .goi-the').length,
+    tips: !!document.querySelector('#dv-than .goi-tips'),
+  }));
+  console.log('10) mo dich vu ->', JSON.stringify(a10));
+  await page.click('[data-gui-goi="landing-page"]');
+  await sleep(1200);
+  const a11 = await page.evaluate(() => ({
+    viec: window.__phongh.viec.length,
+    dau: window.__phongh.viec[0] && window.__phongh.viec[0].noiDung.slice(0, 70),
+    nutCopy: !!document.getElementById('tb-copy'),
+  }));
+  console.log('11) giao goi landing-page ->', JSON.stringify(a11), 'truoc:', viecTruoc);
+  await page.evaluate(() => document.querySelector('.da-hop.rong').scrollTo(0, 99999));
+  await page.type('#don-khach', 'Khách thử nghiệm');
+  await page.type('#don-gia', '5000000');
+  await page.select('#don-tt', 'bao-gia');
+  await page.click('[data-luu-don]');
+  await sleep(900);
+  let a12 = await page.evaluate(() => ({
+    don: window.__phongh.don.length,
+    dau: window.__phongh.don[0] && { khach: window.__phongh.don[0].khach, gia: window.__phongh.don[0].gia, tt: window.__phongh.don[0].trangThai },
+    tong: window.__phongh.tongDon,
+  }));
+  console.log('12) luu don ->', JSON.stringify(a12));
+  for (let i = 0; i < 2; i++) {
+    const nut = await page.$('[data-don-tiep]');
+    if (nut) { await nut.click(); await sleep(800); }
+  }
+  const a13 = await page.evaluate(() => ({ tong: window.__phongh.tongDon, tt: window.__phongh.don[0] && window.__phongh.don[0].trangThai }));
+  console.log('13) don -> da thu ->', JSON.stringify(a13));
+  await page.evaluate(() => document.querySelector('.da-hop.rong').scrollTo(0, 0));
+  await page.screenshot({ path: path.join(OUT, 'phongh-dichvu.png') });
+  await page.click('#dv-dong');
 
   console.log('\n== loi console (' + loi.length + ') ==');
   loi.slice(0, 15).forEach((l) => console.log('  ' + l));

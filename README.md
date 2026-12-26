@@ -14,6 +14,8 @@ Thư mục này là một repo Git nối với <https://github.com/phongnguyen11
 
 **Cập nhật (26/12/2026): PhongH — Giao việc thật + Thuê phòng ban.** Thanh **Giao việc** dưới cùng (chọn phòng ban / agent / nội dung → lưu vào `phongh-office/du-lieu/viec/` + nút copy lệnh cho Claude Code); nút **📋 Việc** (hàng đợi: chờ làm / đang làm / xong / lỗi + HOẠT ĐỘNG THẬT); nút **🧑‍💼 Thuê phòng ban / agent** cài file `.md` thật từ GitHub vào `D:\MCP GOOGLE\.claude\agents\phongh\<slug>.md`; hook `PreToolUse` (`phongh-office/tools/gan-hook.cjs`, đã gắn vào `.claude/settings.json`, có sao lưu) báo hoạt động thật lên văn phòng (sáng phòng ban, bong bóng agent, dòng vàng). Chỉ chạy đủ khi có server máy (`node tools\serve.mjs`, cổng 3421).
 
+**Cập nhật (26/12/2026): PhongH — tab 💼 Dịch vụ & Đơn hàng.** Từ nghiên cứu web/TikTok/Facebook/GitHub (`phongh-office/NGHIEN-CUU.md`): 6 gói dịch vụ bán được (landing page, content 30 ngày, chiến dịch đa kênh, tìm khách & chào hàng, MVP, tự động hoá) kèm agent thật + tiêu chí nghiệm thu → nút **Giao gói vào hàng đợi** / **Thuê đội của gói**; mục **Đơn hàng & doanh thu** (báo giá → cọc → đã thu, tổng đã thu/chờ thu; API `/phongh-office/api/don`).
+
 ---
 
 ## 1. Bạn sẽ có gì

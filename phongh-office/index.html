@@ -20,7 +20,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #canh-3d canvas{display:block}
 
 /* ---- thanh trên ---- */
-#thanh-tren{position:fixed;top:0;left:0;right:0;height:54px;z-index:20;display:flex;align-items:center;gap:12px;
+#thanh-tren{position:fixed;top:0;left:0;right:0;height:54px;z-index:50;display:flex;align-items:center;gap:12px;
   padding:0 16px;background:linear-gradient(#090a16 60%,rgba(9,10,22,0))}
 .brand{display:flex;align-items:center;gap:9px;margin-right:6px}
 .logo{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:16px;
@@ -86,8 +86,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #gv-gui:disabled{opacity:.45;cursor:default}
 
 /* ---- hàng đợi việc + thông báo ---- */
-#viec{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(4,5,12,.65);backdrop-filter:blur(3px)}
-#viec.hien{display:flex}
+#viec,#dich-vu{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(4,5,12,.65);backdrop-filter:blur(3px)}
+#viec.hien,#dich-vu.hien{display:flex}
 #vc-dong{padding:6px 12px;border-radius:8px;border:1px solid var(--vien);background:rgba(18,21,38,.85);font-size:12px;color:var(--chu);flex:none}
 #vc-dong:hover{border-color:var(--hong);color:var(--hong)}
 .vc-the{border:1px solid var(--vien);border-left:3px solid var(--mau,#888);border-radius:10px;background:rgba(18,21,38,.65);padding:9px 12px;margin-bottom:8px}
@@ -99,7 +99,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .trang-tt.dang-lam{border-color:var(--cy);color:var(--cy)}
 .trang-tt.xong{border-color:var(--xanh);color:var(--xanh)}
 .trang-tt.loi{border-color:#ff7a7a;color:#ff7a7a}
-.vc-noi{font-size:13px;margin-top:5px;line-height:1.45}
+.vc-noi{font-size:13px;margin-top:5px;line-height:1.45;white-space:pre-wrap}
 .vc-meta{font-size:11px;color:var(--chu-mo);margin-top:4px}
 .vc-kq{margin-top:6px;padding:6px 9px;border-radius:8px;background:rgba(8,10,20,.8);border:1px solid var(--vien);font-size:12px;white-space:pre-wrap;word-break:break-word}
 .vc-nut{display:flex;gap:6px;margin-top:7px}
@@ -120,6 +120,40 @@ button{font:inherit;color:inherit;cursor:pointer}
 .thue-hang{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .thue-hang .thue-tt{font-size:11.5px;color:var(--chu-mo)}
 .nut-bam:disabled{opacity:.55;cursor:default}
+
+/* ---- DỊCH VỤ & ĐƠN HÀNG (kiếm tiền) ---- */
+.da-hop.rong{width:min(1120px,94vw)}
+#dv-dong{padding:6px 12px;border-radius:8px;border:1px solid var(--vien);background:rgba(18,21,38,.85);font-size:12px;color:var(--chu);flex:none}
+#dv-dong:hover{border-color:var(--hong);color:var(--hong)}
+.goi-tips{border:1px solid #4a3a20;border-radius:10px;background:rgba(44,32,10,.35);padding:10px 14px;margin-bottom:6px;font-size:12px;line-height:1.6}
+.goi-tips h5{margin:0 0 6px;font-size:10.5px;letter-spacing:.12em;color:var(--vang)}
+.goi-tips ol{margin:0;padding-left:18px}
+.goi-tips .nguon{margin-top:6px;font-size:11px;color:var(--chu-mo)}
+.dv-hang{display:flex;align-items:center;gap:10px;margin:16px 0 8px;flex-wrap:wrap}
+.dv-hang .dv-muc{margin:0}
+.dv-hang input{flex:1;max-width:280px;background:rgba(24,27,48,.9);border:1px solid var(--vien);color:var(--chu);border-radius:8px;padding:5px 9px;font:inherit;font-size:12px;outline:0}
+.dv-hang input:focus{border-color:var(--cy)}
+.dv-muc{font-size:11px;letter-spacing:.12em;color:var(--chu-mo);font-weight:700;margin:16px 0 8px}
+.goi-luoi{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.goi-the{border:1px solid var(--vien);border-radius:12px;background:rgba(18,21,38,.65);padding:12px 14px;display:flex;flex-direction:column;gap:5px}
+.goi-the .dau{display:flex;align-items:flex-start;gap:9px}
+.goi-the .bieu{font-size:22px;flex:none;line-height:1.2}
+.goi-the .ten{font-weight:800;font-size:14px}
+.goi-the .meta{font-size:11px;color:var(--chu-mo);margin-top:1px;line-height:1.45}
+.goi-the .gia{font-size:12.5px;color:var(--xanh);font-weight:700}
+.goi-the .mo{font-size:12px;color:var(--chu);line-height:1.5}
+.goi-the ol{margin:2px 0 0;padding-left:18px;font-size:11.5px;color:var(--chu-mo);line-height:1.5}
+.goi-the .chip{display:inline-block;font-family:var(--mono);font-size:10px;padding:1px 6px;border-radius:999px;border:1px solid var(--vien);color:var(--chu-mo);margin:2px 3px 0 0}
+.goi-the .nut-hang{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.don-tong{display:flex;gap:16px;align-items:baseline;font-size:12px;margin-bottom:8px;color:var(--chu-mo)}
+.don-tong b{color:var(--xanh);font-size:15px}
+.don-form{display:grid;grid-template-columns:1.2fr 1.4fr .8fr .85fr auto;gap:6px;margin-bottom:8px}
+.don-form input,.don-form select{background:rgba(24,27,48,.9);border:1px solid var(--vien);color:var(--chu);border-radius:8px;padding:5px 8px;font:inherit;font-size:12px;min-width:0}
+.don-dong{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #1a1e32;font-size:12.5px}
+.don-dong .ten{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.don-dong .ten .meta{color:var(--chu-mo);font-size:11px}
+.don-dong .gia{font-family:var(--mono);font-size:12px;color:var(--xanh);flex:none}
+.don-dong .ngay{font-family:var(--mono);font-size:10px;color:var(--chu-mo);flex:none}
 
 #hong-dan{position:fixed;left:calc(50% + 130px);bottom:76px;transform:translateX(-50%);z-index:13;font-size:11.5px;color:#6b7398;
   background:rgba(10,11,24,.75);padding:5px 14px;border-radius:999px;border:1px solid var(--vien);pointer-events:none;white-space:nowrap}
@@ -173,6 +207,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="o"><b id="ts-agent">0</b><span>AGENT</span></div>
   </div>
   <div class="nut-nhom">
+    <button id="nut-dichvu">💼 Dịch vụ</button>
     <button id="nut-viec">📋 Việc <span id="nv-dem" class="nho-dem an">0</span></button>
     <button id="nut-toancanh">Toàn cảnh</button>
   </div>
@@ -216,6 +251,16 @@ button{font:inherit;color:inherit;cursor:pointer}
       <button id="vc-dong">✕ Đóng</button>
     </div>
     <div class="da-than" id="vc-than"></div>
+  </div>
+</section>
+
+<section id="dich-vu">
+  <div class="da-hop rong">
+    <div class="da-dau">
+      <div><div class="da-nhan">KIẾM TIỀN</div><div class="da-ten">Dịch vụ &amp; Đơn hàng</div><div class="da-phu" id="dv-phu">Gói dịch vụ bán được — giá chỉ là gợi ý (xem NGHIEN-CUU.md)</div></div>
+      <button id="dv-dong">✕ Đóng</button>
+    </div>
+    <div class="da-than" id="dv-than"></div>
   </div>
 </section>
 
