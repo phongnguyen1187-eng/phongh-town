@@ -48,7 +48,7 @@ Sàn đá bóng + viền đồng, sàn gỗ óc chó từng phòng (texture vẽ
 | Bấm một agent | mô tả + vibe + đường dẫn file + subagent slug; nút **📄 Đọc file .md** (tải nguyên văn từ GitHub), **↗ Mở trên GitHub**, **🧑‍💼 Thuê agent này** |
 | Thanh **Giao việc** dưới cùng | chọn phòng ban / agent / nội dung → lưu việc + lệnh copy sẵn cho Claude Code |
 | Nút **📋 Việc** trên thanh trên | hàng đợi việc (chờ làm / đang làm / xong / lỗi, ketQua, copy lại lệnh) + hoạt động thật |
-| Trưởng phòng mỗi phòng | 1 nhân vật sprite **sinh riêng cho từng phòng ban** (`phongh-office/linh_vat/<id>.png`, MiniMax Image-01) + tên phòng, lúc rảnh đi lại trong phòng |
+| Trưởng phòng mỗi phòng | 1 nhân vật sprite **nữ doanh nhân thanh lịch sinh riêng cho từng phòng ban** (`phongh-office/linh_vat/<id>.png`, MiniMax Image-01) + tên phòng, lúc rảnh đi lại trong phòng |
 | Bảng số liệu trên thanh trên | 18 phòng ban · 269 agent · **việc chờ** · **đã thu** (cập nhật theo hàng đợi + đơn hàng) |
 | Bảng treo trên phòng trong 3D | số agent + **số việc đang chờ / đang làm** của phòng ban đó (tự cập nhật) |
 | Hồ sơ agent | thêm nút **📝 Giao việc cho agent này** → đóng hồ sơ, chọn sẵn agent ở ô giao việc, gõ việc là gửi |
