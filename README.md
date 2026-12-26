@@ -20,6 +20,8 @@ Thư mục này là một repo Git nối với <https://github.com/phongnguyen11
 
 **Cập nhật (26/12/2026): PhongH — giao diện 3D "văn phòng kính hiện đại".** Thay cảnh 3D cũ bằng văn phòng kính: sàn gỗ óc chó, vách kính + khung kim loại, thảm + đèn LED màu phòng ban, tường nhấn, nội thất 3D thật **Kenney Furniture Kit (CC0)** (`phongh-office/mo_hinh/FurnitureKit/`, 25 mẫu), màn hình phát sáng, đèn LED hành lang, logo PHONGH trên sân, bóng đổ mềm + RoomEnvironment (`vendor/addons/environments/`). Ghi nguồn ở NGUON.md mục 7.
 
+**Cập nhật (26/12/2026): PhongH — đồng bộ local ↔ GitHub Pages.** Sau mỗi thay đổi việc / đơn hàng / thuê agent, server local chờ 8 giây rồi tự ghi `phongh-office/du-lieu-trang-thai.json` và commit + push **chỉ file đó** lên `main` (trước đó `git pull --rebase --autostash` để không đụng file đang sửa của phiên khác). Nút **☁ Đồng bộ** trên thanh trên hiện trạng thái / bấm để đồng bộ ngay (`POST /phongh-office/api/dong-bo`). Bản GitHub Pages tự đọc file này để hiện việc, đơn hàng, doanh thu ở chế độ **chỉ xem**. ⚠️ Repo là **PUBLIC**: nội dung việc, tên khách, giá trị đơn sẽ công khai trên GitHub.
+
 ---
 
 ## 1. Bạn sẽ có gì

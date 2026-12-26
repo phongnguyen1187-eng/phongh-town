@@ -207,6 +207,45 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   }));
   console.log('15) giao nhanh tu agent ->', JSON.stringify({ slug, ...a15 }));
 
+  // 16) dong bo GitHub: nut trang thai o ban local + gia lap GitHub Pages (chan /api/ -> chi doc du-lieu-trang-thai.json)
+  const a16 = await page.evaluate(() => ({
+    nut: document.getElementById('nut-dongbo').textContent,
+    dongBo: window.__phongh.dongBo && window.__phongh.dongBo.ok,
+  }));
+  const p2 = await browser.newPage();
+  await p2.setViewport({ width: 1440, height: 900 });
+  await p2.setRequestInterception(true);
+  p2.on('request', (r) => { if (r.url().includes('/phongh-office/api/')) r.abort(); else r.continue(); });
+  const loi2 = [];
+  p2.on('pageerror', (e) => loi2.push('[pageerror] ' + e.message));
+  await p2.goto(`http://localhost:${PORT}/phongh-office/`, { waitUntil: 'networkidle2', timeout: 60000 });
+  await sleep(2500);
+  const stPath = path.join(ROOT, 'phongh-office', 'du-lieu-trang-thai.json');
+  const st = fs.existsSync(stPath) ? JSON.parse(fs.readFileSync(stPath, 'utf8')) : { viec: [], don: [], tong: {} };
+  const a16b = await p2.evaluate(() => ({
+    coServer: window.__phongh.coServer,
+    viec: window.__phongh.viec.length,
+    don: window.__phongh.don.length,
+    daThu: window.__phongh.tongDon.daThu,
+    nut: document.getElementById('nut-dongbo').textContent,
+    nutTat: document.getElementById('nut-dongbo').disabled,
+    tsThu: document.getElementById('ts-thu').textContent,
+  }));
+  await p2.click('#nut-viec'); await sleep(400);
+  const a16c = await p2.evaluate(() => ({
+    the: document.querySelectorAll('#vc-than .vc-the').length,
+    nutCopy: document.querySelectorAll('[data-copy-viec],[data-copy-het]').length,
+  }));
+  await p2.click('#vc-dong');
+  await p2.click('#nut-dichvu'); await sleep(400);
+  const a16d = await p2.evaluate(() => ({
+    donDong: document.querySelectorAll('#dv-than .don-dong').length,
+    coForm: !!document.getElementById('don-khach'),
+    coNutTiep: document.querySelectorAll('[data-don-tiep]').length,
+  }));
+  await p2.close();
+  console.log('16) dong bo + Pages chi xem ->', JSON.stringify({ ...a16, pages: { ...a16b, ...a16c, ...a16d }, stateViec: (st.viec || []).length, stateDon: (st.don || []).length, loi2: loi2.length }));
+
   console.log('\n== loi console (' + loi.length + ') ==');
   loi.slice(0, 15).forEach((l) => console.log('  ' + l));
   await browser.close();

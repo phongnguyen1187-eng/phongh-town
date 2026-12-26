@@ -13,6 +13,7 @@ let dangCai = null;         // khoá đang cài agent (phòng ban id hoặc slug
 let viec = [], daThue = [], suKien = [];
 let coServer = false, nhacMo = false, hookTong = 0, hookSan = false, tbHen = null;
 let don = [], tongDon = { daThu: 0, choThu: 0, soDon: 0 }, dvMo = false, dangThueGoi = null, dangGuiGoi = null;
+let dongBo = { luc: null, ok: null, dangChay: false, loi: null };
 const henSang = {};
 
 /* ---------- danh sách phòng ban (bên trái) ---------- */
@@ -182,6 +183,47 @@ function capNhatBadge() {
   veBangPhong();
 }
 
+/* ---------- đồng bộ local ↔ GitHub ---------- */
+function gioNgav(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+function capNhatNutDongBo() {
+  const b = $('nut-dongbo'); if (!b) return;
+  if (!coServer) {
+    const gio = gioNgav(dongBo.luc);
+    b.textContent = gio ? '☁ Đồng bộ ' + gio : '☁ Chưa đồng bộ';
+    b.title = 'Bản GitHub Pages — dữ liệu đồng bộ từ máy chủ' + (dongBo.luc ? ' lúc ' + String(dongBo.luc).slice(0, 16).replace('T', ' ') : '');
+    b.disabled = true; b.style.opacity = 0.8; b.style.cursor = 'default';
+    return;
+  }
+  b.disabled = false; b.style.opacity = 1; b.style.cursor = 'pointer';
+  if (dongBo.dangChay) { b.textContent = '☁ Đang đồng bộ…'; b.title = 'Đang kéo/đẩy dữ liệu với GitHub'; }
+  else if (dongBo.ok === false) { b.textContent = '☁ Lỗi đồng bộ — thử lại'; b.title = dongBo.loi || ''; }
+  else if (dongBo.ok) { b.textContent = '☁ Đã đồng bộ ' + gioNgav(dongBo.luc); b.title = 'Local và GitHub Pages giống nhau — bấm để đồng bộ ngay.'; }
+  else { b.textContent = '☁ Đồng bộ GitHub'; b.title = 'Đẩy dữ liệu lên GitHub cho bản Pages'; }
+}
+
+/* bản trên GitHub Pages: đọc dữ liệu đã đồng bộ (du-lieu-trang-thai.json) — chỉ xem */
+async function taiTrangThaiCong() {
+  try {
+    const r = await fetch('./du-lieu-trang-thai.json', { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json();
+    if (!j) return;
+    viec = Array.isArray(j.viec) ? j.viec : [];
+    don = Array.isArray(j.don) ? j.don : [];
+    tongDon = j.tong || { daThu: 0, choThu: 0, soDon: don.length };
+    daThue = Array.isArray(j.daThue) ? j.daThue : [];
+    dongBo = { luc: j.capNhat || null, ok: true, dangChay: false, loi: null };
+    capNhatBadge();
+    capNhatNutDongBo();
+    if (nhacMo) veViec();
+    if (dvMo) veDichVu();
+  } catch {}
+}
+
 async function taiViec() {
   if (!coServer) return;
   try {
@@ -191,6 +233,7 @@ async function taiViec() {
     if (!j.ok) return;
     viec = j.viec || [];
     daThue = j.daThue || [];
+    if (j.dongBo) { dongBo = j.dongBo; capNhatNutDongBo(); }
     capNhatBadge();
     if (nhacMo) veViec();
   } catch {}
@@ -200,9 +243,9 @@ function veViec() {
   const dem = (tt) => viec.filter((v) => v.trangThai === tt).length;
   $('vc-phu').textContent = `${dem('cho')} chờ · ${dem('dang-lam')} đang làm · ${dem('xong')} xong · ${dem('loi')} lỗi · ${viec.length} việc`;
   const ttTen = { cho: 'CHỜ LÀM', 'dang-lam': 'ĐANG LÀM', xong: 'XONG', loi: 'LỖI' };
-  const hang = dem('cho')
+  const hang = (dem('cho') && coServer)
     ? `<div class="vc-hang"><button class="nut-bam" data-copy-het="1">📋 Copy lệnh làm tất cả ${dem('cho')} việc đang chờ</button></div>`
-    : '';
+    : (!coServer ? '<div class="trong">Bản trên GitHub Pages — chỉ xem dữ liệu đã đồng bộ. Giao việc / copy lệnh cần chạy server local (<code>node tools\\serve.mjs</code>).</div>' : '');
   const ds = hang + viec.map((v) => {
     const pb = PB_MAP[v.phongBan] || { emoji: '🏢', tenVi: v.phongBan, mau: '#888' };
     return `<div class="vc-the" style="--mau:${pb.mau}">
@@ -210,9 +253,9 @@ function veViec() {
       <div class="vc-noi">${esc(v.noiDung)}</div>
       <div class="vc-meta">${pb.emoji} ${esc(v.phongBanTen || pb.tenVi)} · ${v.agent ? esc(v.agentTen || v.agent) + ' · ' + esc(v.agent) : 'cả phòng ban (tự chọn agent)'} · file: du-lieu/viec/${esc(v.id)}.json</div>
       ${v.ketQua ? `<div class="vc-kq">${esc(v.ketQua)}</div>` : ''}
-      <div class="vc-nut">${v.trangThai !== 'xong' && v.lenh ? `<button data-copy-viec="${esc(v.id)}">📋 Copy lệnh cho Claude Code</button>` : ''}</div>
+      <div class="vc-nut">${coServer && v.trangThai !== 'xong' && v.lenh ? `<button data-copy-viec="${esc(v.id)}">📋 Copy lệnh cho Claude Code</button>` : ''}</div>
     </div>`;
-  }).join('') || '<div class="trong">Chưa có việc nào. Chọn phòng ban + agent ở ô Giao việc dưới cùng, gõ việc rồi bấm ➤.</div>';
+  }).join('') || `<div class="trong">${coServer ? 'Chưa có việc nào. Chọn phòng ban + agent ở ô Giao việc dưới cùng, gõ việc rồi bấm ➤.' : 'Chưa có việc nào được đồng bộ.'}</div>`;
   const hd = suKien.slice(-24).reverse().map((ev) => `<div class="hd"><span class="t">${esc(String(ev.luc || '').slice(11, 19))}</span><span class="ai">[${esc(ev.ten || 'Claude')}]</span><span class="n">${esc(ev.congCu)}${ev.chiTiet ? ' · ' + esc(ev.chiTiet) : ''}</span></div>`).join('')
     || '<div class="trong">Chưa có hoạt động. Gắn hook: <code>node phongh-office\\tools\\gan-hook.cjs</code> rồi mở phiên Claude Code mới.</div>';
   $('vc-than').innerHTML = ds + `<div class="vc-hd"><h5>HOẠT ĐỘNG THẬT (HOOK CLAUDE CODE)</h5>${hd}</div>`;
@@ -361,27 +404,27 @@ function veDichVu() {
     </div>`;
   }).join('');
 
+  const dsDon = don.map((d) => {
+    const g = GOI_MAP[d.goi];
+    const tt = d.trangThai === 'da-thu' ? 'xong' : d.trangThai === 'da-coc' ? 'dang-lam' : 'cho';
+    return `<div class="don-dong">
+      <span class="trang-tt ${tt}">${TT_DON[d.trangThai] || esc(d.trangThai)}</span>
+      <span class="ten">${esc(d.khach)} <span class="meta">· ${esc(g ? g.ten : (d.goi || 'khác'))}</span></span>
+      <span class="gia">${fmtTien(d.gia)}</span>
+      <span class="ngay">${esc(String(d.luc || '').slice(0, 10))}</span>
+      ${coServer && d.trangThai !== 'da-thu' ? `<button class="nut-bam" data-don-tiep="${esc(d.id)}">${d.trangThai === 'bao-gia' ? '→ Đã cọc' : '→ Đã thu'}</button>` : ''}
+    </div>`;
+  }).join('') || `<div class="trong">${coServer ? 'Chưa có đơn nào. Ghi đơn đầu tiên ở ô trên.' : 'Chưa có đơn nào được đồng bộ.'}</div>`;
+  const tongHtml = `<div class="don-tong"><span>Đã thu: <b>${fmtTien(tongDon.daThu)}</b></span><span>Chờ thu: <b>${fmtTien(tongDon.choThu)}</b></span><span>${tongDon.soDon || don.length || 0} đơn</span></div>`;
   const donHtml = !coServer
-    ? '<div class="trong">Ghi đơn &amp; doanh thu cần chạy server trên máy (<code>node tools\\serve.mjs</code> — hoặc double-click <code>phongh-office\\chay.cmd</code>).</div>'
-    : `<div class="don-tong"><span>Đã thu: <b>${fmtTien(tongDon.daThu)}</b></span><span>Chờ thu: <b>${fmtTien(tongDon.choThu)}</b></span><span>${tongDon.soDon || 0} đơn</span></div>
-      <div class="don-form">
+    ? (don.length ? tongHtml + dsDon + '<div class="trong">Bản trên GitHub Pages — chỉ xem. Ghi / sửa đơn cần chạy server local (<code>node tools\\serve.mjs</code>).</div>' : '<div class="trong">Chưa có đơn nào được đồng bộ. Ghi đơn cần chạy server local (<code>node tools\\serve.mjs</code>).</div>')
+    : tongHtml + `<div class="don-form">
         <input id="don-khach" placeholder="Tên khách hàng" autocomplete="off">
         <select id="don-goi">${GOI.map((g) => `<option value="${esc(g.id)}">${esc(g.icon)} ${esc(g.ten)}</option>`).join('')}<option value="khac">Khác / khác gói</option></select>
         <input id="don-gia" type="number" min="0" step="100000" placeholder="Giá (đ)">
         <select id="don-tt">${Object.entries(TT_DON).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
         <button class="nut-bam" data-luu-don="1">＋ Lưu đơn</button>
-      </div>
-      ${don.map((d) => {
-        const g = GOI_MAP[d.goi];
-        const tt = d.trangThai === 'da-thu' ? 'xong' : d.trangThai === 'da-coc' ? 'dang-lam' : 'cho';
-        return `<div class="don-dong">
-          <span class="trang-tt ${tt}">${TT_DON[d.trangThai] || esc(d.trangThai)}</span>
-          <span class="ten">${esc(d.khach)} <span class="meta">· ${esc(g ? g.ten : (d.goi || 'khác'))}</span></span>
-          <span class="gia">${fmtTien(d.gia)}</span>
-          <span class="ngay">${esc(String(d.luc || '').slice(0, 10))}</span>
-          ${d.trangThai !== 'da-thu' ? `<button class="nut-bam" data-don-tiep="${esc(d.id)}">${d.trangThai === 'bao-gia' ? '→ Đã cọc' : '→ Đã thu'}</button>` : ''}
-        </div>`;
-      }).join('') || '<div class="trong">Chưa có đơn nào. Ghi đơn đầu tiên ở ô trên.</div>'}`;
+      </div>` + dsDon;
 
   kq.innerHTML = tips +
     `<div class="dv-hang"><span class="dv-muc">GÓI DỊCH VỤ BÁN ĐƯỢC (${GOI.length})</span><input id="dv-khach" placeholder="Khách hàng cho gói (tuỳ chọn)" autocomplete="off"></div>` +
@@ -534,6 +577,22 @@ $('dv-than').onclick = (e) => {
   else if (b.dataset.donTiep) donTiep(b.dataset.donTiep);
 };
 $('gv-noi-dung').addEventListener('keydown', (e) => { if (e.key === 'Enter') guiViec(); });
+$('nut-dongbo').onclick = async () => {
+  if (!coServer) { hienThongBao('<b>☁ Bản GitHub Pages</b>Chỉ xem dữ liệu đã đồng bộ. Đồng bộ cần chạy server local.', 4000); return; }
+  if (dongBo.dangChay) { hienThongBao('<b>☁ Đang đồng bộ…</b>Đợi vài giây nhé.', 1800); return; }
+  dongBo = { ...dongBo, dangChay: true }; capNhatNutDongBo();
+  try {
+    const r = await fetch('./api/dong-bo', { method: 'POST' });
+    const j = await r.json();
+    dongBo = (j && j.dongBo) || { ...dongBo, dangChay: false, ok: false, loi: 'HTTP ' + r.status };
+    capNhatNutDongBo();
+    if (dongBo.ok) { hienThongBao('<b>☁ Đã đồng bộ lên GitHub</b>Bản Pages sẽ giống local sau ~1 phút.', 3500); taiViec(); }
+    else hienThongBao('<b>☁ Không đồng bộ được</b>' + esc(dongBo.loi || 'lỗi không rõ'), 5000, 'loi');
+  } catch (e) {
+    dongBo = { ...dongBo, dangChay: false, ok: false, loi: e.message }; capNhatNutDongBo();
+    hienThongBao('<b>☁ Không đồng bộ được</b>' + esc(e.message), 4000, 'loi');
+  }
+};
 C.datChonPhong((p) => moPhong(p.id));
 
 /* ---------- lúc rảnh: trưởng phòng đi lại trong phòng rồi về bàn ---------- */
@@ -563,20 +622,24 @@ setTimeout(() => { $('hong-dan').style.display = 'none'; }, 14000);
 
 /* dò server cục bộ: có thì bật giao việc / thuê phòng ban / hoạt động thật */
 (async function thuServer() {
-  if (/\.github\.io$/i.test(location.hostname)) return; // bản trên GitHub Pages: không có server cục bộ
-  try {
-    const r = await fetch('./api/viec', { cache: 'no-store' });
-    if (!r.ok) return;
-    const j = await r.json();
-    if (!j || !j.ok) return;
-    coServer = true;
-    viec = j.viec || [];
-    daThue = j.daThue || [];
-    capNhatBadge();
-    pollSuKien();
-    setInterval(taiViec, 4000);
-    setInterval(pollSuKien, 2500);
-  } catch {}
+  if (!/\.github\.io$/i.test(location.hostname)) { // bản trên GitHub Pages: không có server cục bộ
+    try {
+      const r = await fetch('./api/viec', { cache: 'no-store' });
+      const j = r.ok ? await r.json() : null;
+      if (j && j.ok) {
+        coServer = true;
+        viec = j.viec || [];
+        daThue = j.daThue || [];
+        if (j.dongBo) dongBo = j.dongBo;
+        capNhatBadge();
+        pollSuKien();
+        setInterval(taiViec, 4000);
+        setInterval(pollSuKien, 2500);
+      }
+    } catch {}
+  }
+  if (!coServer) await taiTrangThaiCong(); // Pages / không có server: đọc dữ liệu đã đồng bộ (chỉ xem)
+  capNhatNutDongBo();
 })();
 
 let truoc = performance.now();
@@ -593,4 +656,5 @@ vong();
 window.__phongh = { PHONG, PHONG_BAN, NGUON, GOI, C, moPhong, moAgent, chonPhong, guiViec, taiViec, saoChep,
   moDichVu, guiGoi, thueGoi, luuDon, donTiep, taiDon,
   get coServer() { return coServer; }, get viec() { return viec; }, get daThue() { return daThue; },
-  get don() { return don; }, get tongDon() { return tongDon; } };
+  get don() { return don; }, get tongDon() { return tongDon; },
+  get dongBo() { return dongBo; } };

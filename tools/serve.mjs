@@ -13,11 +13,19 @@
  *   GET  /phongh-office/api/su-kien?since=N → hoạt động thật hook Claude Code ghi vào du-lieu/events.jsonl
  *   GET  /phongh-office/api/thue            → các agent đã cài vào .claude/agents/phongh/
  *   POST /phongh-office/api/thue            → cài agent của phòng ban { phongBan, agent? } từ GitHub về .claude/agents/phongh/
+ *   GET  /phongh-office/api/dong-bo         → trạng thái đồng bộ + dữ liệu công khai hiện tại
+ *   POST /phongh-office/api/dong-bo         → đồng bộ ngay (pull → ghi du-lieu-trang-thai.json → commit + push)
+ *
+ * Đồng bộ local ↔ GitHub Pages (tự động): sau mỗi thay đổi việc / đơn / thuê agent, server chờ 8 giây
+ * rồi ghi dữ liệu (bỏ phần "lenh" riêng của máy) vào phongh-office/du-lieu-trang-thai.json, commit và push
+ * CHỈ file đó lên nhánh main. Bản trên GitHub Pages đọc file này ở chế độ chỉ xem.
+ * LƯU Ý: repo phongh-town là PUBLIC — tên khách hàng, doanh thu, nội dung việc sẽ công khai trên GitHub.
  */
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -30,6 +38,8 @@ const VIEC_DIR = path.join(DU_LIEU, 'viec');
 const EVENTS = path.join(DU_LIEU, 'events.jsonl');
 const MD_CACHE = path.join(DU_LIEU, 'md-cache');
 const DON_FILE = path.join(DU_LIEU, 'don.json');
+const TRANG_THAI_FILE = path.join(OFFICE, 'du-lieu-trang-thai.json'); // file CÔNG KHAI trong repo (đồng bộ lên GitHub Pages)
+const DONG_BO_FILE = path.join(DU_LIEU, 'dong-bo.json');
 // D:\MCP GOOGLE\.claude\agents\phongh  (phongh-town → marketing-ai-agent → MCP GOOGLE)
 const CLAUDE_AGENTS = path.resolve(ROOT, '..', '..', '.claude', 'agents', 'phongh');
 
@@ -89,6 +99,89 @@ const docEvents = () => {
 function daThue() {
   try { return fs.readdirSync(CLAUDE_AGENTS).filter((f) => f.endsWith('.md')).map((f) => f.replace(/\.md$/, '')); } catch { return []; }
 }
+function docDon() { try { const j = JSON.parse(fs.readFileSync(DON_FILE, 'utf8')); return Array.isArray(j) ? j : []; } catch { return []; } }
+const tongDonCalc = (ds) => ({
+  daThu: ds.filter((d) => d.trangThai === 'da-thu').reduce((s, d) => s + (Number(d.gia) || 0), 0),
+  choThu: ds.filter((d) => d.trangThai !== 'da-thu').reduce((s, d) => s + (Number(d.gia) || 0), 0),
+  soDon: ds.length,
+});
+function ghiDon(ds) { fs.mkdirSync(DU_LIEU, { recursive: true }); fs.writeFileSync(DON_FILE, JSON.stringify(ds, null, 1) + '\n', 'utf8'); }
+
+/* ---------- đồng bộ local ↔ GitHub: ghi dữ liệu ra phongh-office/du-lieu-trang-thai.json rồi commit + push ---------- */
+let dongBoHen = null, dongBoDangChay = false, dongBoLai = false, dongBoCuoi = null;
+function docDongBo() {
+  if (dongBoCuoi) return dongBoCuoi;
+  try { return JSON.parse(fs.readFileSync(DONG_BO_FILE, 'utf8')); } catch { return { luc: null, ok: null, dangChay: false, loi: null }; }
+}
+function ghiDongBo(o) {
+  dongBoCuoi = o;
+  try { fs.mkdirSync(DU_LIEU, { recursive: true }); fs.writeFileSync(DONG_BO_FILE, JSON.stringify(o), 'utf8'); } catch {}
+}
+function gomTrangThai() {
+  const don = docDon();
+  const viec = dsViec().map((v) => { const { lenh, ...rest } = v; return rest; });
+  return { capNhat: new Date().toISOString(), viec, don, tong: tongDonCalc(don), daThue: daThue() };
+}
+function khoiPhucTuTrangThai() {
+  // chỉ khôi phục khi máy chưa có dữ liệu local nào (máy mới); local đã có thì local là bản thật
+  if (fs.existsSync(VIEC_DIR) || fs.existsSync(DON_FILE)) return false;
+  let st; try { st = JSON.parse(fs.readFileSync(TRANG_THAI_FILE, 'utf8')); } catch { return false; }
+  try {
+    if (Array.isArray(st.viec) && st.viec.length) {
+      fs.mkdirSync(VIEC_DIR, { recursive: true });
+      const co = new Set(fs.readdirSync(VIEC_DIR));
+      for (const v of st.viec) {
+        if (v && v.id && !co.has(v.id + '.json')) fs.writeFileSync(path.join(VIEC_DIR, v.id + '.json'), JSON.stringify(v, null, 1) + '\n', 'utf8');
+      }
+    }
+    if (!fs.existsSync(DON_FILE) && Array.isArray(st.don) && st.don.length) ghiDon(st.don);
+  } catch {}
+  return true;
+}
+function git(args) {
+  return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', timeout: 90000, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+}
+async function dongBoGitHub(lyDo = 'tu-dong') {
+  if (dongBoDangChay) { dongBoLai = true; return; }
+  dongBoDangChay = true;
+  ghiDongBo({ luc: new Date().toISOString(), ok: null, dangChay: true, lyDo, loi: null });
+  try {
+    const file = 'phongh-office/du-lieu-trang-thai.json';
+    let daCongBo = false, coCommit = false;
+    for (let lan = 1; lan <= 2; lan++) {
+      // 1) kéo code mới từ GitHub; giữ nguyên thay đổi chưa commit của phiên khác bằng autostash
+      git(['fetch', 'origin', 'main']);
+      let sau = 0;
+      try { sau = Number(git(['rev-list', '--count', 'HEAD..origin/main']) || 0); } catch {}
+      if (sau > 0) {
+        try { git(['pull', '--rebase', '--autostash', 'origin', 'main']); }
+        catch (e) { try { git(['rebase', '--abort']); } catch {} throw new Error('pull: ' + String(e.stderr || e.message).slice(0, 220)); }
+      }
+      // 2) ghi trạng thái hiện tại của local ra file công khai
+      khoiPhucTuTrangThai();
+      fs.writeFileSync(TRANG_THAI_FILE, JSON.stringify(gomTrangThai(), null, 1) + '\n', 'utf8');
+      // 3) commit + push CHỈ file trạng thái (không đụng file khác)
+      git(['add', '--', file]);
+      let coThayDoi = false;
+      try { git(['diff', '--cached', '--quiet', '--', file]); } catch { coThayDoi = true; }
+      if (coThayDoi) { git(['commit', '-m', `PhongH: đồng bộ dữ liệu (${lyDo})`, '--', file]); coCommit = true; }
+      if (!coCommit) break;
+      try { git(['push', 'origin', 'main']); daCongBo = true; break; }
+      catch (e) { if (lan === 2) throw new Error('push: ' + String(e.stderr || e.message).slice(0, 220)); }
+    }
+    ghiDongBo({ luc: new Date().toISOString(), ok: true, dangChay: false, lyDo, loi: null, daCongBo });
+  } catch (e) {
+    ghiDongBo({ luc: new Date().toISOString(), ok: false, dangChay: false, lyDo, loi: String(e.stderr || e.message || e).slice(0, 300) });
+  } finally {
+    dongBoDangChay = false;
+    if (dongBoLai) { dongBoLai = false; henDongBo(1500, 'tu-dong'); }
+  }
+}
+function henDongBo(ms = 8000, lyDo = 'tu-dong') {
+  clearTimeout(dongBoHen);
+  ghiDongBo({ ...docDongBo(), luc: new Date().toISOString(), dangChay: true, hen: true, lyDo });
+  dongBoHen = setTimeout(() => { dongBoHen = null; dongBoGitHub(lyDo); }, ms);
+}
 function taoLenh(v) {
   const file = path.join(VIEC_DIR, v.id + '.json').replace(/\\/g, '/');
   const capNhat = path.join(OFFICE, 'tools', 'cap-nhat-viec.cjs').replace(/\\/g, '/');
@@ -126,7 +219,7 @@ async function xuLyApi(req, res, duong, u) {
 
   if (duong === '/phongh-office/api/viec' && req.method === 'GET') {
     const viec = dsViec().map((v) => ({ ...v, lenh: taoLenh(v) }));
-    return traJson(res, 200, { ok: true, viec, daThue: daThue(), nguon: { repo: NGUON.repo, commit: NGUON.commit } });
+    return traJson(res, 200, { ok: true, viec, daThue: daThue(), dongBo: docDongBo(), nguon: { repo: NGUON.repo, commit: NGUON.commit } });
   }
 
   if (duong === '/phongh-office/api/viec' && req.method === 'POST') {
@@ -147,6 +240,7 @@ async function xuLyApi(req, res, duong, u) {
     };
     fs.mkdirSync(VIEC_DIR, { recursive: true });
     fs.writeFileSync(path.join(VIEC_DIR, id + '.json'), JSON.stringify(viec, null, 1) + '\n', 'utf8');
+    henDongBo();
     return traJson(res, 200, { ok: true, viec, lenh: taoLenh(viec) });
   }
 
@@ -160,14 +254,7 @@ async function xuLyApi(req, res, duong, u) {
   }
 
   if (duong === '/phongh-office/api/don') {
-    const docDon = () => { try { const j = JSON.parse(fs.readFileSync(DON_FILE, 'utf8')); return Array.isArray(j) ? j : []; } catch { return []; } };
-    const tongDon = (ds) => ({
-      daThu: ds.filter((d) => d.trangThai === 'da-thu').reduce((s, d) => s + (Number(d.gia) || 0), 0),
-      choThu: ds.filter((d) => d.trangThai !== 'da-thu').reduce((s, d) => s + (Number(d.gia) || 0), 0),
-      soDon: ds.length,
-    });
-    const ghiDon = (ds) => { fs.mkdirSync(DU_LIEU, { recursive: true }); fs.writeFileSync(DON_FILE, JSON.stringify(ds, null, 1) + '\n', 'utf8'); };
-    if (req.method === 'GET') { const ds = docDon(); return traJson(res, 200, { ok: true, don: ds, tong: tongDon(ds) }); }
+    if (req.method === 'GET') { const ds = docDon(); return traJson(res, 200, { ok: true, don: ds, tong: tongDonCalc(ds) }); }
     if (req.method === 'POST') {
       let j;
       try { j = await docThan(req); } catch (e) { return traJson(res, 400, { ok: false, loi: e.message }); }
@@ -180,7 +267,8 @@ async function xuLyApi(req, res, duong, u) {
         if (j.ghiChu !== undefined) d.ghiChu = String(j.ghiChu).slice(0, 500);
         d.capNhat = new Date().toISOString();
         ghiDon(ds);
-        return traJson(res, 200, { ok: true, don: ds, tong: tongDon(ds) });
+        henDongBo();
+        return traJson(res, 200, { ok: true, don: ds, tong: tongDonCalc(ds) });
       }
       const khach = String(j.khach || '').trim();
       if (!khach) return traJson(res, 400, { ok: false, loi: 'thiếu tên khách' });
@@ -194,7 +282,17 @@ async function xuLyApi(req, res, duong, u) {
       };
       ds.unshift(donMoi);
       ghiDon(ds);
-      return traJson(res, 200, { ok: true, don: ds, tong: tongDon(ds), moi: donMoi });
+      henDongBo();
+      return traJson(res, 200, { ok: true, don: ds, tong: tongDonCalc(ds), moi: donMoi });
+    }
+  }
+
+  if (duong === '/phongh-office/api/dong-bo') {
+    if (req.method === 'GET') return traJson(res, 200, { ok: true, dongBo: docDongBo(), trangThai: gomTrangThai() });
+    if (req.method === 'POST') {
+      clearTimeout(dongBoHen); dongBoHen = null;
+      await dongBoGitHub('thu-cong');
+      return traJson(res, 200, { ok: true, dongBo: docDongBo() });
     }
   }
 
@@ -230,6 +328,7 @@ async function xuLyApi(req, res, duong, u) {
     await Promise.all(Array.from({ length: Math.min(8, ds.length) }, nguoi));
     const daCai = ketQua.filter((x) => x.ok).map((x) => x.ok);
     const loi = ketQua.filter((x) => x.loi).map((x) => x.loi);
+    if (daCai.length) henDongBo();
     return traJson(res, 200, { ok: loi.length === 0 || daCai.length > 0, daCai, loi, thuMuc: CLAUDE_AGENTS });
   }
 
@@ -282,4 +381,10 @@ const server = http.createServer(async (req, res) => {
   console.log(`Văn phòng PhongH:      http://localhost:${PORT}/phongh-office/`);
   console.log('Thư mục gốc: ' + ROOT);
   console.log('Nhấn Ctrl+C để tắt.');
+  // đồng bộ local ↔ GitHub: khôi phục dữ liệu từ file công khai (nếu local trống) rồi kéo/đẩy 1 lần
+  khoiPhucTuTrangThai();
+  setTimeout(() => { dongBoGitHub('khoi-dong').then(() => {
+    const d = docDongBo();
+    console.log('Đồng bộ GitHub: ' + (d.ok ? 'OK' : d.ok === false ? 'LỖI — ' + d.loi : 'chưa chạy'));
+  }); }, 1200);
 });

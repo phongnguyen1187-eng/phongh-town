@@ -55,19 +55,30 @@ Sàn đá bóng + viền đồng, sàn gỗ óc chó từng phòng (texture vẽ
 | Hàng đợi việc | nút **📋 Copy lệnh làm tất cả việc đang chờ** (một lệnh cho Claude Code làm lần lượt hết hàng đợi) |
 | Lệnh copy sẵn | gọi `tools/cap-nhat-viec.cjs <id> dang-lam|xong|loi ["ketQua"]` để Claude Code cập nhật trạng thái việc chắc chắn |
 
-Trên **GitHub Pages không có server** → chỉ xem được danh mục/3D/tìm kiếm/đọc file `.md`; ô Giao việc, nút Thuê và Hoạt động thật cần bản chạy máy (`localhost`).
+Trên **GitHub Pages không có server** → xem được danh mục/3D/tìm kiếm/đọc file `.md` + dữ liệu đã đồng bộ (việc, đơn hàng, doanh thu — chỉ xem); ô Giao việc, nút Thuê, copy lệnh và Hoạt động thật cần bản chạy máy (`localhost`).
+
+## Đồng bộ local ↔ GitHub Pages
+
+- Mỗi khi giao việc / ghi đơn / đổi trạng thái đơn / thuê agent, server local chờ **8 giây** sau thay đổi cuối rồi ghi dữ liệu vào `phongh-office/du-lieu-trang-thai.json` (việc — bỏ phần `lenh` riêng của máy, đơn hàng, tổng đã thu, agent đã thuê), `git pull --rebase --autostash origin main`, **commit + push CHỈ file đó** lên nhánh `main`. Không đụng file đang sửa dở của phiên khác.
+- Nút **☁ Đồng bộ** trên thanh trên: local hiện "☁ Đã đồng bộ HH:MM" (bấm để đồng bộ ngay); bản Pages hiện giờ đồng bộ cuối và chỉ xem.
+- Trên GitHub Pages, trang tự đọc `du-lieu-trang-thai.json`: hàng đợi việc, đơn hàng/doanh thu, số việc chờ, số đã thu, phòng ban đã thuê — tất cả ở chế độ **chỉ xem** (không có nút copy lệnh, form ghi đơn hay nút cài agent).
+- Ghi chú: `lenh` (lệnh copy cho Claude Code) không đưa lên mạng. Mỗi lần mở server, dữ liệu trên repo được khôi phục vào `du-lieu/viec/` + `don.json` nếu máy chưa có.
+
+**⚠️ Repo `phongh-town` là PUBLIC** — mọi thứ trong `du-lieu-trang-thai.json` (nội dung việc, tên khách hàng, giá trị đơn, doanh thu) **công khai trên GitHub**. Đừng ghi tên khách/giá bạn không muốn công khai; muốn che thì tắt đồng bộ (đừng chạy server có sync, hoặc xoá `phongh-office/du-lieu-trang-thai.json` khỏi repo).
 
 ## API cục bộ (trong `tools/serve.mjs`, chỉ khi chạy server trên máy)
 
 | Route | Việc |
 |---|---|
-| `GET /phongh-office/api/viec` | danh sách việc (`du-lieu/viec/*.json`, kèm `lenh`) + danh sách agent đã thuê |
-| `POST /phongh-office/api/viec` | tạo việc `{ phongBan, agent?, noiDung }` → trả `{ viec, lenh }` |
+| `GET /phongh-office/api/viec` | danh sách việc (`du-lieu/viec/*.json`, kèm `lenh`) + danh sách agent đã thuê + trạng thái đồng bộ `dongBo` |
+| `POST /phongh-office/api/viec` | tạo việc `{ phongBan, agent?, noiDung }` → trả `{ viec, lenh }`; hẹn đồng bộ GitHub sau 8 giây |
 | `GET /phongh-office/api/su-kien?since=N` | hoạt động thật hook ghi vào `du-lieu/events.jsonl` |
 | `GET /phongh-office/api/thue` | các slug đã cài trong `.claude/agents/phongh/` |
-| `POST /phongh-office/api/thue` | cài agent `{ phongBan, agent? }` từ GitHub → `.claude/agents/phongh/<slug>.md` (tải song song 8 file, có cache `du-lieu/md-cache/`) |
+| `POST /phongh-office/api/thue` | cài agent `{ phongBan, agent? }` từ GitHub → `.claude/agents/phongh/<slug>.md` (tải song song 8 file, có cache `du-lieu/md-cache/`); hẹn đồng bộ |
+| `GET /phongh-office/api/dong-bo` | trạng thái đồng bộ + dữ liệu công khai hiện tại |
+| `POST /phongh-office/api/dong-bo` | đồng bộ ngay (pull → ghi `du-lieu-trang-thai.json` → commit + push) |
 
-Thư mục `phongh-office/du-lieu/` (việc, sự kiện, cache .md) nằm trong `.gitignore`.
+Thư mục `phongh-office/du-lieu/` (việc, sự kiện, cache .md, `dong-bo.json`) nằm trong `.gitignore`. File `du-lieu-trang-thai.json` thì **nằm trong repo** (để Pages đọc được).
 
 ## Các file
 
