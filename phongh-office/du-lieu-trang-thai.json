@@ -1,6 +1,17 @@
 {
- "capNhat": "2026-12-26T09:28:36.611Z",
+ "capNhat": "2026-12-26T09:29:54.749Z",
  "viec": [
+  {
+   "id": "V20261226-57d4",
+   "luc": "2026-12-26T09:29:45.355Z",
+   "phongBan": "design",
+   "phongBanTen": "Thiết kế",
+   "agent": "design-ui-designer",
+   "agentTen": "UI Designer",
+   "noiDung": "Thiết kế landing page bán khóa học",
+   "trangThai": "cho",
+   "ketQua": ""
+  },
   {
    "id": "V20261226-3b8b",
    "luc": "2026-12-26T09:28:24.213Z",
