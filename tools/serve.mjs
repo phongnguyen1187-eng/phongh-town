@@ -25,7 +25,8 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -100,6 +101,31 @@ function daThue() {
   try { return fs.readdirSync(CLAUDE_AGENTS).filter((f) => f.endsWith('.md')).map((f) => f.replace(/\.md$/, '')); } catch { return []; }
 }
 function docDon() { try { const j = JSON.parse(fs.readFileSync(DON_FILE, 'utf8')); return Array.isArray(j) ? j : []; } catch { return []; } }
+function docDungLuong() {
+  try { return JSON.parse(fs.readFileSync(path.join(DU_LIEU, 'dung-luong.json'), 'utf8')); } catch { return null; }
+}
+// phiên Claude Code đang chạy: lấy sự kiện mới nhất của mỗi session_id (hook ghi kèm phien/cwd/model)
+function tinhPhien(ds, dl) {
+  const map = new Map();
+  for (let i = ds.length - 1; i >= 0 && map.size < 12; i--) {
+    const ev = ds[i];
+    if (ev && ev.phien && !map.has(ev.phien)) map.set(ev.phien, ev);
+  }
+  const now = Date.now();
+  const dlp = (dl && dl.phien) || {};
+  const kq = [];
+  for (const [sid, ev] of map) {
+    let trangThai = ev.loai === 'cho-duyet' ? 'cho-duyet' : ev.loai === 'xong' ? 'xong' : ev.loai === 'loi' ? 'loi' : 'dang-lam';
+    if (trangThai === 'dang-lam' && now - Date.parse(ev.luc || 0) > 15 * 60000) trangThai = 'nghi';
+    const d = dlp[sid] || {};
+    kq.push({
+      id: sid.slice(0, 8), cwd: ev.cwd || '', model: d.model || ev.model || '', trangThai,
+      luc: ev.luc, congCu: ev.congCu, chiTiet: ev.chiTiet, ten: ev.ten, phong: ev.phong,
+      context: d.context || 0, contextMax: d.contextMax || 0,
+    });
+  }
+  return kq;
+}
 const tongDonCalc = (ds) => ({
   daThu: ds.filter((d) => d.trangThai === 'da-thu').reduce((s, d) => s + (Number(d.gia) || 0), 0),
   choThu: ds.filter((d) => d.trangThai !== 'da-thu').reduce((s, d) => s + (Number(d.gia) || 0), 0),
@@ -138,8 +164,11 @@ function khoiPhucTuTrangThai() {
   } catch {}
   return true;
 }
-function git(args) {
-  return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', timeout: 90000, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+const chayGit = promisify(execFile);
+async function git(args) {
+  // async để git mạng (pull/push) không chặn server HTTP
+  const { stdout } = await chayGit('git', args, { cwd: ROOT, encoding: 'utf8', timeout: 90000, maxBuffer: 16 * 1024 * 1024 });
+  return String(stdout || '').trim();
 }
 async function dongBoGitHub(lyDo = 'tu-dong') {
   if (dongBoDangChay) { dongBoLai = true; return; }
@@ -150,23 +179,23 @@ async function dongBoGitHub(lyDo = 'tu-dong') {
     let daCongBo = false, coCommit = false;
     for (let lan = 1; lan <= 2; lan++) {
       // 1) kéo code mới từ GitHub; giữ nguyên thay đổi chưa commit của phiên khác bằng autostash
-      git(['fetch', 'origin', 'main']);
+      await git(['fetch', 'origin', 'main']);
       let sau = 0;
-      try { sau = Number(git(['rev-list', '--count', 'HEAD..origin/main']) || 0); } catch {}
+      try { sau = Number((await git(['rev-list', '--count', 'HEAD..origin/main'])) || 0); } catch {}
       if (sau > 0) {
-        try { git(['pull', '--rebase', '--autostash', 'origin', 'main']); }
-        catch (e) { try { git(['rebase', '--abort']); } catch {} throw new Error('pull: ' + String(e.stderr || e.message).slice(0, 220)); }
+        try { await git(['pull', '--rebase', '--autostash', 'origin', 'main']); }
+        catch (e) { try { await git(['rebase', '--abort']); } catch {} throw new Error('pull: ' + String(e.stderr || e.message).slice(0, 220)); }
       }
       // 2) ghi trạng thái hiện tại của local ra file công khai
       khoiPhucTuTrangThai();
       fs.writeFileSync(TRANG_THAI_FILE, JSON.stringify(gomTrangThai(), null, 1) + '\n', 'utf8');
       // 3) commit + push CHỈ file trạng thái (không đụng file khác)
-      git(['add', '--', file]);
+      await git(['add', '--', file]);
       let coThayDoi = false;
-      try { git(['diff', '--cached', '--quiet', '--', file]); } catch { coThayDoi = true; }
-      if (coThayDoi) { git(['commit', '-m', `PhongH: đồng bộ dữ liệu (${lyDo})`, '--', file]); coCommit = true; }
+      try { await git(['diff', '--cached', '--quiet', '--', file]); } catch { coThayDoi = true; }
+      if (coThayDoi) { await git(['commit', '-m', `PhongH: đồng bộ dữ liệu (${lyDo})`, '--', file]); coCommit = true; }
       if (!coCommit) break;
-      try { git(['push', 'origin', 'main']); daCongBo = true; break; }
+      try { await git(['push', 'origin', 'main']); daCongBo = true; break; }
       catch (e) { if (lan === 2) throw new Error('push: ' + String(e.stderr || e.message).slice(0, 220)); }
     }
     ghiDongBo({ luc: new Date().toISOString(), ok: true, dangChay: false, lyDo, loi: null, daCongBo });
@@ -246,11 +275,13 @@ async function xuLyApi(req, res, duong, u) {
 
   if (duong === '/phongh-office/api/su-kien' && req.method === 'GET') {
     const ds = docEvents();
+    const dl = docDungLuong();
+    const phu = { phien: tinhPhien(ds, dl), dungLuong: dl ? { ngay: dl.ngay, tong: dl.tong } : null };
     const sinceRaw = u.searchParams.get('since');
-    if (sinceRaw === null || sinceRaw === '') return traJson(res, 200, { tong: ds.length, suKien: [] });
+    if (sinceRaw === null || sinceRaw === '') return traJson(res, 200, { tong: ds.length, suKien: [], ...phu });
     const since = Math.max(0, Number(sinceRaw) || 0);
     const tu = Math.max(0, Math.min(since, Math.max(0, ds.length - 100)));
-    return traJson(res, 200, { tong: ds.length, suKien: ds.slice(tu).slice(-60) });
+    return traJson(res, 200, { tong: ds.length, suKien: ds.slice(tu).slice(-60), ...phu });
   }
 
   if (duong === '/phongh-office/api/don') {

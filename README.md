@@ -22,6 +22,8 @@ Thư mục này là một repo Git nối với <https://github.com/phongnguyen11
 
 **Cập nhật (26/12/2026): PhongH — đồng bộ local ↔ GitHub Pages.** Sau mỗi thay đổi việc / đơn hàng / thuê agent, server local chờ 8 giây rồi tự ghi `phongh-office/du-lieu-trang-thai.json` và commit + push **chỉ file đó** lên `main` (trước đó `git pull --rebase --autostash` để không đụng file đang sửa của phiên khác). Nút **☁ Đồng bộ** trên thanh trên hiện trạng thái / bấm để đồng bộ ngay (`POST /phongh-office/api/dong-bo`). Bản GitHub Pages tự đọc file này để hiện việc, đơn hàng, doanh thu ở chế độ **chỉ xem**. ⚠️ Repo là **PUBLIC**: nội dung việc, tên khách, giá trị đơn sẽ công khai trên GitHub.
 
+**Cập nhật (27/12/2026): PhongH — Command Center: phiên Claude Code, chờ bạn duyệt, token hôm nay.** Theo ý tưởng các repo GitHub cùng chủ đề (`paulrobello/claude-office`, `ilfpns/SaturnLoft`, `eliautobot/my-virtual-office`): gắn thêm hook `Notification` (→ "chờ bạn duyệt"), `Stop`/`SubagentStop` (→ "xong lượt" + cộng token). Mở **📋 Việc** thấy khối **PHIÊN CLAUDE CODE** (mọi phiên đang chạy trên máy: dự án, model, hoạt động gần nhất, % ngữ cảnh, trạng thái ⚙️/⏳/✓/💤) và **token hôm nay** (lượt · vào · ra · cache đọc, đọc từ transcript JSONL, chỉ tính dòng hôm nay, mỗi message 1 lần). Phiên đang chờ duyệt → nút đỏ **⏳ Chờ bạn duyệt** trên thanh trên + thông báo nổi. Đồng bộ GitHub chuyển sang git async để không treo server khi pull/push. Không phát hiện agent mới trong `agency-agents` kể từ commit `20fd2f1` (chỉ đổi script/tài liệu).
+
 ---
 
 ## 1. Bạn sẽ có gì

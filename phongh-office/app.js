@@ -14,6 +14,7 @@ let viec = [], daThue = [], suKien = [];
 let coServer = false, nhacMo = false, hookTong = 0, hookSan = false, tbHen = null;
 let don = [], tongDon = { daThu: 0, choThu: 0, soDon: 0 }, dvMo = false, dangThueGoi = null, dangGuiGoi = null;
 let dongBo = { luc: null, ok: null, dangChay: false, loi: null };
+let phien = [], dungLuong = null, phienSig = '', daBaoDuyet = new Set();
 const henSang = {};
 
 /* ---------- danh sách phòng ban (bên trái) ---------- */
@@ -258,7 +259,24 @@ function veViec() {
   }).join('') || `<div class="trong">${coServer ? 'Chưa có việc nào. Chọn phòng ban + agent ở ô Giao việc dưới cùng, gõ việc rồi bấm ➤.' : 'Chưa có việc nào được đồng bộ.'}</div>`;
   const hd = suKien.slice(-24).reverse().map((ev) => `<div class="hd"><span class="t">${esc(String(ev.luc || '').slice(11, 19))}</span><span class="ai">[${esc(ev.ten || 'Claude')}]</span><span class="n">${esc(ev.congCu)}${ev.chiTiet ? ' · ' + esc(ev.chiTiet) : ''}</span></div>`).join('')
     || '<div class="trong">Chưa có hoạt động. Gắn hook: <code>node phongh-office\\tools\\gan-hook.cjs</code> rồi mở phiên Claude Code mới.</div>';
-  $('vc-than').innerHTML = ds + `<div class="vc-hd"><h5>HOẠT ĐỘNG THẬT (HOOK CLAUDE CODE)</h5>${hd}</div>`;
+  const ttPhien = { 'dang-lam': ['⚙️ ĐANG LÀM', 'dang-lam'], 'cho-duyet': ['⏳ CHỜ BẠN DUYỆT', 'loi'], xong: ['✓ XONG LƯỢT', 'xong'], loi: ['✗ LỖI', 'loi'], nghi: ['💤 NGHỈ', 'cho'] };
+  const dlHtml = (dungLuong && dungLuong.tong && dungLuong.tong.luot)
+    ? `<div class="dl-tong">HÔM NAY (${esc(dungLuong.ngay || '')}): <b>${(dungLuong.tong.luot || 0).toLocaleString('vi-VN')}</b> lượt · vào <b>${fmtTok(dungLuong.tong.vao)}</b> · ra <b>${fmtTok(dungLuong.tong.ra)}</b> · cache đọc <b>${fmtTok(dungLuong.tong.cacheDoc)}</b></div>` : '';
+  const phienHtml = (coServer && phien.length)
+    ? `<div class="phien-hop"><h5>PHIÊN CLAUDE CODE (${phien.length})</h5>${dlHtml}${phien.map((p) => {
+        const [nhan, lop] = ttPhien[p.trangThai] || ttPhien.nghi;
+        const pct = p.contextMax ? Math.min(100, Math.round((p.context / p.contextMax) * 100)) : 0;
+        const ctx = p.contextMax ? `<span class="ctx${pct >= 80 ? ' cao' : ''}" title="Ngữ cảnh đã dùng ${pct}%"><i style="width:${pct}%"></i></span><span class="meta">${pct}%</span>` : '';
+        return `<div class="phien-dong">
+          <span class="trang-tt ${lop}">${nhan}</span>
+          <span class="du-an">${esc(p.cwd || 'Claude Code')}</span>
+          <span class="giua">${esc(p.congCu || '')}${p.chiTiet ? ' · ' + esc(p.chiTiet) : ''}</span>
+          ${p.model ? `<span class="meta">${esc(p.model)}</span>` : ''}
+          ${ctx}
+          <span class="meta">${esc(String(p.luc || '').slice(11, 19))}</span>
+        </div>`;
+      }).join('')}</div>` : '';
+  $('vc-than').innerHTML = phienHtml + ds + `<div class="vc-hd"><h5>HOẠT ĐỘNG THẬT (HOOK CLAUDE CODE)</h5>${hd}</div>`;
 }
 
 /* ---------- lệnh copy cho tất cả việc đang chờ ---------- */
@@ -341,12 +359,40 @@ function themHoatDong(ev) {
   }
 }
 
+function fmtTok(n) {
+  n = Number(n) || 0;
+  return n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n);
+}
+function capNhatChipDuyet() {
+  const b = $('cb-duyet'); if (!b) return;
+  const so = phien.filter((p) => p.trangThai === 'cho-duyet').length;
+  b.classList.toggle('hien', so > 0);
+  if (so) b.textContent = '⏳ Chờ bạn duyệt' + (so > 1 ? ' (' + so + ')' : '');
+}
+function capNhatPhien(ds, dl) {
+  let coMoi = false;
+  for (const p of ds) {
+    if (p.trangThai !== 'cho-duyet') continue;
+    const k = p.id + '|' + p.luc;
+    if (daBaoDuyet.has(k)) continue;
+    daBaoDuyet.add(k); coMoi = true;
+    hienThongBao(`<b>⏳ Claude Code đang chờ bạn duyệt</b>${esc(p.cwd || 'phiên ' + p.id)} · ${esc(p.congCu || '')}${p.chiTiet ? ' · ' + esc(p.chiTiet) : ''}`, 9000);
+  }
+  if (daBaoDuyet.size > 200) daBaoDuyet = new Set();
+  const sig = JSON.stringify([ds.map((p) => [p.id, p.trangThai, p.luc, p.context]), dl && dl.tong]);
+  if (sig === phienSig) return;
+  phienSig = sig; phien = ds; dungLuong = dl || null;
+  capNhatChipDuyet();
+  if (nhacMo) veViec();
+}
+
 async function pollSuKien() {
   if (!coServer) return;
   try {
     const r = await fetch(hookSan ? './api/su-kien?since=' + hookTong : './api/su-kien', { cache: 'no-store' });
     if (!r.ok) return;
     const j = await r.json();
+    if (j.phien || j.dungLuong !== undefined) capNhatPhien(j.phien || [], j.dungLuong);
     if (!hookSan) { hookSan = true; hookTong = j.tong || 0; return; } // lần đầu: chỉ lấy mốc, không đổ log cũ
     if (!j.tong || j.tong <= hookTong) return;
     hookTong = j.tong;
@@ -553,10 +599,12 @@ $('nut-toancanh').onclick = () => {
   C.datLaiToanCanh();
   veDanhSachPhong();
 };
-$('nut-viec').onclick = () => {
+function moViec() {
   $('ho-so').classList.remove('hien'); $('dich-vu').classList.remove('hien'); dvMo = false; dangXem = null;
   nhacMo = true; $('viec').classList.add('hien'); veViec(); if (coServer) taiViec();
-};
+}
+$('nut-viec').onclick = moViec;
+$('cb-duyet').onclick = moViec;
 $('vc-dong').onclick = () => { nhacMo = false; $('viec').classList.remove('hien'); };
 $('vc-than').onclick = (e) => {
   const het = e.target.closest('[data-copy-het]');
@@ -657,4 +705,4 @@ window.__phongh = { PHONG, PHONG_BAN, NGUON, GOI, C, moPhong, moAgent, chonPhong
   moDichVu, guiGoi, thueGoi, luuDon, donTiep, taiDon,
   get coServer() { return coServer; }, get viec() { return viec; }, get daThue() { return daThue; },
   get don() { return don; }, get tongDon() { return tongDon; },
-  get dongBo() { return dongBo; } };
+  get dongBo() { return dongBo; }, get phien() { return phien; }, get dungLuong() { return dungLuong; } };

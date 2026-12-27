@@ -42,6 +42,21 @@ button{font:inherit;color:inherit;cursor:pointer}
 .nut-nhom{display:flex;gap:6px}
 .nut-nhom button{padding:6px 11px;border-radius:8px;border:1px solid var(--vien);background:rgba(18,21,38,.85);font-size:12px;transition:.15s}
 .nut-nhom button:hover{border-color:var(--cy);color:var(--cy)}
+#cb-duyet{display:none;border-color:var(--hong)!important;color:#ffd0d8!important;background:rgba(120,20,40,.55)!important;animation:nhapDuyet 1.2s infinite}
+#cb-duyet.hien{display:inline-block}
+@keyframes nhapDuyet{50%{box-shadow:0 0 14px -3px var(--hong)}}
+.phien-hop{margin-bottom:12px;padding:10px 12px;border:1px solid var(--vien);border-radius:10px;background:rgba(14,16,30,.7)}
+.phien-hop h5{margin:0 0 8px;font-size:10px;letter-spacing:.1em;color:var(--vang)}
+.phien-dong{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid rgba(44,49,80,.55);font-size:12px}
+.phien-dong:first-of-type{border-top:0}
+.phien-dong .du-an{font-weight:600;flex:none}
+.phien-dong .giua{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--chu-mo);font-size:11px}
+.phien-dong .meta{color:var(--chu-mo);font-size:10.5px;font-family:var(--mono);flex:none}
+.ctx{width:120px;height:6px;border-radius:999px;background:rgba(44,49,80,.7);overflow:hidden;flex:none}
+.ctx i{display:block;height:100%;background:var(--cy)}
+.ctx.cao i{background:var(--hong)}
+.dl-tong{font-size:11px;color:var(--chu-mo);margin-bottom:6px}
+.dl-tong b{color:var(--chu)}
 
 /* ---- phòng ban (trái) ---- */
 #bang-phong-ban{position:fixed;left:12px;top:62px;bottom:16px;width:264px;z-index:15;display:flex;flex-direction:column;
@@ -212,6 +227,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="o"><b id="ts-thu">0 đ</b><span>ĐÃ THU</span></div>
   </div>
   <div class="nut-nhom">
+    <button id="cb-duyet" title="Claude Code đang chờ bạn duyệt — bấm để xem">⏳ Chờ bạn duyệt</button>
     <button id="nut-dichvu">💼 Dịch vụ</button>
     <button id="nut-viec">📋 Việc <span id="nv-dem" class="nho-dem an">0</span></button>
     <button id="nut-dongbo" title="Đồng bộ dữ liệu local lên GitHub để bản Pages giống local">☁ Đồng bộ</button>

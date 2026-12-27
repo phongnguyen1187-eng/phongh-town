@@ -18,10 +18,12 @@ Văn phòng 3D mới của PhongH Town, dựng theo repo GitHub **msitarzewski/a
 
 ## Hook Claude Code (đã gắn)
 
-- File: `tools/hook-claude-code.mjs` — đọc JSON hook từ stdin, ghi 1 dòng `{luc, congCu, chiTiet, phong, agent, ten}`. Nhận diện agent qua `agent_type` trong payload (name của subagent); không có thì ghi `ten: Claude`.
+- File: `tools/hook-claude-code.mjs` — đọc JSON hook từ stdin, ghi 1 dòng `{luc, loai, congCu, chiTiet, phong, agent, ten, phien, cwd, model}` vào `du-lieu/events.jsonl`. Nhận diện agent qua `agent_type` trong payload (name của subagent); không có thì ghi `ten: Claude`.
+- 4 hook đã gắn (27/12/2026): `PreToolUse` (hoạt động thật) · `Notification` (`permission_prompt|idle_prompt|agent_needs_input` → "chờ bạn duyệt") · `Stop` + `SubagentStop` (xong lượt + cộng token hôm nay).
+- **Phiên Claude Code + chờ bạn duyệt** (ý tưởng từ các repo GitHub `claude-office`, `SaturnLoft`, `my-virtual-office`): mở **📋 Việc** → khối **PHIÊN CLAUDE CODE** liệt kê mọi phiên đang chạy trên máy (tên thư mục dự án, model, hoạt động gần nhất, thanh % ngữ cảnh, trạng thái ⚙️ đang làm / ⏳ chờ bạn duyệt / ✓ xong lượt / 💤 nghỉ). Khi có phiên chờ duyệt, thanh trên hiện nút đỏ **⏳ Chờ bạn duyệt** (bấm để mở) và có thông báo nổi.
+- **Token hôm nay** (`du-lieu/dung-luong.json`): hook `Stop`/`PreToolUse` đọc transcript JSONL (chỉ phần mới, mỗi `message.id` tính 1 lần, chỉ dòng của hôm nay) → tổng `lượt · vào · ra · cache đọc` hiện đầu khối phiên. Không ước tính tiền (bạn dùng gói MiniMax).
 - Gắn/gỡ: `node phongh-office\tools\gan-hook.cjs` (gắn) · `--xem` (trạng thái) · `--go` (gỡ). Script sửa `D:\MCP GOOGLE\.claude\settings.json` và để sao lưu `settings.json.bak-phongh`.
-- Đã gắn sẵn hook PreToolUse trong `settings.json` ngày 26/12/2026. Hook có thể cần mở phiên Claude Code mới.
-- Lưu ý: hook ghi **mọi** lần gọi công cụ trong phiên Claude Code ở `D:\MCP GOOGLE` (kể cả việc không phải của agent PhongH) — đó là hoạt động thật, có thể lẫn việc tay.
+- Lưu ý: hook ghi **mọi** lần gọi công cụ trong phiên Claude Code ở `D:\MCP GOOGLE` (kể cả việc không phải của agent PhongH) — đó là hoạt động thật, có thể lẫn việc tay. Sự kiện hook và token chỉ nằm trên máy (`du-lieu/`, gitignored), không đồng bộ lên GitHub.
 
 ## 💼 Kiếm tiền: tab DỊCH VỤ + ĐƠN HÀNG (26/12/2026)
 
@@ -74,7 +76,7 @@ Trên **GitHub Pages không có server** → xem được danh mục/3D/tìm ki�
 |---|---|
 | `GET /phongh-office/api/viec` | danh sách việc (`du-lieu/viec/*.json`, kèm `lenh`) + danh sách agent đã thuê + trạng thái đồng bộ `dongBo` |
 | `POST /phongh-office/api/viec` | tạo việc `{ phongBan, agent?, noiDung }` → trả `{ viec, lenh }`; hẹn đồng bộ GitHub sau 8 giây |
-| `GET /phongh-office/api/su-kien?since=N` | hoạt động thật hook ghi vào `du-lieu/events.jsonl` |
+| `GET /phongh-office/api/su-kien?since=N` | hoạt động thật hook ghi vào `du-lieu/events.jsonl` + `phien` (phiên Claude Code đang chạy, trạng thái chờ duyệt) + `dungLuong` (token hôm nay) |
 | `GET /phongh-office/api/thue` | các slug đã cài trong `.claude/agents/phongh/` |
 | `POST /phongh-office/api/thue` | cài agent `{ phongBan, agent? }` từ GitHub → `.claude/agents/phongh/<slug>.md` (tải song song 8 file, có cache `du-lieu/md-cache/`); hẹn đồng bộ |
 | `GET /phongh-office/api/dong-bo` | trạng thái đồng bộ + dữ liệu công khai hiện tại |
@@ -93,8 +95,8 @@ Thư mục `phongh-office/du-lieu/` (việc, sự kiện, cache .md, `dong-bo.js
 | `canh.js` | Cảnh 3D Three.js (giống `van-phong-ai/canh.js`, bỏ kịch bản giao việc) |
 | `app.js` | Bảng phòng ban, tìm kiếm, hồ sơ phòng ban/agent, giao việc, hàng đợi, thuê phòng ban, hoạt động hook |
 | `index.html` | Giao diện + CSS |
-| `tools/hook-claude-code.mjs` | Hook PreToolUse ghi hoạt động thật |
-| `tools/gan-hook.cjs` | Gắn / xem / gỡ hook trong `.claude/settings.json` (có sao lưu) |
+| `tools/hook-claude-code.mjs` | Hook PreToolUse/Notification/Stop/SubagentStop ghi hoạt động thật + token hôm nay |
+| `tools/gan-hook.cjs` | Gắn / xem / gỡ 4 hook trong `.claude/settings.json` (có sao lưu) |
 | `tools/cap-nhat-viec.cjs` | Cập nhật nhanh 1 việc (dang-lam / xong / loi / cho) từ terminal |
 | `tools/gen-nhan-vat.mjs` | Sinh 18 ảnh trưởng phòng (MiniMax Image-01, nền cyan) |
 | `linh_vat/` | 18 ảnh PNG trưởng phòng (gốc `linh_vat_goc/` bị gitignore) |

@@ -246,6 +246,32 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await p2.close();
   console.log('16) dong bo + Pages chi xem ->', JSON.stringify({ ...a16, pages: { ...a16b, ...a16c, ...a16d }, stateViec: (st.viec || []).length, stateDon: (st.don || []).length, loi2: loi2.length }));
 
+  // 17) phien Claude Code + token hom nay: gia lap hook Notification + token tu transcript
+  const fTmp = path.join(OUT, 'tmp-kiemtra-transcript.jsonl');
+  const ts = new Date().toISOString();
+  const ms1 = { type: 'assistant', timestamp: ts, message: { id: 'kt_msg_1', model: 'Test-Model', usage: { input_tokens: 100, output_tokens: 50, cache_read_input_tokens: 200, cache_creation_input_tokens: 10 } } };
+  const ms2 = { type: 'assistant', timestamp: ts, message: { id: 'kt_msg_2', model: 'Test-Model', usage: { input_tokens: 30, output_tokens: 20, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } } };
+  fs.writeFileSync(fTmp, [JSON.stringify(ms1), JSON.stringify(ms1), JSON.stringify(ms2)].join('\n') + '\n');
+  const nen = { session_id: 'kiemtra-phien-1', cwd: 'D:/MCP GOOGLE/demo-kiemtra', model: 'Test-Model', transcript_path: fTmp };
+  execFileSync(process.execPath, [HOOK], { input: JSON.stringify({ ...nen, hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'ls' }, context_window: { context_window_size: 200000 } }) });
+  execFileSync(process.execPath, [HOOK], { input: JSON.stringify({ ...nen, hook_event_name: 'Notification', message: 'Claude needs your permission to use Bash' }) });
+  await sleep(3200);
+  let a17 = await page.evaluate(() => {
+    const p = (window.__phongh.phien || []).find((x) => x.cwd === 'demo-kiemtra');
+    return { phien: p && { trangThai: p.trangThai, model: p.model, context: p.context, contextMax: p.contextMax }, chip: document.getElementById('cb-duyet').className, chipText: document.getElementById('cb-duyet').textContent, dungLuong: window.__phongh.dungLuong && window.__phongh.dungLuong.tong };
+  });
+  await page.click('#cb-duyet'); await sleep(500);
+  const a17b = await page.evaluate(() => ({
+    hop: !!document.querySelector('#vc-than .phien-hop'),
+    dong: document.querySelectorAll('#vc-than .phien-dong').length,
+    dl: (document.querySelector('#vc-than .dl-tong') || {}).textContent || '',
+  }));
+  await page.click('#vc-dong');
+  const stDl = JSON.parse(fs.readFileSync(path.join(ROOT, 'phongh-office', 'du-lieu', 'dung-luong.json'), 'utf8'));
+  const tp = stDl.phien['kiemtra-phien-1'] || {};
+  console.log('17) phien + token ->', JSON.stringify({ ...a17, ...a17b, tokenPhien: { luot: tp.luot, vao: tp.vao, ra: tp.ra, cacheDoc: tp.cacheDoc, cacheTao: tp.cacheTao } }));
+  try { fs.unlinkSync(fTmp); } catch {}
+
   console.log('\n== loi console (' + loi.length + ') ==');
   loi.slice(0, 15).forEach((l) => console.log('  ' + l));
   await browser.close();
