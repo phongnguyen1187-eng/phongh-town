@@ -1,5 +1,5 @@
 {
- "capNhat": "2026-12-27T14:03:11.531Z",
+ "capNhat": "2026-12-27T14:03:25.098Z",
  "viec": [
   {
    "id": "V20261227-d0de",
@@ -24,11 +24,22 @@
    "ketQua": ""
   }
  ],
- "don": [],
+ "don": [
+  {
+   "id": "D20261227-1bb7",
+   "luc": "2026-12-27T14:03:12.728Z",
+   "khach": "Khách thử nghiệm",
+   "goi": "landing-page",
+   "gia": 5000000,
+   "trangThai": "da-thu",
+   "ghiChu": "",
+   "capNhat": "2026-12-27T14:03:15.881Z"
+  }
+ ],
  "tong": {
-  "daThu": 0,
+  "daThu": 5000000,
   "choThu": 0,
-  "soDon": 0
+  "soDon": 1
  },
  "daThue": [
   "healthcare-clinical-evidence-agent",
