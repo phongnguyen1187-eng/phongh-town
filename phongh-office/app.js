@@ -15,6 +15,8 @@ let coServer = false, nhacMo = false, hookTong = 0, hookSan = false, tbHen = nul
 let don = [], tongDon = { daThu: 0, choThu: 0, soDon: 0 }, dvMo = false, dangThueGoi = null, dangGuiGoi = null;
 let dongBo = { luc: null, ok: null, dangChay: false, loi: null };
 let phien = [], dungLuong = null, phienSig = '', daBaoDuyet = new Set();
+let gitInfo = null, gitLuc = 0, chatTheo = {}, dangChat = null, chatModel = 'DeepSeek-Flash';
+let amThanh = localStorage.getItem('phongh-am') !== '0', amCtx = null, trangThaiPhienTruoc = {};
 const henSang = {};
 
 /* ---------- danh sách phòng ban (bên trái) ---------- */
@@ -125,7 +127,9 @@ function moAgent(id, slug, giuDau) {
         ${nutThue}
       </div>
     </div>
-    <div id="hs-file"></div>`;
+    <div id="hs-file"></div>
+    <div class="chat-hop" id="hs-chat"></div>`;
+  veChat(a.slug, id);
   $('hs-than').scrollTop = 0;
 }
 
@@ -133,6 +137,42 @@ function veLaiHoSo() {
   if (!dangXem) return;
   if (dangXem.slug) moAgent(dangXem.phong, dangXem.slug, true);
   else moPhong(dangXem.phong);
+}
+
+/* ---------- chat với agent (gọi API thật qua server local) ---------- */
+function veChat(slug, id) {
+  const kh = $('hs-chat'); if (!kh) return;
+  if (!coServer) {
+    kh.innerHTML = '<h5>💬 HỎI AGENT NÀY</h5><div class="trong">Chat gọi API thật nên cần chạy server trên máy (<code>node tools\\serve.mjs</code>).</div>';
+    return;
+  }
+  const ds = chatTheo[slug] || [];
+  const day = ds.map((m) => `<div class="chat-tin ${m.vai === 'nguoi' ? 'nguoi' : 'agent'}">${esc(m.noiDung)}</div>`).join('');
+  kh.innerHTML = `<h5>💬 HỎI AGENT NÀY (gọi API thật)</h5>
+    <div class="chat-ds" id="chat-ds">${day || '<div class="trong">Chưa có tin nhắn. Hỏi agent về việc bạn cần — nó trả lời theo đúng vai trò trong file .md.</div>'}</div>
+    <div class="chat-form"><input id="chat-o" placeholder="Hỏi ${esc(slug)}…" autocomplete="off" maxlength="2000"><button data-chat-gui="${esc(slug)}" data-chat-phong="${esc(id)}">${dangChat === slug ? 'Đang trả lời…' : 'Gửi'}</button></div>
+    <div class="chat-ghi">Mỗi tin gọi API (tốn token — model ${esc(chatModel)}); chat chỉ lưu tạm trong phiên trang này.</div>`;
+  const dsh = $('chat-ds'); if (dsh) dsh.scrollTop = dsh.scrollHeight;
+}
+async function guiChat(slug, id) {
+  if (!coServer || dangChat) return;
+  const o = $('chat-o'); if (!o) return;
+  const nd = o.value.trim(); if (!nd) return;
+  const ds = chatTheo[slug] || (chatTheo[slug] = []);
+  const lichSu = ds.map((m) => ({ vai: m.vai, noiDung: m.noiDung }));
+  ds.push({ vai: 'nguoi', noiDung: nd });
+  dangChat = slug; veChat(slug, id);
+  try {
+    const r = await fetch('./api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, tinNhan: nd, lichSu }) });
+    const j = await r.json();
+    if (!r.ok || !j.ok) throw new Error(j.loi || ('HTTP ' + r.status));
+    if (j.model) chatModel = j.model;
+    ds.push({ vai: 'agent', noiDung: j.traLoi });
+  } catch (e) {
+    ds.push({ vai: 'agent', noiDung: '⚠️ ' + e.message });
+  }
+  dangChat = null;
+  veChat(slug, id);
 }
 
 async function docFile(file, nut) {
@@ -261,7 +301,7 @@ function veViec() {
     || '<div class="trong">Chưa có hoạt động. Gắn hook: <code>node phongh-office\\tools\\gan-hook.cjs</code> rồi mở phiên Claude Code mới.</div>';
   const ttPhien = { 'dang-lam': ['⚙️ ĐANG LÀM', 'dang-lam'], 'cho-duyet': ['⏳ CHỜ BẠN DUYỆT', 'loi'], xong: ['✓ XONG LƯỢT', 'xong'], loi: ['✗ LỖI', 'loi'], nghi: ['💤 NGHỈ', 'cho'] };
   const dlHtml = (dungLuong && dungLuong.tong && dungLuong.tong.luot)
-    ? `<div class="dl-tong">HÔM NAY (${esc(dungLuong.ngay || '')}): <b>${(dungLuong.tong.luot || 0).toLocaleString('vi-VN')}</b> lượt · vào <b>${fmtTok(dungLuong.tong.vao)}</b> · ra <b>${fmtTok(dungLuong.tong.ra)}</b> · cache đọc <b>${fmtTok(dungLuong.tong.cacheDoc)}</b></div>` : '';
+    ? `<div class="dl-tong">HÔM NAY (${esc(dungLuong.ngay || '')}): <b>${(dungLuong.tong.luot || 0).toLocaleString('vi-VN')}</b> lượt · vào <b>${fmtTok(dungLuong.tong.vao)}</b> · ra <b>${fmtTok(dungLuong.tong.ra)}</b> · cache đọc <b>${fmtTok(dungLuong.tong.cacheDoc)}</b> · ≈ <b title="Ước tính theo bang-gia.json — gói MiniMax tính theo gói nên chỉ để tham khảo">$${(Number(dungLuong.tong.tien) || 0).toFixed(2)}</b></div>` : '';
   const phienHtml = (coServer && phien.length)
     ? `<div class="phien-hop"><h5>PHIÊN CLAUDE CODE (${phien.length})</h5>${dlHtml}${phien.map((p) => {
         const [nhan, lop] = ttPhien[p.trangThai] || ttPhien.nghi;
@@ -276,7 +316,7 @@ function veViec() {
           <span class="meta">${esc(String(p.luc || '').slice(11, 19))}</span>
         </div>`;
       }).join('')}</div>` : '';
-  $('vc-than').innerHTML = phienHtml + ds + `<div class="vc-hd"><h5>HOẠT ĐỘNG THẬT (HOOK CLAUDE CODE)</h5>${hd}</div>`;
+  $('vc-than').innerHTML = phienHtml + veGitHtml() + ds + `<div class="vc-hd"><h5>HOẠT ĐỘNG THẬT (HOOK CLAUDE CODE)</h5>${hd}</div>`;
 }
 
 /* ---------- lệnh copy cho tất cả việc đang chờ ---------- */
@@ -363,6 +403,29 @@ function fmtTok(n) {
   n = Number(n) || 0;
   return n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n);
 }
+function capNhatNutAmThanh() {
+  const b = $('nut-amthanh'); if (!b) return;
+  b.textContent = amThanh ? '🔊' : '🔇';
+  b.title = amThanh ? 'Âm thanh: bật (bấm để tắt)' : 'Âm thanh: tắt (bấm để bật)';
+}
+function keu(loai) {
+  if (!amThanh) return;
+  try {
+    amCtx = amCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (amCtx.state === 'suspended') amCtx.resume().catch(() => {});
+    const now = amCtx.currentTime;
+    const not = loai === 'duyet' ? [[880, 0], [660, 0.16], [880, 0.32]] : [[660, 0], [990, 0.13]];
+    for (const [f, t] of not) {
+      const o = amCtx.createOscillator(), g = amCtx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, now + t);
+      g.gain.exponentialRampToValueAtTime(0.09, now + t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + t + 0.16);
+      o.connect(g).connect(amCtx.destination);
+      o.start(now + t); o.stop(now + t + 0.2);
+    }
+  } catch {}
+}
 function capNhatChipDuyet() {
   const b = $('cb-duyet'); if (!b) return;
   const so = phien.filter((p) => p.trangThai === 'cho-duyet').length;
@@ -370,14 +433,18 @@ function capNhatChipDuyet() {
   if (so) b.textContent = '⏳ Chờ bạn duyệt' + (so > 1 ? ' (' + so + ')' : '');
 }
 function capNhatPhien(ds, dl) {
-  let coMoi = false;
   for (const p of ds) {
-    if (p.trangThai !== 'cho-duyet') continue;
-    const k = p.id + '|' + p.luc;
-    if (daBaoDuyet.has(k)) continue;
-    daBaoDuyet.add(k); coMoi = true;
-    hienThongBao(`<b>⏳ Claude Code đang chờ bạn duyệt</b>${esc(p.cwd || 'phiên ' + p.id)} · ${esc(p.congCu || '')}${p.chiTiet ? ' · ' + esc(p.chiTiet) : ''}`, 9000);
+    if (p.trangThai === 'cho-duyet') {
+      const k = p.id + '|' + p.luc;
+      if (!daBaoDuyet.has(k)) {
+        daBaoDuyet.add(k);
+        keu('duyet');
+        hienThongBao(`<b>⏳ Claude Code đang chờ bạn duyệt</b>${esc(p.cwd || 'phiên ' + p.id)} · ${esc(p.congCu || '')}${p.chiTiet ? ' · ' + esc(p.chiTiet) : ''}`, 9000);
+      }
+    }
+    if (p.trangThai === 'xong' && trangThaiPhienTruoc[p.id] && trangThaiPhienTruoc[p.id] !== 'xong') keu('xong');
   }
+  for (const p of ds) trangThaiPhienTruoc[p.id] = p.trangThai;
   if (daBaoDuyet.size > 200) daBaoDuyet = new Set();
   const sig = JSON.stringify([ds.map((p) => [p.id, p.trangThai, p.luc, p.context]), dl && dl.tong]);
   if (sig === phienSig) return;
@@ -393,12 +460,37 @@ async function pollSuKien() {
     if (!r.ok) return;
     const j = await r.json();
     if (j.phien || j.dungLuong !== undefined) capNhatPhien(j.phien || [], j.dungLuong);
+    if (nhacMo && Date.now() - gitLuc > 15000) taiGit();
     if (!hookSan) { hookSan = true; hookTong = j.tong || 0; return; } // lần đầu: chỉ lấy mốc, không đổ log cũ
     if (!j.tong || j.tong <= hookTong) return;
     hookTong = j.tong;
     for (const ev of j.suKien || []) themHoatDong(ev);
     if (nhacMo) veViec();
   } catch {}
+}
+
+/* ---------- trạng thái kho mã (git) ---------- */
+function veGitHtml() {
+  if (!coServer) return '';
+  const g = gitInfo;
+  const dau = `<h5>KHO MÃ (GIT) <button data-git-refresh="1" title="Tải lại">↻</button>${g && g.url ? `<a href="${esc(g.url)}" target="_blank" rel="noopener">GitHub ↗</a>` : ''}</h5>`;
+  if (!g) return `<div class="git-hop">${dau}<div class="dong">Đang đọc git…</div></div>`;
+  if (g.loi) return `<div class="git-hop">${dau}<div class="dong">Lỗi: ${esc(g.loi)}</div></div>`;
+  return `<div class="git-hop">${dau}
+    <div class="dong">Nhánh <b>${esc(g.nhanh)}</b> · ${g.thayDoi.length ? `<b>${g.thayDoi.length}</b> file thay đổi` : 'sạch'}${g.truoc ? ` · <b>${g.truoc}</b> commit chưa đẩy` : ''}${g.sau ? ` · <b>${g.sau}</b> commit chờ kéo` : ''}</div>
+    ${g.thayDoi.slice(0, 6).map((d) => `<div class="dong">${esc(d)}</div>`).join('')}${g.thayDoi.length > 6 ? `<div class="dong">… +${g.thayDoi.length - 6} file</div>` : ''}
+    ${g.log.map((l) => `<div class="dong">${esc(l.hash)} · ${esc(String(l.luc || '').slice(0, 16).replace('T', ' '))} · ${esc(l.moTa)}</div>`).join('')}
+  </div>`;
+}
+async function taiGit(ve) {
+  if (!coServer) return;
+  try {
+    const r = await fetch('./api/git', { cache: 'no-store' });
+    const j = await r.json();
+    gitInfo = j && j.ok ? j.git : { loi: (j && j.loi) || 'không đọc được git' };
+  } catch { gitInfo = { loi: 'không kết nối được server' }; }
+  gitLuc = Date.now();
+  if ((ve || nhacMo) && nhacMo) veViec();
 }
 
 /* ---------- DỊCH VỤ & ĐƠN HÀNG (kiếm tiền) ---------- */
@@ -571,11 +663,18 @@ $('ds-phong-ban').onclick = (e) => {
   else moPhong(the.dataset.phong);
 };
 $('o-tim').oninput = (e) => veTimKiem(e.target.value);
+$('hs-than').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target && e.target.id === 'chat-o') {
+    const b = $('hs-than').querySelector('[data-chat-gui]'); if (b) b.click();
+  }
+});
 $('hs-than').onclick = (e) => {
   const quay = e.target.closest('[data-quay]');
   if (quay) { moPhong(quay.dataset.quay); return; }
   const doc = e.target.closest('[data-doc]');
   if (doc) { docFile(doc.dataset.doc, doc); return; }
+  const ch = e.target.closest('[data-chat-gui]');
+  if (ch) { guiChat(ch.dataset.chatGui, ch.dataset.chatPhong); return; }
   const tPb = e.target.closest('[data-thue-pb]');
   if (tPb) { thue(tPb.dataset.thuePb); return; }
   const tAg = e.target.closest('[data-thue-agent]');
@@ -601,12 +700,13 @@ $('nut-toancanh').onclick = () => {
 };
 function moViec() {
   $('ho-so').classList.remove('hien'); $('dich-vu').classList.remove('hien'); dvMo = false; dangXem = null;
-  nhacMo = true; $('viec').classList.add('hien'); veViec(); if (coServer) taiViec();
+  nhacMo = true; $('viec').classList.add('hien'); veViec(); if (coServer) { taiViec(); taiGit(); }
 }
 $('nut-viec').onclick = moViec;
 $('cb-duyet').onclick = moViec;
 $('vc-dong').onclick = () => { nhacMo = false; $('viec').classList.remove('hien'); };
 $('vc-than').onclick = (e) => {
+  if (e.target.closest('[data-git-refresh]')) { taiGit(true); return; }
   const het = e.target.closest('[data-copy-het]');
   if (het) { saoChep(taoLenhTatCa(), 'Đã copy lệnh làm tất cả việc đang chờ — dán vào Claude Code'); return; }
   const b = e.target.closest('[data-copy-viec]'); if (!b) return;
@@ -625,6 +725,13 @@ $('dv-than').onclick = (e) => {
   else if (b.dataset.donTiep) donTiep(b.dataset.donTiep);
 };
 $('gv-noi-dung').addEventListener('keydown', (e) => { if (e.key === 'Enter') guiViec(); });
+$('nut-amthanh').onclick = () => {
+  amThanh = !amThanh;
+  localStorage.setItem('phongh-am', amThanh ? '1' : '0');
+  capNhatNutAmThanh();
+  if (amThanh) keu('xong');
+};
+capNhatNutAmThanh();
 $('nut-dongbo').onclick = async () => {
   if (!coServer) { hienThongBao('<b>☁ Bản GitHub Pages</b>Chỉ xem dữ liệu đã đồng bộ. Đồng bộ cần chạy server local.', 4000); return; }
   if (dongBo.dangChay) { hienThongBao('<b>☁ Đang đồng bộ…</b>Đợi vài giây nhé.', 1800); return; }
@@ -705,4 +812,5 @@ window.__phongh = { PHONG, PHONG_BAN, NGUON, GOI, C, moPhong, moAgent, chonPhong
   moDichVu, guiGoi, thueGoi, luuDon, donTiep, taiDon,
   get coServer() { return coServer; }, get viec() { return viec; }, get daThue() { return daThue; },
   get don() { return don; }, get tongDon() { return tongDon; },
-  get dongBo() { return dongBo; }, get phien() { return phien; }, get dungLuong() { return dungLuong; } };
+  get dongBo() { return dongBo; }, get phien() { return phien; }, get dungLuong() { return dungLuong; },
+  get gitInfo() { return gitInfo; }, get chatTheo() { return chatTheo; }, get amThanh() { return amThanh; } };

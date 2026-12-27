@@ -53,6 +53,13 @@ function chiTiet(inp) {
 
 /* Cộng dồn token từ transcript (JSONL) — đọc tăng dần theo offset, mỗi message.id tính 1 lần
  * (transcript ghi lặp 1 assistant message nhiều dòng khi stream). */
+function docBangGia() {
+  try { return JSON.parse(fs.readFileSync(path.join(HERE, '..', 'bang-gia.json'), 'utf8')); } catch { return {}; }
+}
+function tienCua(model, p, bg) {
+  const g = bg[model] || bg.default || { vao: 0, ra: 0, cacheDoc: 0, cacheTao: 0 };
+  return (p.vao * (g.vao || 0) + p.ra * (g.ra || 0) + p.cacheDoc * (g.cacheDoc || 0) + p.cacheTao * (g.cacheTao || 0)) / 1e6;
+}
 function capNhatDungLuong(j) {
   const tp = j.transcript_path;
   if (!tp) return;
@@ -98,6 +105,13 @@ function capNhatDungLuong(j) {
   if (j.model) p.model = j.model;
   const cw = j.context_window && j.context_window.context_window_size;
   if (cw) p.contextMax = cw;
+  const bg = docBangGia();
+  let tongTien = 0;
+  for (const x of Object.values(st.phien)) {
+    x.tien = Math.round(tienCua(x.model, x, bg) * 10000) / 10000;
+    tongTien += x.tien;
+  }
+  st.tong.tien = Math.round(tongTien * 10000) / 10000;
   fs.mkdirSync(DU_LIEU, { recursive: true });
   fs.writeFileSync(DUNG_LUONG, JSON.stringify(st, null, 1) + '\n', 'utf8');
 }

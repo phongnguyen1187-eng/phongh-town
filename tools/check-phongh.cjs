@@ -272,6 +272,38 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   console.log('17) phien + token ->', JSON.stringify({ ...a17, ...a17b, tokenPhien: { luot: tp.luot, vao: tp.vao, ra: tp.ra, cacheDoc: tp.cacheDoc, cacheTao: tp.cacheTao } }));
   try { fs.unlinkSync(fTmp); } catch {}
 
+  // 18) kho ma (git) + chat voi agent (mock API) + am thanh
+  await page.click('#nut-viec'); await sleep(1000);
+  const a18 = await page.evaluate(() => {
+    const g = document.querySelector('#vc-than .git-hop');
+    const dl = (document.querySelector('#vc-than .dl-tong') || {}).textContent || '';
+    const truoc = window.__phongh.amThanh;
+    document.getElementById('nut-amthanh').click();
+    const sau = window.__phongh.amThanh;
+    document.getElementById('nut-amthanh').click();
+    return { gitHop: !!g, gitDong: g ? g.querySelector('.dong').textContent.slice(0, 80) : '', coGia: /\$/.test(dl), amTruoc: truoc, amSau: sau };
+  });
+  await page.click('#vc-dong');
+  const mockChat = (req) => {
+    if (req.url().includes('/phongh-office/api/chat')) return req.respond({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, traLoi: 'Xin chào! (mock thử)', model: 'Test-Model' }) });
+    req.continue();
+  };
+  await page.setRequestInterception(true);
+  page.on('request', mockChat);
+  await page.evaluate(() => window.__phongh.moAgent('design', 'design-ui-designer'));
+  await sleep(400);
+  const a18b = await page.evaluate(() => ({ coChat: !!document.getElementById('chat-o'), coNut: !!document.querySelector('[data-chat-gui]') }));
+  await page.type('#chat-o', 'Xin chao');
+  await page.click('[data-chat-gui]');
+  await sleep(900);
+  const a18c = await page.evaluate(() => ({
+    tin: [...document.querySelectorAll('#hs-chat .chat-tin')].map((x) => x.className.replace('chat-tin ', '') + ':' + x.textContent.slice(0, 30)),
+    ghi: (document.querySelector('#hs-chat .chat-ghi') || {}).textContent || '',
+  }));
+  page.off('request', mockChat);
+  await page.setRequestInterception(false);
+  console.log('18) git + chat + am thanh ->', JSON.stringify({ ...a18, ...a18b, ...a18c }));
+
   console.log('\n== loi console (' + loi.length + ') ==');
   loi.slice(0, 15).forEach((l) => console.log('  ' + l));
   await browser.close();

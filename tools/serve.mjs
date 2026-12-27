@@ -327,6 +327,69 @@ async function xuLyApi(req, res, duong, u) {
     }
   }
 
+  if (duong === '/phongh-office/api/chat' && req.method === 'POST') {
+    const ip = String(req.socket.remoteAddress || '');
+    if (!/^(::1|::ffff:127\.0\.0\.1|127\.0\.0\.1)$/.test(ip)) return traJson(res, 403, { ok: false, loi: 'chat chỉ cho phép từ máy này (localhost)' });
+    let j;
+    try { j = await docThan(req); } catch (e) { return traJson(res, 400, { ok: false, loi: e.message }); }
+    const tinNhan = String(j.tinNhan || '').trim();
+    if (!tinNhan) return traJson(res, 400, { ok: false, loi: 'thiếu tinNhan' });
+    if (tinNhan.length > 2000) return traJson(res, 400, { ok: false, loi: 'tin nhắn quá dài (tối đa 2000 ký tự)' });
+    const base = process.env.ANTHROPIC_BASE_URL, key = process.env.ANTHROPIC_AUTH_TOKEN;
+    if (!base || !key) return traJson(res, 503, { ok: false, loi: 'server thiếu ANTHROPIC_BASE_URL / ANTHROPIC_AUTH_TOKEN trong biến môi trường' });
+    let pb = null, a = null;
+    for (const x of PHONG_BAN) { const y = x.agents.find((z) => z.slug === String(j.slug || '')); if (y) { pb = x; a = y; break; } }
+    if (!a) return traJson(res, 400, { ok: false, loi: 'không có agent ' + String(j.slug || '').slice(0, 80) });
+    const messages = [];
+    for (const m of (Array.isArray(j.lichSu) ? j.lichSu.slice(-8) : [])) {
+      const vai = m && m.vai === 'agent' ? 'assistant' : 'user';
+      const nd = String((m && m.noiDung) || '').slice(0, 2000).trim();
+      if (!nd) continue;
+      if (messages.length && messages[messages.length - 1].role === vai) messages[messages.length - 1].content += '\n' + nd;
+      else messages.push({ role: vai, content: nd });
+    }
+    if (!messages.length || messages[messages.length - 1].role !== 'user') messages.push({ role: 'user', content: tinNhan });
+    const system = `Bạn là ${a.ten} — agent thuộc phòng ${pb.tenVi} trong văn phòng AI PhongH (bộ agent msitarzewski/agency-agents). Mô tả công việc: ${a.moTa}${a.vibe ? ' Vibe: ' + a.vibe : ''}. Trả lời ngắn gọn, thực dụng, bằng tiếng Việt, tối đa ~200 từ; không bịa số liệu, thiếu dữ liệu thì nói rõ cần gì.`;
+    const model = process.env.ANTHROPIC_MODEL || 'DeepSeek-Flash';
+    try {
+      const r = await fetch(base.replace(/\/$/, '') + '/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-api-key': key, authorization: 'Bearer ' + key, 'anthropic-version': '2023-06-01' },
+        body: JSON.stringify({ model, max_tokens: 700, system, messages }),
+        signal: AbortSignal.timeout(60000),
+      });
+      const kq = await r.json().catch(() => null);
+      if (!r.ok || !kq) return traJson(res, 502, { ok: false, loi: 'API lỗi HTTP ' + r.status + (kq && kq.error ? ': ' + String(kq.error.message || '').slice(0, 120) : '') });
+      const traLoi = Array.isArray(kq.content) ? kq.content.map((c) => (c && c.type === 'text' ? c.text : '')).join('').trim() : '';
+      if (!traLoi) return traJson(res, 502, { ok: false, loi: 'API không trả về nội dung' });
+      return traJson(res, 200, { ok: true, traLoi, model, dung: kq.usage || null });
+    } catch (e) {
+      return traJson(res, 502, { ok: false, loi: 'Không gọi được API: ' + String(e.message || e).slice(0, 160) });
+    }
+  }
+
+  if (duong === '/phongh-office/api/git' && req.method === 'GET') {
+    try {
+      const nhanh = await git(['rev-parse', '--abbrev-ref', 'HEAD']);
+      const st = await git(['status', '--short']);
+      const thayDoi = st ? st.split('\n').filter(Boolean) : [];
+      const log = await git(['log', '-3', '--format=%h|%cI|%s']);
+      const sau = Number((await git(['rev-list', '--count', 'HEAD..origin/main']).catch(() => '0')) || 0);
+      const truoc = Number((await git(['rev-list', '--count', 'origin/main..HEAD']).catch(() => '0')) || 0);
+      const remote = await git(['remote', 'get-url', 'origin']).catch(() => '');
+      const url = String(remote).replace(/^git@github\.com:/, 'https://github.com/').replace(/\.git$/, '');
+      return traJson(res, 200, {
+        ok: true,
+        git: {
+          nhanh, thayDoi, sau, truoc, url,
+          log: log.split('\n').filter(Boolean).map((l) => { const p = l.split('|'); return { hash: p[0], luc: p[1], moTa: p.slice(2).join('|') }; }),
+        },
+      });
+    } catch (e) {
+      return traJson(res, 200, { ok: false, loi: String(e.message || e).slice(0, 160) });
+    }
+  }
+
   if (duong === '/phongh-office/api/thue' && req.method === 'GET') {
     return traJson(res, 200, { ok: true, daCai: daThue(), thuMuc: CLAUDE_AGENTS });
   }

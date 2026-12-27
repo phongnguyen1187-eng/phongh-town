@@ -25,6 +25,13 @@ Văn phòng 3D mới của PhongH Town, dựng theo repo GitHub **msitarzewski/a
 - Gắn/gỡ: `node phongh-office\tools\gan-hook.cjs` (gắn) · `--xem` (trạng thái) · `--go` (gỡ). Script sửa `D:\MCP GOOGLE\.claude\settings.json` và để sao lưu `settings.json.bak-phongh`.
 - Lưu ý: hook ghi **mọi** lần gọi công cụ trong phiên Claude Code ở `D:\MCP GOOGLE` (kể cả việc không phải của agent PhongH) — đó là hoạt động thật, có thể lẫn việc tay. Sự kiện hook và token chỉ nằm trên máy (`du-lieu/`, gitignored), không đồng bộ lên GitHub.
 
+## Chat với agent · Chi phí ước tính · Kho mã (git) · Âm thanh (27/12/2026)
+
+- **💬 Hỏi agent này** (trong hồ sơ từng agent, chỉ chạy local): ô chat gọi `POST /phongh-office/api/chat` → server dùng `ANTHROPIC_BASE_URL` + `ANTHROPIC_AUTH_TOKEN` + `ANTHROPIC_MODEL` trong biến môi trường, system prompt = tên + phòng ban + mô tả + vibe của agent trong `du-lieu.js`. `max_tokens: 700`, chỉ nhận request từ localhost, lịch sử tối đa 8 tin gần nhất. **Mỗi tin tốn token thật**; lưu tạm trong phiên trang. Trên GitHub Pages hiện nhắc cần server local.
+- **≈ $ chi phí hôm nay**: `bang-gia.json` (USD / 1 triệu token: vào, ra, cache đọc, cache tạo) — hook cộng `tien` theo từng phiên và tổng; hiện cạnh token trong khối PHIÊN CLAUDE CODE. Giá mặc định là **ước tính tham khảo** DeepSeek V4.1 Flash ($0.30 vào / $1.20 ra / cache ~$0.006, 12/2026); bạn dùng gói MiniMax Token Plan nên chỉ để so sánh tương đối — sửa số trong `bang-gia.json` khi cần.
+- **KHO MÃ (GIT)** trong 📋 Việc (`GET /phongh-office/api/git`): nhánh hiện tại, danh sách file đang thay đổi (tối đa 6 dòng), số commit chưa đẩy / chờ kéo, 3 commit gần nhất, link mở GitHub; tự tải lại 15 giây/lần khi mở bảng + nút ↻.
+- **🔊/🔇 Âm thanh** trên thanh trên: tiếng bíp WebAudio (không cần file) khi có phiên **chờ bạn duyệt** (3 nốt) và khi phiên **xong lượt** (2 nốt); lưu lựa chọn vào `localStorage` (`phongh-am`). Trình duyệt chỉ cho phát sau lần bấm đầu tiên trên trang.
+
 ## 💼 Kiếm tiền: tab DỊCH VỤ + ĐƠN HÀNG (26/12/2026)
 
 Dựng từ nghiên cứu thị trường (xem [`NGHIEN-CUU.md`](NGHIEN-CUU.md)). Nút **💼 Dịch vụ** trên thanh trên mở bảng gồm:
@@ -81,6 +88,8 @@ Trên **GitHub Pages không có server** → xem được danh mục/3D/tìm ki�
 | `POST /phongh-office/api/thue` | cài agent `{ phongBan, agent? }` từ GitHub → `.claude/agents/phongh/<slug>.md` (tải song song 8 file, có cache `du-lieu/md-cache/`); hẹn đồng bộ |
 | `GET /phongh-office/api/dong-bo` | trạng thái đồng bộ + dữ liệu công khai hiện tại |
 | `POST /phongh-office/api/dong-bo` | đồng bộ ngay (pull → ghi `du-lieu-trang-thai.json` → commit + push) |
+| `POST /phongh-office/api/chat` | hỏi agent `{ slug, tinNhan, lichSu? }` → gọi API thật (chỉ localhost), trả `{ traLoi, model }` |
+| `GET /phongh-office/api/git` | trạng thái kho mã: nhánh, file thay đổi, commit gần nhất, link GitHub |
 
 Thư mục `phongh-office/du-lieu/` (việc, sự kiện, cache .md, `dong-bo.json`) nằm trong `.gitignore`. File `du-lieu-trang-thai.json` thì **nằm trong repo** (để Pages đọc được).
 
@@ -90,6 +99,7 @@ Thư mục `phongh-office/du-lieu/` (việc, sự kiện, cache .md, `dong-bo.js
 |---|---|
 | `du-lieu.js` | **Tự động sinh** bởi `tools/tao-du-lieu-phongh.cjs` — 18 phòng ban + 269 agent. Đừng sửa tay |
 | `goi-dich-vu.js` | 6 gói dịch vụ + 5 bước kiếm tiền + `taoNoiDungGoi()` |
+| `bang-gia.json` | Giá ước tính USD / 1 triệu token theo model (sửa tay khi giá đổi) |
 | `NGHIEN-CUU.md` | Tóm tắt nghiên cứu web · TikTok · Facebook · GitHub + nguồn |
 | `cau-hinh.js` | Mặt bằng 6×3, tên tiếng Việt, màu sàn, danh sách nhân vật |
 | `canh.js` | Cảnh 3D Three.js (giống `van-phong-ai/canh.js`, bỏ kịch bản giao việc) |

@@ -1,0 +1,5 @@
+{
+  "_ghiChu": "Giá USD / 1 triệu token — ƯỚC TÍNH tham khảo (DeepSeek V4.1 Flash, 12/2026: $0.30 vào / $1.20 ra, cache đọc ~$0.006). Gói MiniMax Token Plan trả theo gói nên số này chỉ để so sánh tương đối. Sửa số ở đây khi giá thay đổi.",
+  "DeepSeek-Flash": { "vao": 0.30, "ra": 1.20, "cacheDoc": 0.006, "cacheTao": 0.30 },
+  "default": { "vao": 0.30, "ra": 1.20, "cacheDoc": 0.006, "cacheTao": 0.30 }
+}
