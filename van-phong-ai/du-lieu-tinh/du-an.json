@@ -1,6 +1,6 @@
 {
- "luc": "2026-12-26T09:23:39.738Z",
- "ngay": "2026-12-26",
+ "luc": "2026-12-27T12:57:33.027Z",
+ "ngay": "2026-12-27",
  "duAn": {
   "ten": "TONY FRUIT — Fanpage",
   "trangThai": "Đang chạy",
@@ -30,7 +30,7 @@
   {
    "id": "do-so-lieu",
    "coVaiTro": true,
-   "soViec": 4
+   "soViec": 11
   },
   {
    "id": "tra-loi-comment",
@@ -40,10 +40,73 @@
   {
    "id": "it",
    "coVaiTro": true,
-   "soViec": 3
+   "soViec": 5
   }
  ],
  "taiLieu": [
+  {
+   "ten": "it-watch-trangthai.json",
+   "duongDan": "du-lieu-tinh/tai-lieu/reports/it-watch-trangthai.json",
+   "loai": "bao-cao",
+   "kb": 0.8,
+   "luc": "2026-12-27T12:57:02.990Z"
+  },
+  {
+   "ten": "cau-hinh-may-tinh.json",
+   "duongDan": "du-lieu-tinh/tai-lieu/reports/cau-hinh-may-tinh.json",
+   "loai": "bao-cao",
+   "kb": 38.3,
+   "luc": "2026-12-27T12:56:29.434Z"
+  },
+  {
+   "ten": "it-canh-bao-trangthai.json",
+   "duongDan": "du-lieu-tinh/tai-lieu/reports/it-canh-bao-trangthai.json",
+   "loai": "bao-cao",
+   "kb": 0.5,
+   "luc": "2026-12-27T12:56:18.058Z"
+  },
+  {
+   "ten": "IT_KIEM_TRA_VP19MCT_2026-12-27.md",
+   "duongDan": "du-lieu-tinh/tai-lieu/reports/IT_KIEM_TRA_VP19MCT_2026-12-27.md",
+   "loai": "bao-cao",
+   "kb": 2.6,
+   "luc": "2026-12-27T12:56:16.768Z"
+  },
+  {
+   "ten": "it-mang-VP19MCT-2026-12-27.json",
+   "duongDan": "du-lieu-tinh/tai-lieu/reports/it-mang-VP19MCT-2026-12-27.json",
+   "loai": "bao-cao",
+   "kb": 6.5,
+   "luc": "2026-12-27T12:56:16.766Z"
+  },
+  {
+   "ten": "IT_KIEM_TRA_VP212_2026-12-27.md",
+   "duongDan": "du-lieu-tinh/tai-lieu/reports/IT_KIEM_TRA_VP212_2026-12-27.md",
+   "loai": "bao-cao",
+   "kb": 2.1,
+   "luc": "2026-12-27T12:55:40.417Z"
+  },
+  {
+   "ten": "it-mang-VP212-2026-12-27.json",
+   "duongDan": "du-lieu-tinh/tai-lieu/reports/it-mang-VP212-2026-12-27.json",
+   "loai": "bao-cao",
+   "kb": 1.5,
+   "luc": "2026-12-27T12:55:40.414Z"
+  },
+  {
+   "ten": "it-thiet-bi-da-biet.json",
+   "duongDan": "du-lieu-tinh/tai-lieu/reports/it-thiet-bi-da-biet.json",
+   "loai": "bao-cao",
+   "kb": 8.4,
+   "luc": "2026-12-27T12:55:40.301Z"
+  },
+  {
+   "ten": "it-cau-hinh-modem.json",
+   "duongDan": "du-lieu-tinh/tai-lieu/reports/it-cau-hinh-modem.json",
+   "loai": "bao-cao",
+   "kb": 0.3,
+   "luc": "2026-12-27T12:55:40.298Z"
+  },
   {
    "ten": "IT_KIEM_TRA_VP19MCT_2026-12-26.md",
    "duongDan": "du-lieu-tinh/tai-lieu/reports/IT_KIEM_TRA_VP19MCT_2026-12-26.md",
@@ -146,6 +209,69 @@
  "viec": [
   {
    "cot": "xong",
+   "ten": "Báo cáo: it-watch-trangthai.json",
+   "phong": "do-so-lieu",
+   "ngay": "2026-12-27",
+   "file": "reports/it-watch-trangthai.json"
+  },
+  {
+   "cot": "xong",
+   "ten": "Báo cáo: cau-hinh-may-tinh.json",
+   "phong": "do-so-lieu",
+   "ngay": "2026-12-27",
+   "file": "reports/cau-hinh-may-tinh.json"
+  },
+  {
+   "cot": "xong",
+   "ten": "Báo cáo: it-canh-bao-trangthai.json",
+   "phong": "do-so-lieu",
+   "ngay": "2026-12-27",
+   "file": "reports/it-canh-bao-trangthai.json"
+  },
+  {
+   "cot": "xong",
+   "ten": "IT: IT_KIEM_TRA_VP19MCT_2026-12-27",
+   "phong": "it",
+   "ngay": "2026-12-27",
+   "file": "reports/IT_KIEM_TRA_VP19MCT_2026-12-27.md"
+  },
+  {
+   "cot": "xong",
+   "ten": "Báo cáo: it-mang-VP19MCT-2026-12-27.json",
+   "phong": "do-so-lieu",
+   "ngay": "2026-12-27",
+   "file": "reports/it-mang-VP19MCT-2026-12-27.json"
+  },
+  {
+   "cot": "xong",
+   "ten": "IT: IT_KIEM_TRA_VP212_2026-12-27",
+   "phong": "it",
+   "ngay": "2026-12-27",
+   "file": "reports/IT_KIEM_TRA_VP212_2026-12-27.md"
+  },
+  {
+   "cot": "xong",
+   "ten": "Báo cáo: it-mang-VP212-2026-12-27.json",
+   "phong": "do-so-lieu",
+   "ngay": "2026-12-27",
+   "file": "reports/it-mang-VP212-2026-12-27.json"
+  },
+  {
+   "cot": "xong",
+   "ten": "Báo cáo: it-thiet-bi-da-biet.json",
+   "phong": "do-so-lieu",
+   "ngay": "2026-12-27",
+   "file": "reports/it-thiet-bi-da-biet.json"
+  },
+  {
+   "cot": "xong",
+   "ten": "Báo cáo: it-cau-hinh-modem.json",
+   "phong": "do-so-lieu",
+   "ngay": "2026-12-27",
+   "file": "reports/it-cau-hinh-modem.json"
+  },
+  {
+   "cot": "xong",
    "ten": "IT: IT_KIEM_TRA_VP19MCT_2026-12-26",
    "phong": "it",
    "ngay": "2026-12-26",
@@ -229,7 +355,7 @@
    "file": "research/BANG_DOI_THU_2026-12-21.md"
   }
  ],
- "soViecHomNay": 4,
+ "soViecHomNay": 9,
  "kpi": {
   "luc": "2026-12-25T07:28:27.680Z",
   "ngay": "2026-12-25",

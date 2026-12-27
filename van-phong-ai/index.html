@@ -120,8 +120,14 @@ body.dang-quay #goi-y,body.dang-quay #hong-dan{display:none}
   background:rgba(10,11,24,.7);padding:4px 12px;border-radius:999px;border:1px solid var(--vien);pointer-events:none;white-space:nowrap}
 
 /* ---- bảng DỰ ÁN (mô hình SOZO: dữ liệu thật từ marketing-ai-agent) ---- */
-#du-an,#ket-noi{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(4,5,12,.72);backdrop-filter:blur(4px)}
-#du-an.hien,#ket-noi.hien{display:flex}
+#du-an,#ket-noi,#may-tinh{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(4,5,12,.72);backdrop-filter:blur(4px)}
+#du-an.hien,#ket-noi.hien,#may-tinh.hien{display:flex}
+.mt-loc{background:rgba(24,27,48,.9);border:1px solid var(--vien);color:var(--chu);border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;min-width:240px}
+.mt-loc:focus{outline:none;border-color:var(--cy)}
+.mt-pill{font-size:10px;padding:1px 7px;border-radius:999px;border:1px solid var(--vien);color:var(--chu-mo);white-space:nowrap}
+.mt-pill.ok{border-color:var(--xanh);color:var(--xanh)}
+.mt-pill.off{border-color:var(--hong);color:var(--hong)}
+#mt-ds .da-bang td{white-space:normal}
 .kn-luoi{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .kn-the{border:1px solid var(--vien);border-radius:10px;background:rgba(15,18,34,.7);padding:12px 13px}
 .kn-the .dau{display:flex;align-items:center;gap:9px;margin-bottom:6px}
@@ -245,6 +251,7 @@ body.dang-quay #goi-y,body.dang-quay #hong-dan{display:none}
   <div class="gio" id="dong-ho">02:59:00</div>
   <div class="nut-nhom">
     <button id="nut-du-an">📋 Dự án</button>
+    <button id="nut-may-tinh">🖥 Thiết bị</button>
     <button id="nut-ket-noi">🔌 Kết nối</button>
     <button id="nut-toancanh">Toàn cảnh</button>
     <button id="nut-chaythu">▶ Chạy thử</button>
@@ -340,6 +347,28 @@ body.dang-quay #goi-y,body.dang-quay #hong-dan{display:none}
       <button id="kn-dong">✕ Đóng</button>
     </div>
     <div class="da-than" id="kn-than"></div>
+  </div>
+</section>
+
+<section id="may-tinh">
+  <div class="da-hop">
+    <div class="da-dau">
+      <div><div class="da-nhan">MẠNG NỘI BỘ</div><div class="da-ten">Máy tính &amp; thiết bị mạng</div><div class="da-phu" id="mt-phu">Đang tải…</div></div>
+      <button id="mt-dong">✕ Đóng</button>
+    </div>
+    <div class="da-than">
+      <div class="hq-hang" style="margin-bottom:10px">
+        <input id="mt-loc" class="mt-loc" placeholder="Lọc theo tên / IP / model / CPU…">
+        <select id="mt-nhom" class="mt-loc" style="min-width:150px">
+          <option value="">Tất cả nhóm</option>
+          <option value="mang">Thiết bị mạng (modem, switch, AP)</option>
+          <option value="camera">Camera</option>
+          <option value="may-tinh">Máy tính</option>
+          <option value="khac">Khác (máy in, server)</option>
+        </select>
+      </div>
+      <div id="mt-ds"></div>
+    </div>
   </div>
 </section>
 

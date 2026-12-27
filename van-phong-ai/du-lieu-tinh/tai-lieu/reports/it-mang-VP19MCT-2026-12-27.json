@@ -1,0 +1,350 @@
+{
+ "luc": "2026-12-27T12:55:53.024Z",
+ "ngay": "2026-12-27",
+ "ma": "VP19MCT",
+ "ten": "Chi nhánh 2",
+ "loai": "tu-xa",
+ "lan": "172.21.0.0/16 (mạng nội bộ trên Ruijie Cloud)",
+ "ghiChu": "Chi nhánh 2 — IT quản lý từ xa qua Ruijie Cloud (dự án Tonyq2kho, được chia sẻ quyền Read & Write từ tài khoản hieu@minhnguyen.com.vn).",
+ "trangThai": "ok",
+ "ruijie": {
+  "ok": true,
+  "duAn": "Tonyq2kho",
+  "groupId": 6311882,
+  "chuDuAn": "hieu@minhnguyen.com.vn",
+  "thietBi": {
+   "tong": 19,
+   "online": 17,
+   "offline": 2,
+   "gateway": {
+    "online": 1,
+    "tong": 1
+   },
+   "switch": {
+    "online": 6,
+    "tong": 8
+   },
+   "ap": {
+    "online": 10,
+    "tong": 10
+   }
+  },
+  "theoModel": [
+   {
+    "model": "AP720-L",
+    "loai": "AP",
+    "online": 1,
+    "offline": 0
+   },
+   {
+    "model": "EG710XS",
+    "loai": "EGW",
+    "online": 1,
+    "offline": 0
+   },
+   {
+    "model": "ES208GC",
+    "loai": "ESW",
+    "online": 1,
+    "offline": 1
+   },
+   {
+    "model": "ES209GC-P",
+    "loai": "ESW",
+    "online": 2,
+    "offline": 0
+   },
+   {
+    "model": "ES216GC2MS",
+    "loai": "ESW",
+    "online": 1,
+    "offline": 0
+   },
+   {
+    "model": "ES220GS-P",
+    "loai": "ESW",
+    "online": 0,
+    "offline": 1
+   },
+   {
+    "model": "ES224GC2MS",
+    "loai": "ESW",
+    "online": 2,
+    "offline": 0
+   },
+   {
+    "model": "RAP2200(E)",
+    "loai": "EAP",
+    "online": 1,
+    "offline": 0
+   },
+   {
+    "model": "RAP2260(G)",
+    "loai": "EAP",
+    "online": 4,
+    "offline": 0
+   },
+   {
+    "model": "RAP6262(G)",
+    "loai": "EAP",
+    "online": 4,
+    "offline": 0
+   }
+  ],
+  "dsThietBi": [
+   {
+    "ten": "Dong goi",
+    "model": "RAP6262(G)",
+    "trangThai": "online",
+    "client": 15,
+    "ip": "172.21.65.65",
+    "lastOnline": "2026-12-18 12:59"
+   },
+   {
+    "ten": "Kho 6",
+    "model": "RAP6262(G)",
+    "trangThai": "online",
+    "client": 1,
+    "ip": "172.21.172.34",
+    "lastOnline": "2026-12-18 12:59"
+   },
+   {
+    "ten": "KhoB",
+    "model": "RAP6262(G)",
+    "trangThai": "online",
+    "client": 1,
+    "ip": "172.21.57.83",
+    "lastOnline": "2026-12-18 12:57"
+   },
+   {
+    "ten": "Kho_A",
+    "model": "RAP6262(G)",
+    "trangThai": "online",
+    "client": 1,
+    "ip": "172.21.78.158",
+    "lastOnline": "2026-12-18 12:59"
+   },
+   {
+    "ten": "SwitchwifiTret",
+    "model": "ES209GC-P",
+    "trangThai": "online",
+    "client": null,
+    "ip": "172.21.243.198",
+    "lastOnline": "2026-12-18 12:55"
+   },
+   {
+    "ten": "Switchwifi_lau1",
+    "model": "ES209GC-P",
+    "trangThai": "online",
+    "client": null,
+    "ip": "172.21.244.155",
+    "lastOnline": "2026-12-18 12:55"
+   },
+   {
+    "ten": "Ruijie",
+    "model": "RAP2260(G)",
+    "trangThai": "online",
+    "client": 10,
+    "ip": "172.21.48.226",
+    "lastOnline": "2026-12-18 12:58"
+   },
+   {
+    "ten": "ApSanh",
+    "model": "RAP2260(G)",
+    "trangThai": "online",
+    "client": null,
+    "ip": "172.21.50.27",
+    "lastOnline": "2026-12-18 12:59"
+   },
+   {
+    "ten": "Ruijie",
+    "model": "RAP2260(G)",
+    "trangThai": "online",
+    "client": 1,
+    "ip": "172.21.50.32",
+    "lastOnline": "2026-12-18 12:59"
+   },
+   {
+    "ten": "APmeetingroom",
+    "model": "RAP2260(G)",
+    "trangThai": "online",
+    "client": null,
+    "ip": "172.21.1.236",
+    "lastOnline": "2026-12-18 12:59"
+   },
+   {
+    "ten": "SwL2_2",
+    "model": "ES208GC",
+    "trangThai": "online",
+    "client": 2,
+    "ip": "172.21.18.205",
+    "lastOnline": "2026-12-18 12:55"
+   },
+   {
+    "ten": "Ap_L2",
+    "model": "RAP2200(E)",
+    "trangThai": "online",
+    "client": null,
+    "ip": "172.21.122.15",
+    "lastOnline": "2026-12-18 12:57"
+   },
+   {
+    "ten": "VP_lau1",
+    "model": "ES224GC2MS",
+    "trangThai": "online",
+    "client": 8,
+    "ip": "172.21.116.181",
+    "lastOnline": "2026-12-18 12:55"
+   },
+   {
+    "ten": "VP_tret",
+    "model": "ES224GC2MS",
+    "trangThai": "online",
+    "client": 8,
+    "ip": "172.21.116.100",
+    "lastOnline": "2026-12-18 12:55"
+   },
+   {
+    "ten": "phongdata",
+    "model": "ES216GC2MS",
+    "trangThai": "online",
+    "client": 11,
+    "ip": "172.21.44.14",
+    "lastOnline": "2026-12-18 12:55"
+   },
+   {
+    "ten": "710",
+    "model": "EG710XS",
+    "trangThai": "online",
+    "client": 2,
+    "ip": "115.79.58.72",
+    "lastOnline": "2026-12-18 12:58"
+   },
+   {
+    "ten": "APIT",
+    "model": "AP720-L",
+    "trangThai": "online",
+    "client": 1,
+    "ip": "172.21.154.250",
+    "lastOnline": "2026-12-18 13:02"
+   },
+   {
+    "ten": "SwitchcameraTT",
+    "model": "ES220GS-P",
+    "trangThai": "offline",
+    "client": null,
+    "ip": "172.21.84.171",
+    "lastOnline": "2026-08-18 13:58"
+   },
+   {
+    "ten": "SwL2_1",
+    "model": "ES208GC",
+    "trangThai": "offline",
+    "client": null,
+    "ip": "172.21.19.47",
+    "lastOnline": "2026-12-27 18:54"
+   }
+  ],
+  "offline": [
+   {
+    "ten": "SwitchcameraTT",
+    "model": "ES220GS-P",
+    "ip": "172.21.84.171",
+    "lastOnline": "2026-08-18 13:58"
+   },
+   {
+    "ten": "SwL2_1",
+    "model": "ES208GC",
+    "ip": "172.21.19.47",
+    "lastOnline": "2026-12-27 18:54"
+   }
+  ],
+  "client": {
+   "tong": 55,
+   "wifi": 28,
+   "wifi24": 2,
+   "wifi5": 26,
+   "coDay": 26,
+   "khongRoh": 1,
+   "theoLoai": [
+    {
+     "ten": "Smartphone",
+     "so": 24
+    },
+    {
+     "ten": "PC",
+     "so": 18
+    },
+    {
+     "ten": "Office devices",
+     "so": 9
+    },
+    {
+     "ten": "Network Devices",
+     "so": 1
+    },
+    {
+     "ten": "IoT devices",
+     "so": 1
+    },
+    {
+     "ten": "Other",
+     "so": 2
+    }
+   ],
+   "dinh24h": {
+    "luc": "2026-12-27 15:50",
+    "active": 62,
+    "tong": 81
+   },
+   "moiNhat": {
+    "luc": "2026-12-27 19:30",
+    "active": 31,
+    "tong": 32
+   }
+  },
+  "luuLuong": {
+   "luc": "2026-12-27 20:30:00",
+   "xuongMbps": 7.5,
+   "lenMbps": 0.8,
+   "dinh24hMbps": 123.2
+  },
+  "wan": {
+   "binhThuong": [
+    "WAN",
+    "WAN1"
+   ],
+   "loi": []
+  },
+  "canhBao": {
+   "tong": 1,
+   "ds": [
+    {
+     "id": 3293455631,
+     "tenantId": 396939,
+     "buildId": 6311882,
+     "groupId": 6311882,
+     "sn": "G1U907U00228A",
+     "warnEntityType": "DEVICE",
+     "componentId": 1,
+     "warnType": 1001,
+     "warnLevel": "NORMAL",
+     "warnLog": "",
+     "warnParams": "",
+     "createTime": 1798372544000,
+     "updateTime": 1798372543000,
+     "identityKey": "",
+     "buildName": "Tonyq2kho",
+     "parentGroupName": "hieu",
+     "deviceName": "SwL2_1",
+     "productClass": "ES208GC",
+     "productType": "ESW",
+     "isEliminate": false,
+     "warnValue": 0,
+     "warnTypeDesc": "Cảnh báo thiết bị ngoại tuyến"
+    }
+   ]
+  }
+ },
+ "dichVuChung": null
+}

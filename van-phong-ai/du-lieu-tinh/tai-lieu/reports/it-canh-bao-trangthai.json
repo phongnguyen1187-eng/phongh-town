@@ -1,0 +1,25 @@
+{
+ "offline": {
+  "VP19MCT::SwitchcameraTT": {
+   "ten": "SwitchcameraTT",
+   "model": "ES220GS-P",
+   "ip": "172.21.84.171",
+   "lastOnline": "2026-08-18 13:58"
+  },
+  "VP19MCT::SwL2_1": {
+   "ten": "SwL2_1",
+   "model": "ES208GC",
+   "ip": "172.21.19.47",
+   "lastOnline": "2026-12-27 18:54"
+  }
+ },
+ "lanDau": "2026-12-27T12:54:49.541Z",
+ "capNhat": "2026-12-27T12:55:53.024Z",
+ "guiCuoi": {
+  "luc": "2026-12-27T12:56:18.057Z",
+  "ok": true,
+  "id": "1a2b792c0fe2695b",
+  "den": "phong.nguyen@traicaytony169.vn",
+  "soSuKien": 1
+ }
+}

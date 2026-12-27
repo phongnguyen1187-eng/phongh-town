@@ -1,0 +1,45 @@
+{
+ "luc": "2026-12-27T12:57:02.989Z",
+ "muc": {
+  "internet": {
+   "ok": true,
+   "loiLienTiep": 0,
+   "daBao": false,
+   "tuLuc": null,
+   "lucKiem": "2026-12-27T12:57:02.576Z",
+   "ms": 34,
+   "http": null,
+   "loi": null
+  },
+  "modem-vp212": {
+   "ok": true,
+   "loiLienTiep": 0,
+   "daBao": false,
+   "tuLuc": null,
+   "lucKiem": "2026-12-27T12:57:02.579Z",
+   "ms": 2,
+   "http": null,
+   "loi": null
+  },
+  "sql-bravo": {
+   "ok": true,
+   "loiLienTiep": 0,
+   "daBao": false,
+   "tuLuc": null,
+   "lucKiem": "2026-12-27T12:57:02.580Z",
+   "ms": 1,
+   "http": null,
+   "loi": null
+  },
+  "website": {
+   "ok": true,
+   "loiLienTiep": 0,
+   "daBao": false,
+   "tuLuc": null,
+   "lucKiem": "2026-12-27T12:57:02.989Z",
+   "ms": 407,
+   "http": 200,
+   "loi": null
+  }
+ }
+}

@@ -511,6 +511,8 @@ function veItMang() {
         <ul class="da-md" style="margin:0;padding-left:18px;font-size:12.5px">
           <li>Modem <b>${esc(md.nhan)}</b> · ${esc(md.host)} · WAN <b>${esc(md.wan || '—')}</b> · uptime ${esc(md.uptime || '—')}</li>
           <li>LAN ${esc(m.lan || '')}: ARP ${esc(so(md.arp))} · DHCP ${esc(so(md.dhcp))} · ${esc(so(md.client))} thiết bị</li>
+          ${md.thietBi ? `<li>Thiết bị lạ: <b>${(md.thietBi.thietBiMoi || []).length}</b> · Trùng IP: <b>${(md.thietBi.ipTrung || []).length + (md.thietBi.macNhieuIp || []).length}</b> · sổ đã biết ${esc(so(md.thietBi.daBiet))} thiết bị</li>` : ''}
+          ${md.cauHinh ? `<li>Cấu hình modem: ${md.cauHinh.ok ? (md.cauHinh.ngayTruoc ? `+${md.cauHinh.them} / -${md.cauHinh.bot} dòng thay đổi so với bản trước` : 'đã backup (chưa có bản trước)') : '⚠️ lỗi backup'}</li>` : ''}
           <li>Giám sát mạng: ${esc(so(gs.suKienMang))} sự kiện · ${esc(so(gs.suKien7Ngay))} trong 7 ngày${gs.lucCuoi ? ` · sự kiện cuối ${esc(String(gs.lucCuoi).slice(0, 10))}` : ''}</li>
         </ul></div>`;
     }
@@ -779,6 +781,48 @@ async function veKetNoi() {
 function moKetNoi() { $('ket-noi').classList.add('hien'); veKetNoi(); }
 $('nut-ket-noi').onclick = moKetNoi;
 $('kn-dong').onclick = () => $('ket-noi').classList.remove('hien');
+
+/* ---------- bảng THIẾT BỊ: máy tính + thiết bị mạng + camera (bản chụp tĩnh du-lieu-tinh) ---------- */
+let mtDuLieu = null;
+function mtVe() {
+  if (!mtDuLieu) return;
+  const ds0 = mtDuLieu.thietBi || [];
+  const khoa = ($('mt-loc').value || '').trim().toLowerCase();
+  const nhom = $('mt-nhom').value || '';
+  const ds = ds0.filter((m) => {
+    if (nhom && m.nhom !== nhom) return false;
+    if (!khoa) return true;
+    return [m.ten, m.ip, m.mac, m.model, m.cpu, m.heDieuHanh, m.loai, m.diemMang, m.nguoiDung].join(' ').toLowerCase().includes(khoa);
+  });
+  const nhan = { 'mang': 'Thiết bị mạng', 'camera': 'Camera', 'may-tinh': 'Máy tính', 'khac': 'Khác' };
+  const o = (v) => (v === null || v === undefined || v === '' ? '—' : esc(v));
+  const cauHinh = (m) => {
+    const p = [];
+    if (m.cpu) p.push('CPU ' + m.cpu);
+    if (m.ram != null) p.push('RAM ' + m.ram + ' GB');
+    if (m.oDia) p.push(m.oDia);
+    if (m.heDieuHanh) p.push(m.heDieuHanh);
+    if (m.ketNoi) p.push(m.ketNoi);
+    return p.length ? p.join(' · ') : '—';
+  };
+  $('mt-ds').innerHTML = `<table class="da-bang"><thead><tr><th>TÊN THIẾT BỊ</th><th>NHÓM / LOẠI</th><th>IP</th><th>MODEL</th><th>CẤU HÌNH</th><th>TRẠNG THÁI</th><th>ĐIỂM</th><th>NGUỒN</th></tr></thead><tbody>${ds.map((m) => `<tr><td>${o(m.ten) || o(m.ip)}${m.nguoiDung ? `<div style="font-size:11px;color:var(--chu-mo)">${esc(m.nguoiDung)}</div>` : ''}</td><td>${esc(nhan[m.nhom] || m.nhom || '—')}${m.loai ? `<div style="font-size:11px;color:var(--chu-mo)">${esc(m.loai)}</div>` : ''}</td><td style="font-family:var(--mono)">${o(m.ip)}</td><td>${o(m.model)}</td><td style="font-size:11.5px">${esc(cauHinh(m))}</td><td>${m.trangThai ? `<span class="mt-pill ${m.trangThai === 'online' ? 'ok' : 'off'}">${m.trangThai === 'online' ? '● online' : '● offline'}</span>` : '—'}</td><td>${o(m.diemMang)}</td><td style="font-size:11px;color:var(--chu-mo)">${esc((m.nguon || []).join(', '))}</td></tr>`).join('') || `<tr><td colspan="8" class="da-giua">Không có thiết bị phù hợp.</td></tr>`}</tbody></table>`;
+  const tk = mtDuLieu.thongKe || {};
+  $('mt-phu').textContent = `${tk.tong ?? ds0.length} thiết bị (${tk.mayTinh ?? '—'} máy tính · ${tk.thietBiMang ?? '—'} thiết bị mạng · ${tk.camera ?? '—'} camera) · ${tk.coCauHinh ?? '—'} có cấu hình chi tiết · cập nhật ${String(mtDuLieu.luc || '').replace('T', ' ').slice(0, 16)} UTC`;
+}
+async function moMayTinh() {
+  $('may-tinh').classList.add('hien');
+  try {
+    mtDuLieu = await (await fetch('./du-lieu-tinh/cau-hinh-may-tinh.json', { cache: 'no-store' })).json();
+    mtVe();
+  } catch (e) {
+    $('mt-phu').textContent = 'Chưa có dữ liệu';
+    $('mt-ds').innerHTML = `<div class="da-giua">Chưa có bản chụp thiết bị. Trên máy chạy: <code>node marketing-ai-agent\\tools\\it-may-tinh.mjs</code> rồi tải lại trang.</div>`;
+  }
+}
+$('nut-may-tinh').onclick = moMayTinh;
+$('mt-dong').onclick = () => $('may-tinh').classList.remove('hien');
+$('mt-loc').oninput = () => mtVe();
+$('mt-nhom').onchange = () => mtVe();
 
 /* ---------- phòng IT: bản GitHub Pages đọc số liệu tĩnh du-lieu-tinh/it.json ---------- */
 async function taiItTinh() {

@@ -1,0 +1,78 @@
+{
+ "luc": "2026-12-27T12:55:34.280Z",
+ "ngay": "2026-12-27",
+ "ma": "VP212",
+ "ten": "Trụ sở (văn phòng hiện tại)",
+ "loai": "tai-cho",
+ "lan": "192.168.1.0/23",
+ "ghiChu": "Mạng tại văn phòng — IT quản lý tại chỗ.",
+ "trangThai": "ok",
+ "modem": {
+  "ok": true,
+  "nhan": "EG2100-P",
+  "firmware": "EG_RGOS",
+  "host": "192.168.1.1",
+  "wan": "14.161.27.63",
+  "cpu5s": 20.7,
+  "cpu1m": 19.6,
+  "cpu5m": 18.2,
+  "ramPhanTram": 79.4,
+  "uptime": "18:19:50:27",
+  "khoiDong": "2026-12-08 17:05:05",
+  "congUp": 3,
+  "congTong": 3,
+  "arp": 44,
+  "dhcp": 21,
+  "client": 51,
+  "cauHinh": {
+   "ok": true,
+   "file": "reports/cau-hinh-modem/VP212-20261227125540.txt",
+   "truoc": "reports/cau-hinh-modem/VP212-20261227125457.txt",
+   "ngayTruoc": "20261227125457",
+   "them": 0,
+   "bot": 0,
+   "dongThem": [],
+   "dongBot": [],
+   "natThem": [],
+   "natBot": [],
+   "luc": "2026-12-27T12:55:40.293Z"
+  },
+  "thietBi": {
+   "tong": 51,
+   "daBiet": 51,
+   "thietBiMoi": [],
+   "ipTrung": [],
+   "macNhieuIp": [],
+   "lanDau": false
+  }
+ },
+ "giamSat": {
+  "ok": true,
+  "suKienMang": 433,
+  "suKien7Ngay": 0,
+  "canhBao7Ngay": 0,
+  "lucCuoi": "2026-12-10T06:54:44.866Z"
+ },
+ "dichVuChung": {
+  "website": {
+   "url": "https://tonyfruit.vn",
+   "http": 200,
+   "ms": 358,
+   "certHetHan": "Feb 11 15:48:05 2027 GMT"
+  },
+  "sql": [
+   {
+    "host": "192.168.1.245",
+    "port": 45631,
+    "ok": true,
+    "ms": 1
+   },
+   {
+    "host": "192.168.1.245",
+    "port": 1433,
+    "ok": false,
+    "loi": "timeout"
+   }
+  ]
+ }
+}
