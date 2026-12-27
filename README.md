@@ -26,6 +26,8 @@ Thư mục này là một repo Git nối với <https://github.com/phongnguyen11
 
 **Cập nhật (27/12/2026): PhongH — tối ưu toàn bộ chức năng.** Thêm **⚡ Mẫu việc nhanh** (7 mẫu điền sẵn phòng ban + nội dung), **lọc hàng đợi** theo trạng thái, **📥 Xuất báo cáo** Markdown (việc + đơn + doanh thu + token, chạy cả trên Pages), **📸 Chụp ảnh** toàn cảnh 3D PNG, **phím tắt** `/` `V` `D` `Esc`, và tối ưu hiệu năng: bảng Việc tách 4 khối tự vẽ riêng (phiên/git/việc/hook) nên dữ liệu cập nhật liên tục không xóa DOM đang bấm, `taiViec` chỉ vẽ lại khi có thay đổi, `events.jsonl` tự cắt khi quá 2MB. Kiểm tra lại `agency-agents`: không có agent mới kể từ `20fd2f1`.
 
+**Cập nhật (27/12/2026): PhongH — nút chuyển 🧮 Bảng số liệu / 🧊 Mô hình 3D.** Nút trên thanh trên (hoặc phím `B`) đổi giữa mô hình 3D và bảng số liệu thuần: 12 ô KPI + 6 bảng (Phòng ban 18 dòng · Việc · Đơn hàng & doanh thu · Phiên Claude Code · Hoạt động gần đây · Kho mã git), tự cập nhật, chạy cả trên GitHub Pages, nhớ lựa chọn (`localStorage` `phongh-che-do`). `check-phongh.cjs` thêm bước 20.
+
 **Cập nhật (27/12/2026): PhongH — chat với agent, ước tính $, kho mã git, âm thanh.** Thêm phần **💬 Hỏi agent này** trong hồ sơ agent (gọi API thật qua `POST /phongh-office/api/chat`, chỉ localhost, `max_tokens 700`); **≈ $** chi phí hôm nay cạnh token (bảng giá ước tính `phongh-office/bang-gia.json`); khối **KHO MÃ (GIT)** trong 📋 Việc (nhánh, file thay đổi, commit chưa đẩy, 3 commit gần nhất, link GitHub — `GET /phongh-office/api/git`); nút **🔊/🔇** bíp khi phiên Claude Code chờ duyệt / xong lượt (WebAudio, lưu `localStorage`). `check-phongh.cjs` thêm bước 18.
 
 ---

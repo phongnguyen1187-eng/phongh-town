@@ -18,6 +18,7 @@ let phien = [], dungLuong = null, phienSig = '', daBaoDuyet = new Set();
 let gitInfo = null, gitLuc = 0, chatTheo = {}, dangChat = null, chatModel = 'DeepSeek-Flash';
 let amThanh = localStorage.getItem('phongh-am') !== '0', amCtx = null, trangThaiPhienTruoc = {};
 let locViec = 'tat-ca';
+let cheDo = localStorage.getItem('phongh-che-do') === 'bang' ? 'bang' : '3d';
 const MAU_VIEC = [
   { icon: '✍️', ten: 'Bài đăng fanpage', phong: 'marketing', noiDung: 'Viết 1 bài đăng fanpage trái cây theo mùa: câu hỏi gần gũi + câu trả lời ngắn, kêu gọi inbox đặt hàng. Đọc research/ trước nếu có.' },
   { icon: '🖼️', ten: 'Ảnh bán hàng', phong: 'design', noiDung: 'Thiết kế 1 ảnh bán hàng vuông cho fanpage: sản phẩm trái cây nổi bật, chữ to dễ đọc trên điện thoại, có logo và hotline.' },
@@ -232,6 +233,7 @@ function capNhatBadge() {
   $('ts-viec').textContent = dem;
   $('ts-thu').textContent = (Number(tongDon.daThu) || 0).toLocaleString('vi-VN') + ' đ';
   veBangPhong();
+  if (cheDo === 'bang') veBangSoLieu();
 }
 
 /* ---------- đồng bộ local ↔ GitHub ---------- */
@@ -344,6 +346,98 @@ function veHoatDong() {
   const hd = suKien.slice(-24).reverse().map((ev) => `<div class="hd"><span class="t">${esc(String(ev.luc || '').slice(11, 19))}</span><span class="ai">[${esc(ev.ten || 'Claude')}]</span><span class="n">${esc(ev.congCu)}${ev.chiTiet ? ' · ' + esc(ev.chiTiet) : ''}</span></div>`).join('')
     || '<div class="trong">Chưa có hoạt động. Gắn hook: <code>node phongh-office\\tools\\gan-hook.cjs</code> rồi mở phiên Claude Code mới.</div>';
   kh.innerHTML = '<h5>HOẠT ĐỘNG THẬT (HOOK CLAUDE CODE)</h5>' + hd;
+}
+
+/* ---------- chế độ bảng số liệu (ẩn mô hình 3D — chỉ bảng số liệu) ---------- */
+function veBangSoLieu() {
+  const kh = $('bang-so-lieu'); if (!kh) return;
+  const dem = (tt) => viec.filter((v) => v.trangThai === tt).length;
+  const ttTen = { cho: 'Chờ làm', 'dang-lam': 'Đang làm', xong: 'Xong', loi: 'Lỗi' };
+  const ttLop = { cho: 'cho', 'dang-lam': 'dang-lam', xong: 'xong', loi: 'loi' };
+  const ttPhien = { 'dang-lam': '⚙️ Đang làm', 'cho-duyet': '⏳ Chờ duyệt', xong: '✓ Xong lượt', loi: '✗ Lỗi', nghi: '💤 Nghỉ' };
+  const ttLopPhien = { 'dang-lam': 'dang-lam', 'cho-duyet': 'loi', xong: 'xong', loi: 'loi', nghi: 'cho' };
+  const tong = tongDon || { daThu: 0, choThu: 0, soDon: don.length };
+  const coToken = dungLuong && dungLuong.tong && dungLuong.tong.luot;
+  const kpi = [
+    ['PHÒNG BAN', PHONG.length, ''], ['AGENT', TONG_AGENT, ''],
+    ['VIỆC CHỜ', dem('cho'), 'vang'], ['ĐANG LÀM', dem('dang-lam'), ''], ['XONG', dem('xong'), 'xanh'],
+    ['LỖI', dem('loi'), dem('loi') ? 'cam' : ''],
+    ['ĐÃ THU', fmtTien(tong.daThu), 'xanh'], ['CHỜ THU', fmtTien(tong.choThu), 'vang'], ['SỐ ĐƠN', tong.soDon || don.length || 0, ''],
+    ['AGENT ĐÃ THUÊ', daThue.length, 'tim'],
+    ...(coToken ? [['TOKEN HÔM NAY', fmtTok(dungLuong.tong.vao + dungLuong.tong.ra), ''], ['≈ CHI PHÍ', '$' + (Number(dungLuong.tong.tien) || 0).toFixed(2), '']] : []),
+  ];
+  const kpiHtml = `<div class="bsl-kpi">${kpi.map(([n, v, lop]) => `<div class="bsl-the ${lop}"><b>${esc(v)}</b><span>${esc(n)}</span></div>`).join('')}</div>`;
+
+  const pbRows = PHONG_BAN.map((pb) => {
+    const cho = viec.filter((v) => v.phongBan === pb.id && v.trangThai === 'cho').length;
+    const dang = viec.filter((v) => v.phongBan === pb.id && v.trangThai === 'dang-lam').length;
+    const da = pb.agents.filter((a) => daThue.includes(a.slug)).length;
+    return `<tr><td>${esc(pb.emoji)} <span class="ten">${esc(pb.tenVi)}</span></td><td class="so">${pb.agents.length}</td><td class="so">${cho}</td><td class="so">${dang}</td><td class="so">${da}/${pb.agents.length}</td></tr>`;
+  }).join('');
+
+  const viecRows = viec.map((v) => `<tr>
+      <td class="so">#${esc(v.id)}</td>
+      <td class="canh"><span class="trang-tt ${ttLop[v.trangThai] || ''}">${ttTen[v.trangThai] || esc(v.trangThai)}</span></td>
+      <td class="canh">${esc(v.phongBanTen || v.phongBan || '')}</td>
+      <td class="canh">${v.agent ? esc(v.agentTen || v.agent) : '—'}</td>
+      <td class="mo">${esc(String(v.noiDung || '').slice(0, 260))}</td>
+      <td class="mo">${esc(v.ketQua || '')}</td>
+      <td class="so">${esc(String(v.luc || '').slice(0, 16).replace('T', ' '))}</td>
+    </tr>`).join('') || '<tr><td colspan="7" class="mo">Chưa có việc nào.</td></tr>';
+
+  const donRows = don.map((x) => {
+    const g = GOI_MAP[x.goi];
+    const tt = x.trangThai === 'da-thu' ? 'xong' : x.trangThai === 'da-coc' ? 'dang-lam' : 'cho';
+    return `<tr><td class="so">${esc(String(x.luc || '').slice(0, 10))}</td><td class="ten">${esc(x.khach)}</td><td>${esc(g ? g.ten : (x.goi || ''))}</td><td class="so">${fmtTien(x.gia)}</td><td class="canh"><span class="trang-tt ${tt}">${TT_DON[x.trangThai] || esc(x.trangThai)}</span></td></tr>`;
+  }).join('') || '<tr><td colspan="5" class="mo">Chưa có đơn hàng.</td></tr>';
+
+  const phienSec = (coServer && phien.length) ? `<div class="bsl-muc">PHIÊN CLAUDE CODE (${phien.length})</div><div class="bsl-cuon"><table class="bsl-bang">
+    <thead><tr><th>Dự án</th><th>Model</th><th>Trạng thái</th><th class="so">Ngữ cảnh</th><th>Hoạt động gần nhất</th><th class="so">Giờ</th></tr></thead>
+    <tbody>${phien.map((p) => {
+      const pct = p.contextMax ? Math.min(100, Math.round((p.context / p.contextMax) * 100)) : 0;
+      return `<tr><td class="ten">${esc(p.cwd || 'Claude Code')}</td><td class="canh">${esc(p.model || '')}</td><td class="canh"><span class="trang-tt ${ttLopPhien[p.trangThai] || 'cho'}">${ttPhien[p.trangThai] || esc(p.trangThai)}</span></td><td class="so">${p.contextMax ? pct + '%' : '—'}</td><td class="mo">${esc(p.congCu || '')}${p.chiTiet ? ' · ' + esc(p.chiTiet) : ''}</td><td class="so">${esc(String(p.luc || '').slice(11, 19))}</td></tr>`;
+    }).join('')}</tbody></table></div>` : '';
+
+  const hdSec = (coServer && suKien.length) ? `<div class="bsl-muc">HOẠT ĐỘNG GẦN ĐÂY (${suKien.length})</div><div class="bsl-cuon"><table class="bsl-bang">
+    <thead><tr><th class="so">Giờ</th><th>Ai</th><th>Công cụ</th><th>Chi tiết</th></tr></thead>
+    <tbody>${suKien.slice(-15).reverse().map((ev) => `<tr><td class="so">${esc(String(ev.luc || '').slice(11, 19))}</td><td class="canh">${esc(ev.ten || 'Claude')}</td><td class="canh">${esc(ev.congCu || '')}</td><td class="mo">${esc(ev.chiTiet || '')}</td></tr>`).join('')}</tbody></table></div>` : '';
+
+  const gitSec = (coServer && gitInfo && !gitInfo.loi) ? `<div class="bsl-muc">KHO MÃ (GIT)</div><div class="bsl-cuon"><table class="bsl-bang">
+    <tbody>
+      <tr><td class="ten">Nhánh</td><td>${esc(gitInfo.nhanh)}</td></tr>
+      <tr><td class="ten">File thay đổi</td><td class="mo">${gitInfo.thayDoi.length ? esc(gitInfo.thayDoi.join(' · ').slice(0, 300)) : 'sạch'}</td></tr>
+      <tr><td class="ten">Commit gần nhất</td><td class="mo">${gitInfo.log.map((l) => `${esc(l.hash)} · ${esc(String(l.luc || '').slice(0, 16).replace('T', ' '))} · ${esc(l.moTa)}`).join('<br>')}</td></tr>
+    </tbody></table></div>` : '';
+
+  kh.innerHTML = `<div class="brand-phu" style="font-size:11px;margin-bottom:10px">BẢNG SỐ LIỆU VĂN PHÒNG PHONGH · cập nhật ${esc(new Date().toLocaleTimeString('vi-VN'))}${coServer ? '' : ' · bản GitHub Pages (chỉ xem)'}</div>` +
+    kpiHtml +
+    `<div class="bsl-muc">PHÒNG BAN (${PHONG.length})</div><div class="bsl-cuon"><table class="bsl-bang">
+      <thead><tr><th>Phòng ban</th><th class="so">Agent</th><th class="so">Việc chờ</th><th class="so">Đang làm</th><th class="so">Đã thuê</th></tr></thead>
+      <tbody>${pbRows}</tbody></table></div>` +
+    `<div class="bsl-muc">VIỆC (${viec.length})</div><div class="bsl-cuon"><table class="bsl-bang">
+      <thead><tr><th class="so">Mã</th><th>Trạng thái</th><th>Phòng ban</th><th>Agent</th><th>Nội dung</th><th>Kết quả</th><th class="so">Giờ</th></tr></thead>
+      <tbody>${viecRows}</tbody></table></div>` +
+    `<div class="bsl-muc">ĐƠN HÀNG &amp; DOANH THU (${don.length})</div><div class="bsl-cuon"><table class="bsl-bang">
+      <thead><tr><th class="so">Ngày</th><th>Khách hàng</th><th>Gói</th><th class="so">Giá</th><th>Trạng thái</th></tr></thead>
+      <tbody>${donRows}</tbody></table></div>` +
+    phienSec + hdSec + gitSec;
+}
+function datCheDo(cd) {
+  cheDo = cd === 'bang' ? 'bang' : '3d';
+  localStorage.setItem('phongh-che-do', cheDo);
+  document.body.classList.toggle('che-do-bang', cheDo === 'bang');
+  $('bang-so-lieu').classList.toggle('hien', cheDo === 'bang');
+  const b = $('nut-cd-bang');
+  if (b) {
+    b.textContent = cheDo === 'bang' ? '🧊 Mô hình 3D' : '🧮 Bảng số liệu';
+    b.title = cheDo === 'bang' ? 'Quay lại mô hình 3D' : 'Xem bảng số liệu (không có mô hình 3D)';
+  }
+  if (cheDo === 'bang') {
+    $('ho-so').classList.remove('hien'); $('viec').classList.remove('hien'); $('dich-vu').classList.remove('hien');
+    nhacMo = false; dvMo = false; dangXem = null;
+    veBangSoLieu();
+    if (coServer) { taiViec(); taiGit(); taiDon(); }
+  }
 }
 
 /* ---------- lệnh copy cho tất cả việc đang chờ ---------- */
@@ -521,6 +615,7 @@ function capNhatPhien(ds, dl) {
   phienSig = sig; phien = ds; dungLuong = dl || null;
   capNhatChipDuyet();
   if (nhacMo) vePhien();
+  if (cheDo === 'bang') veBangSoLieu();
 }
 
 async function pollSuKien() {
@@ -536,6 +631,7 @@ async function pollSuKien() {
     hookTong = j.tong;
     for (const ev of j.suKien || []) themHoatDong(ev);
     if (nhacMo) veHoatDong();
+    if (cheDo === 'bang') veBangSoLieu();
   } catch {}
 }
 
@@ -561,6 +657,7 @@ async function taiGit(ve) {
   } catch { gitInfo = { loi: 'không kết nối được server' }; }
   gitLuc = Date.now();
   if ((ve || nhacMo) && nhacMo) veGit();
+  if (cheDo === 'bang') veBangSoLieu();
 }
 
 /* ---------- DỊCH VỤ & ĐƠN HÀNG (kiếm tiền) ---------- */
@@ -805,6 +902,7 @@ $('nut-amthanh').onclick = () => {
 };
 capNhatNutAmThanh();
 $('nut-anh').onclick = chupAnh;
+$('nut-cd-bang').onclick = () => datCheDo(cheDo === 'bang' ? '3d' : 'bang');
 $('vc-xuat').onclick = xuatBaoCao;
 $('gv-mau').onclick = () => {
   const kh = $('mau-viec'); const mo = !kh.classList.contains('hien');
@@ -833,6 +931,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === '/') { e.preventDefault(); $('o-tim').focus(); }
   else if (e.key === 'v' || e.key === 'V') moViec();
   else if (e.key === 'd' || e.key === 'D') moDichVu();
+  else if (e.key === 'b' || e.key === 'B') datCheDo(cheDo === 'bang' ? '3d' : 'bang');
 });
 $('nut-dongbo').onclick = async () => {
   if (!coServer) { hienThongBao('<b>☁ Bản GitHub Pages</b>Chỉ xem dữ liệu đã đồng bộ. Đồng bộ cần chạy server local.', 4000); return; }
@@ -875,6 +974,7 @@ $('o-tim').placeholder = 'Tìm agent (' + TONG_AGENT + ')…';
 veDanhSachPhong();
 veBangPhong();
 dienPhongSelect();
+datCheDo(cheDo);
 setTimeout(() => { $('hong-dan').style.display = 'none'; }, 14000);
 
 /* dò server cục bộ: có thì bật giao việc / thuê phòng ban / hoạt động thật */
@@ -915,4 +1015,5 @@ window.__phongh = { PHONG, PHONG_BAN, NGUON, GOI, C, moPhong, moAgent, chonPhong
   get coServer() { return coServer; }, get viec() { return viec; }, get daThue() { return daThue; },
   get don() { return don; }, get tongDon() { return tongDon; },
   get dongBo() { return dongBo; }, get phien() { return phien; }, get dungLuong() { return dungLuong; },
-  get gitInfo() { return gitInfo; }, get chatTheo() { return chatTheo; }, get amThanh() { return amThanh; } };
+  get gitInfo() { return gitInfo; }, get chatTheo() { return chatTheo; }, get amThanh() { return amThanh; },
+  get cheDo() { return cheDo; }, datCheDo };

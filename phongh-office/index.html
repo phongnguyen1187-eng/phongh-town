@@ -123,6 +123,27 @@ button{font:inherit;color:inherit;cursor:pointer}
 .loc-hang{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .loc-hang button{padding:3px 10px;border-radius:999px;border:1px solid var(--vien);background:rgba(18,21,38,.85);font-size:11px;color:var(--chu-mo)}
 .loc-hang button.chon{border-color:var(--cy);color:var(--cy)}
+/* ---- chế độ bảng số liệu (ẩn mô hình 3D) ---- */
+#bang-so-lieu{position:fixed;left:0;right:0;top:62px;bottom:0;z-index:10;display:none;overflow-y:auto;padding:16px 24px 34px;background:radial-gradient(circle at 20% 0%,#12172e,#070812 60%)}
+#bang-so-lieu.hien{display:block}
+body.che-do-bang #canh-3d,body.che-do-bang #bang-phong-ban,body.che-do-bang #thanh-duoi,body.che-do-bang #hong-dan{display:none}
+.bsl-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:6px}
+.bsl-the{padding:10px 14px;border:1px solid var(--vien);border-radius:10px;background:rgba(14,16,30,.78)}
+.bsl-the b{display:block;font-size:22px;color:var(--cy);line-height:1.2;font-family:var(--mono)}
+.bsl-the span{font-size:10px;letter-spacing:.08em;color:var(--chu-mo)}
+.bsl-the.vang b{color:var(--vang)} .bsl-the.xanh b{color:var(--xanh)} .bsl-the.cam b{color:var(--hong)} .bsl-the.tim b{color:var(--tim)}
+.bsl-muc{margin:20px 0 8px;font-size:11px;letter-spacing:.1em;color:var(--vang);font-weight:700}
+.bsl-cuon{overflow-x:auto;border:1px solid var(--vien);border-radius:10px;background:rgba(14,16,30,.6)}
+.bsl-bang{width:100%;border-collapse:collapse;font-size:12px}
+.bsl-bang th{text-align:left;font-size:10px;letter-spacing:.08em;color:var(--chu-mo);padding:7px 10px;border-bottom:1px solid var(--vien);background:rgba(18,21,38,.85);white-space:nowrap;font-weight:600}
+.bsl-bang td{padding:6px 10px;border-bottom:1px solid rgba(44,49,80,.5);vertical-align:top}
+.bsl-bang tr:last-child td{border-bottom:0}
+.bsl-bang td.so{font-family:var(--mono);white-space:nowrap;text-align:right}
+.bsl-bang th.so{text-align:right}
+.bsl-bang td.ten{font-weight:600;white-space:nowrap}
+.bsl-bang td.mo{color:var(--chu-mo);max-width:520px;word-break:break-word}
+.bsl-bang td.canh{white-space:nowrap}
+.bsl-bang tbody tr:hover{background:rgba(24,27,48,.6)}
 #gv-wrap select{background:rgba(24,27,46,.9);color:var(--chu);border:1px solid var(--vien);border-radius:8px;padding:6px 5px;font:inherit;font-size:11.5px;max-width:190px}
 #gv-wrap select#gv-agent{max-width:170px}
 #gv-noi-dung{flex:1;min-width:120px;background:none;border:0;outline:0;color:var(--chu);font:inherit;font-size:13.5px;padding:6px 4px}
@@ -242,6 +263,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 </head>
 <body>
 <div id="canh-3d"></div>
+<main id="bang-so-lieu"></main>
 
 <header id="thanh-tren">
   <div class="brand">
@@ -262,6 +284,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <button id="nut-dongbo" title="Đồng bộ dữ liệu local lên GitHub để bản Pages giống local">☁ Đồng bộ</button>
     <button id="nut-amthanh" title="Âm thanh">🔊</button>
     <button id="nut-anh" title="Chụp ảnh văn phòng 3D (PNG) để đăng bài">📸</button>
+    <button id="nut-cd-bang" title="Chuyển giữa mô hình 3D và bảng số liệu">🧮 Bảng số liệu</button>
     <button id="nut-toancanh">Toàn cảnh</button>
   </div>
 </header>

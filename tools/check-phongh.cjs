@@ -333,7 +333,26 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const a19h = await page.evaluate(() => ({ focus: document.activeElement && document.activeElement.id }));
   console.log('19) toi uu ->', JSON.stringify({ ...a19, ...a19b, ...a19c, ...a19d, ...a19e, mauMo: a19f0, ...a19f, ...a19g, ...a19h }));
 
+  // 20) chuyen doi mo hinh 3D <-> bang so lieu
+  await page.click('#nut-cd-bang'); await sleep(800);
+  const a20 = await page.evaluate(() => {
+    const b = document.getElementById('bang-so-lieu');
+    const bang = [...b.querySelectorAll('table.bsl-bang')];
+    const dong = (i) => bang[i].querySelectorAll('tbody tr').length;
+    return {
+      cheDo: window.__phongh.cheDo, body: document.body.classList.contains('che-do-bang'), hien: b.classList.contains('hien'),
+      canvasAn: getComputedStyle(document.getElementById('canh-3d')).display === 'none',
+      nut: document.getElementById('nut-cd-bang').textContent,
+      kpi: b.querySelectorAll('.bsl-kpi .bsl-the').length, bang: bang.length,
+      pb: dong(0), viec: dong(1), don: dong(2),
+      luu: localStorage.getItem('phongh-che-do'),
+    };
+  });
+  await page.click('#nut-cd-bang'); await sleep(500);
+  const a20b = await page.evaluate(() => ({ cheDo: window.__phongh.cheDo, body: document.body.classList.contains('che-do-bang'), hien: document.getElementById('bang-so-lieu').classList.contains('hien'), nut: document.getElementById('nut-cd-bang').textContent, canvasHien: getComputedStyle(document.getElementById('canh-3d')).display !== 'none' }));
+  console.log('20) 3D <-> bang so lieu ->', JSON.stringify({ ...a20, ...a20b }));
+
   console.log('\n== loi console (' + loi.length + ') ==');
   loi.slice(0, 15).forEach((l) => console.log('  ' + l));
   await browser.close();
-})().catch((e) => { console.error('LOI:', e.message); process.exit(1); });
+})().catch((e) => { console.error('LOI:', e.message, '\n', e.stack || ''); process.exit(1); });

@@ -40,6 +40,7 @@ Văn phòng 3D mới của PhongH Town, dựng theo repo GitHub **msitarzewski/a
 - **📸 Chụp ảnh** trên thanh trên: tải ảnh PNG toàn cảnh 3D (`phongh-toancanh-YYYYMMDD-HHMM.png`) để đăng bài.
 - **Phím tắt**: `/` tìm agent · `V` mở Việc · `D` mở Dịch vụ · `Esc` đóng bảng đang mở (bỏ qua khi đang gõ trong ô nhập).
 - **Hiệu năng**: bảng Việc tách 4 khối (phiên, git, việc, hook) — dữ liệu chạy liên tục chỉ vẽ lại đúng khối của nó, không xóa cả bảng khi bạn đang bấm; `taiViec` chỉ vẽ lại khi dữ liệu đổi; `events.jsonl` tự cắt còn 2000 dòng khi quá 2MB.
+- **🧮 Bảng số liệu / 🧊 Mô hình 3D**: nút trên thanh trên (hoặc phím `B`) chuyển giữa mô hình 3D và bảng số liệu thuần (ẩn canvas, bảng phòng ban trái, thanh giao việc). Bảng gồm: 12 ô KPI (phòng ban, agent, việc chờ/đang làm/xong/lỗi, đã thu, chờ thu, số đơn, agent đã thuê, token hôm nay, ≈ chi phí) + 6 bảng: Phòng ban (18 dòng), Việc, Đơn hàng & doanh thu, Phiên Claude Code, Hoạt động gần đây, Kho mã git. Tự cập nhật khi dữ liệu đổi; chạy cả trên GitHub Pages (chỉ xem); nhớ lựa chọn trong `localStorage` (`phongh-che-do`).
 
 ## 💼 Kiếm tiền: tab DỊCH VỤ + ĐƠN HÀNG (26/12/2026)
 
