@@ -1,11 +1,27 @@
 {
- "capNhat": "2026-12-27T13:34:07.972Z",
- "viec": [],
+ "capNhat": "2026-12-27T13:54:47.856Z",
+ "viec": [
+  {
+   "id": "V20261227-ffbd",
+   "luc": "2026-12-27T13:54:36.980Z",
+   "phongBan": "design",
+   "phongBanTen": "Thiết kế",
+   "agent": "design-ui-designer",
+   "agentTen": "UI Designer",
+   "noiDung": "Thiết kế landing page bán khóa học",
+   "trangThai": "cho",
+   "ketQua": ""
+  }
+ ],
  "don": [],
  "tong": {
   "daThu": 0,
   "choThu": 0,
   "soDon": 0
  },
- "daThue": []
+ "daThue": [
+  "healthcare-clinical-evidence-agent",
+  "healthcare-innovation-strategist",
+  "healthcare-sovereign-health-systems-agent"
+ ]
 }
