@@ -1,13 +1,13 @@
 {
- "luc": "2026-12-27T12:57:02.989Z",
+ "luc": "2026-12-27T13:01:04.036Z",
  "muc": {
   "internet": {
    "ok": true,
    "loiLienTiep": 0,
    "daBao": false,
    "tuLuc": null,
-   "lucKiem": "2026-12-27T12:57:02.576Z",
-   "ms": 34,
+   "lucKiem": "2026-12-27T13:01:03.550Z",
+   "ms": 35,
    "http": null,
    "loi": null
   },
@@ -16,7 +16,7 @@
    "loiLienTiep": 0,
    "daBao": false,
    "tuLuc": null,
-   "lucKiem": "2026-12-27T12:57:02.579Z",
+   "lucKiem": "2026-12-27T13:01:03.553Z",
    "ms": 2,
    "http": null,
    "loi": null
@@ -26,7 +26,7 @@
    "loiLienTiep": 0,
    "daBao": false,
    "tuLuc": null,
-   "lucKiem": "2026-12-27T12:57:02.580Z",
+   "lucKiem": "2026-12-27T13:01:03.554Z",
    "ms": 1,
    "http": null,
    "loi": null
@@ -36,8 +36,8 @@
    "loiLienTiep": 0,
    "daBao": false,
    "tuLuc": null,
-   "lucKiem": "2026-12-27T12:57:02.989Z",
-   "ms": 407,
+   "lucKiem": "2026-12-27T13:01:04.036Z",
+   "ms": 480,
    "http": 200,
    "loi": null
   }

@@ -504,7 +504,7 @@ function veItMang() {
   const o = (v, nhan) => `<div class="o"><b>${esc(v)}</b><span>${esc(nhan)}</span></div>`;
   const the = d.mang.map((m) => {
     if (m.trangThai === 'ok' && m.modem && m.modem.ok) {
-      const md = m.modem, gs = m.giamSat || {};
+      const md = m.modem, gs = m.giamSat || {}, dv0 = m.dichVuChung || d.dichVuChung || {};
       return `<div class="da-khung" style="margin-bottom:10px">
         <div class="hq-hang"><h5 style="margin:0">${esc(m.ma)} — ${esc(m.ten)}</h5><span class="hq-pill ok">● OK</span><span style="margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--chu-mo)">${esc(String(d.luc || '').slice(11, 16))} UTC</span></div>
         <div class="da-o" style="grid-template-columns:repeat(4,1fr);margin:8px 0">${o(so(md.cpu5s, '%'), 'CPU (5 giây)')}${o(so(md.ramPhanTram, '%'), 'RAM')}${o(so(md.client), 'THIẾT BỊ ĐANG NỐI')}${o(so(md.congUp) + '/' + so(md.congTong), 'CỔNG MẠNG ĐANG BẬT')}</div>
@@ -513,6 +513,9 @@ function veItMang() {
           <li>LAN ${esc(m.lan || '')}: ARP ${esc(so(md.arp))} · DHCP ${esc(so(md.dhcp))} · ${esc(so(md.client))} thiết bị</li>
           ${md.thietBi ? `<li>Thiết bị lạ: <b>${(md.thietBi.thietBiMoi || []).length}</b> · Trùng IP: <b>${(md.thietBi.ipTrung || []).length + (md.thietBi.macNhieuIp || []).length}</b> · sổ đã biết ${esc(so(md.thietBi.daBiet))} thiết bị</li>` : ''}
           ${md.cauHinh ? `<li>Cấu hình modem: ${md.cauHinh.ok ? (md.cauHinh.ngayTruoc ? `+${md.cauHinh.them} / -${md.cauHinh.bot} dòng thay đổi so với bản trước` : 'đã backup (chưa có bản trước)') : '⚠️ lỗi backup'}</li>` : ''}
+          ${md.congNguyHiem ? `<li>Cổng nguy hiểm trên LAN: <b>${esc(so(md.congNguyHiem.tongCong))}</b> cổng mở trên ${esc(so(md.congNguyHiem.tongHostMo))}/${esc(so(md.congNguyHiem.tongHost))} máy${(md.congNguyHiem.moi || []).length ? ` · <b>${md.congNguyHiem.moi.length} mới</b>` : ''}</li>` : ''}
+          ${dv0.emailDns ? `<li>DNS email ${esc(dv0.emailDns.tenMien)}: SPF <b>${dv0.emailDns.spf ? 'có' : 'thiếu'}</b> · DMARC <b>${dv0.emailDns.dmarc ? esc(dv0.emailDns.dmarcPolicy || 'có') : 'thiếu'}</b> · DKIM ${dv0.emailDns.dkim ? 'có' : 'không thấy'}</li>` : ''}
+          ${dv0.tocDo ? `<li>Tốc độ Internet (đo nhanh): <b>${dv0.tocDo.ok ? esc(dv0.tocDo.mbps) + ' Mbps' : 'lỗi đo'}</b></li>` : ''}
           <li>Giám sát mạng: ${esc(so(gs.suKienMang))} sự kiện · ${esc(so(gs.suKien7Ngay))} trong 7 ngày${gs.lucCuoi ? ` · sự kiện cuối ${esc(String(gs.lucCuoi).slice(0, 10))}` : ''}</li>
         </ul></div>`;
     }

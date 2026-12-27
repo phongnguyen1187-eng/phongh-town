@@ -1,5 +1,5 @@
 {
- "luc": "2026-12-27T12:55:53.024Z",
+ "luc": "2026-12-27T13:03:30.247Z",
  "ngay": "2026-12-27",
  "mang": [
   {
@@ -353,7 +353,7 @@
    "dichVuChung": null
   },
   {
-   "luc": "2026-12-27T12:55:34.280Z",
+   "luc": "2026-12-27T13:03:30.247Z",
    "ngay": "2026-12-27",
    "ma": "VP212",
    "ten": "Trụ sở (văn phòng hiện tại)",
@@ -367,11 +367,11 @@
     "firmware": "EG_RGOS",
     "host": "192.168.1.1",
     "wan": "14.161.27.63",
-    "cpu5s": 20.7,
-    "cpu1m": 19.6,
-    "cpu5m": 18.2,
-    "ramPhanTram": 79.4,
-    "uptime": "18:19:50:27",
+    "cpu5s": 21.3,
+    "cpu1m": 16.9,
+    "cpu5m": 19.3,
+    "ramPhanTram": 77,
+    "uptime": "18:19:58:23",
     "khoiDong": "2026-12-08 17:05:05",
     "congUp": 3,
     "congTong": 3,
@@ -380,16 +380,16 @@
     "client": 51,
     "cauHinh": {
      "ok": true,
-     "file": "reports/cau-hinh-modem/VP212-20261227125540.txt",
-     "truoc": "reports/cau-hinh-modem/VP212-20261227125457.txt",
-     "ngayTruoc": "20261227125457",
+     "file": "reports/cau-hinh-modem/VP212-20261227130336.txt",
+     "truoc": "reports/cau-hinh-modem/VP212-20261227125540.txt",
+     "ngayTruoc": "20261227125540",
      "them": 0,
      "bot": 0,
      "dongThem": [],
      "dongBot": [],
      "natThem": [],
      "natBot": [],
-     "luc": "2026-12-27T12:55:40.293Z"
+     "luc": "2026-12-27T13:03:36.090Z"
     },
     "thietBi": {
      "tong": 51,
@@ -398,6 +398,260 @@
      "ipTrung": [],
      "macNhieuIp": [],
      "lanDau": false
+    },
+    "congNguyHiem": {
+     "tongHost": 50,
+     "tongHostMo": 15,
+     "tongCong": 35,
+     "ds": [
+      {
+       "ip": "192.168.0.12",
+       "ten": "",
+       "mac": "d8bb:c105:86be",
+       "cong": [
+        {
+         "port": 135,
+         "dichVu": "RPC"
+        },
+        {
+         "port": 139,
+         "dichVu": "NetBIOS"
+        },
+        {
+         "port": 445,
+         "dichVu": "SMB"
+        }
+       ]
+      },
+      {
+       "ip": "192.168.0.2",
+       "ten": "",
+       "mac": "3417:ebdf:2752",
+       "cong": [
+        {
+         "port": 135,
+         "dichVu": "RPC"
+        },
+        {
+         "port": 139,
+         "dichVu": "NetBIOS"
+        },
+        {
+         "port": 445,
+         "dichVu": "SMB"
+        }
+       ]
+      },
+      {
+       "ip": "192.168.0.8",
+       "ten": "",
+       "mac": "484d:7ef0:33ea",
+       "cong": [
+        {
+         "port": 135,
+         "dichVu": "RPC"
+        },
+        {
+         "port": 139,
+         "dichVu": "NetBIOS"
+        },
+        {
+         "port": 445,
+         "dichVu": "SMB"
+        }
+       ]
+      },
+      {
+       "ip": "192.168.0.86",
+       "ten": "",
+       "mac": "9890:9699:16a2",
+       "cong": [
+        {
+         "port": 135,
+         "dichVu": "RPC"
+        },
+        {
+         "port": 139,
+         "dichVu": "NetBIOS"
+        },
+        {
+         "port": 445,
+         "dichVu": "SMB"
+        }
+       ]
+      },
+      {
+       "ip": "192.168.0.9",
+       "ten": "",
+       "mac": "2cfd:a1c0:082d",
+       "cong": [
+        {
+         "port": 135,
+         "dichVu": "RPC"
+        },
+        {
+         "port": 139,
+         "dichVu": "NetBIOS"
+        },
+        {
+         "port": 445,
+         "dichVu": "SMB"
+        }
+       ]
+      },
+      {
+       "ip": "192.168.1.1",
+       "ten": "",
+       "mac": "c470:abf8:e0ae",
+       "cong": [
+        {
+         "port": 23,
+         "dichVu": "Telnet"
+        },
+        {
+         "port": 7547,
+         "dichVu": "TR-069"
+        }
+       ]
+      },
+      {
+       "ip": "192.168.1.2",
+       "ten": "",
+       "mac": "484d:7ef2:ebd3",
+       "cong": [
+        {
+         "port": 135,
+         "dichVu": "RPC"
+        },
+        {
+         "port": 139,
+         "dichVu": "NetBIOS"
+        },
+        {
+         "port": 445,
+         "dichVu": "SMB"
+        }
+       ]
+      },
+      {
+       "ip": "192.168.1.245",
+       "ten": "",
+       "mac": "000c:2928:8056",
+       "cong": [
+        {
+         "port": 135,
+         "dichVu": "RPC"
+        },
+        {
+         "port": 139,
+         "dichVu": "NetBIOS"
+        },
+        {
+         "port": 445,
+         "dichVu": "SMB"
+        }
+       ]
+      },
+      {
+       "ip": "192.168.1.247",
+       "ten": "",
+       "mac": "0017:6110:e08f",
+       "cong": [
+        {
+         "port": 23,
+         "dichVu": "Telnet"
+        }
+       ]
+      },
+      {
+       "ip": "192.168.1.248",
+       "ten": "",
+       "mac": "0017:6110:b3d3",
+       "cong": [
+        {
+         "port": 23,
+         "dichVu": "Telnet"
+        }
+       ]
+      },
+      {
+       "ip": "192.168.1.249",
+       "ten": "",
+       "mac": "0017:6110:b704",
+       "cong": [
+        {
+         "port": 23,
+         "dichVu": "Telnet"
+        }
+       ]
+      },
+      {
+       "ip": "192.168.1.252",
+       "ten": "",
+       "mac": "5838:7908:03b3",
+       "cong": [
+        {
+         "port": 21,
+         "dichVu": "FTP"
+        },
+        {
+         "port": 23,
+         "dichVu": "Telnet"
+        },
+        {
+         "port": 139,
+         "dichVu": "NetBIOS"
+        }
+       ]
+      },
+      {
+       "ip": "192.168.1.253",
+       "ten": "",
+       "mac": "6400:6ac3:156e",
+       "cong": [
+        {
+         "port": 5900,
+         "dichVu": "VNC"
+        }
+       ]
+      },
+      {
+       "ip": "192.168.1.5",
+       "ten": "",
+       "mac": "1098:1922:d993",
+       "cong": [
+        {
+         "port": 135,
+         "dichVu": "RPC"
+        },
+        {
+         "port": 1433,
+         "dichVu": "SQL Server"
+        }
+       ]
+      },
+      {
+       "ip": "192.168.1.63",
+       "ten": "",
+       "mac": "3417:ebc0:85b8",
+       "cong": [
+        {
+         "port": 135,
+         "dichVu": "RPC"
+        },
+        {
+         "port": 139,
+         "dichVu": "NetBIOS"
+        },
+        {
+         "port": 445,
+         "dichVu": "SMB"
+        }
+       ]
+      }
+     ],
+     "moi": [],
+     "lanDau": true
     }
    },
    "giamSat": {
@@ -411,7 +665,7 @@
     "website": {
      "url": "https://tonyfruit.vn",
      "http": 200,
-     "ms": 358,
+     "ms": 392,
      "certHetHan": "Feb 11 15:48:05 2027 GMT"
     },
     "sql": [
@@ -419,7 +673,7 @@
       "host": "192.168.1.245",
       "port": 45631,
       "ok": true,
-      "ms": 1
+      "ms": 2
      },
      {
       "host": "192.168.1.245",
@@ -427,7 +681,24 @@
       "ok": false,
       "loi": "timeout"
      }
-    ]
+    ],
+    "emailDns": {
+     "tenMien": "tonyfruit.vn",
+     "mx": [
+      "SMTP.GOOGLE.COM"
+     ],
+     "spf": null,
+     "dmarc": null,
+     "dmarcPolicy": null,
+     "dkim": true,
+     "ok": false
+    },
+    "tocDo": {
+     "ok": true,
+     "mbps": 78.2,
+     "ms": 307,
+     "kb": 2930
+    }
    }
   }
  ],
@@ -435,7 +706,7 @@
   "website": {
    "url": "https://tonyfruit.vn",
    "http": 200,
-   "ms": 358,
+   "ms": 392,
    "certHetHan": "Feb 11 15:48:05 2027 GMT"
   },
   "sql": [
@@ -443,7 +714,7 @@
     "host": "192.168.1.245",
     "port": 45631,
     "ok": true,
-    "ms": 1
+    "ms": 2
    },
    {
     "host": "192.168.1.245",
@@ -451,6 +722,23 @@
     "ok": false,
     "loi": "timeout"
    }
-  ]
+  ],
+  "emailDns": {
+   "tenMien": "tonyfruit.vn",
+   "mx": [
+    "SMTP.GOOGLE.COM"
+   ],
+   "spf": null,
+   "dmarc": null,
+   "dmarcPolicy": null,
+   "dkim": true,
+   "ok": false
+  },
+  "tocDo": {
+   "ok": true,
+   "mbps": 78.2,
+   "ms": 307,
+   "kb": 2930
+  }
  }
 }
