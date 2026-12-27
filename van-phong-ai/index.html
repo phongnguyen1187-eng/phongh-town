@@ -231,10 +231,26 @@ body.dang-quay #goi-y,body.dang-quay #hong-dan{display:none}
 #thong-bao b{display:block;font-family:var(--mono);font-size:18px;color:var(--xanh);margin-bottom:2px}
 #loi{position:fixed;left:12px;bottom:98px;z-index:30;max-width:46vw;font-family:var(--mono);font-size:11px;color:#ff8a8a;white-space:pre-wrap}
 .hien-nv{display:none}
+/* ---- chế độ BẢNG SỐ LIỆU (thay cho mô hình 3D) ---- */
+#bang-so-lieu{position:fixed;top:54px;left:0;right:0;bottom:0;z-index:16;display:none;overflow-y:auto;padding:16px 18px 28px;background:var(--nen)}
+body.xem-bang #bang-so-lieu{display:block}
+body.xem-bang #canh-3d,body.xem-bang #bang-doi-ngu,body.xem-bang #trung-tam,body.xem-bang #hong-dan,body.xem-bang #phu-de,body.xem-bang #thanh-duoi{display:none}
+body.xem-bang #thanh-tren{background:#090a16;border-bottom:1px solid var(--vien)}
+body.xem-bang #nut-bang{border-color:var(--cy);color:var(--cy)}
+.bsl-luoi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bsl-dau{display:flex;align-items:center;gap:10px;margin-bottom:10px;color:var(--chu-mo);font-size:12px}
+.bsl-dau b{color:var(--chu);font-size:14px;letter-spacing:.03em}
+.bsl-dau button{margin-left:auto;padding:5px 11px;border-radius:8px;border:1px solid var(--vien);background:rgba(18,21,38,.85);font-size:11.5px}
+.bsl-dau button:hover{border-color:var(--cy);color:var(--cy)}
+#bang-so-lieu .da-bang td,#bang-so-lieu .da-bang th{white-space:normal}
+#bang-so-lieu .da-khung{margin-bottom:12px}
+#bang-so-lieu .da-khung h5{margin-bottom:6px}
+@media(max-width:900px){.bsl-luoi{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div id="canh-3d"></div>
+<section id="bang-so-lieu"><div id="bsl-noi"></div></section>
 
 <header id="thanh-tren">
   <div class="brand">
@@ -253,6 +269,7 @@ body.dang-quay #goi-y,body.dang-quay #hong-dan{display:none}
     <button id="nut-du-an">📋 Dự án</button>
     <button id="nut-may-tinh">🖥 Thiết bị</button>
     <button id="nut-ket-noi">🔌 Kết nối</button>
+    <button id="nut-bang">📊 Bảng số liệu</button>
     <button id="nut-toancanh">Toàn cảnh</button>
     <button id="nut-chaythu">▶ Chạy thử</button>
     <button id="nut-quay">⏺ Quay màn hình</button>
