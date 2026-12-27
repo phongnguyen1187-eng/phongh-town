@@ -304,6 +304,35 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await page.setRequestInterception(false);
   console.log('18) git + chat + am thanh ->', JSON.stringify({ ...a18, ...a18b, ...a18c }));
 
+  // 19) toi uu: loc viec, mau viec nhanh, xuat bao cao, chup anh, phim tat
+  await page.click('#hs-dong'); await sleep(400);
+  await page.click('#nut-viec'); await sleep(700);
+  const a19 = await page.evaluate(() => ({ loc: document.querySelectorAll('#vc-than [data-loc-viec]').length, tongThe: document.querySelectorAll('#vc-than .vc-the').length }));
+  await page.click('[data-loc-viec="xong"]'); await sleep(350);
+  const a19b = await page.evaluate(() => ({ theXong: document.querySelectorAll('#vc-than .vc-the').length }));
+  await page.click('[data-loc-viec="cho"]'); await sleep(300);
+  const a19c = await page.evaluate(() => ({ theCho: document.querySelectorAll('#vc-than .vc-the').length }));
+  await page.evaluate(() => {
+    window.__blobText = null;
+    const g = URL.createObjectURL;
+    URL.createObjectURL = (b) => { b.text().then((t) => { window.__blobText = t; }); return g.call(URL, b); };
+    document.getElementById('vc-xuat').click();
+  });
+  await sleep(700);
+  const a19d = await page.evaluate(() => ({ baoCao: (window.__blobText || '').slice(0, 40), coBang: (window.__blobText || '').includes('| Trạng thái |') }));
+  await page.keyboard.press('Escape'); await sleep(300);
+  const a19e = await page.evaluate(() => ({ dongEsc: !document.getElementById('viec').classList.contains('hien') }));
+  await page.click('#gv-mau'); await sleep(300);
+  const a19f0 = await page.evaluate(() => document.getElementById('mau-viec').classList.contains('hien'));
+  await page.click('#mau-viec [data-mau="0"]'); await sleep(300);
+  const a19f = await page.evaluate(() => ({ an: !document.getElementById('mau-viec').classList.contains('hien'), phong: document.getElementById('gv-phong').value, noi: document.getElementById('gv-noi-dung').value.slice(0, 26), agentOpts: document.getElementById('gv-agent').options.length }));
+  await page.click('#nut-anh'); await sleep(700);
+  const a19g = await page.evaluate(() => { try { window.__phongh.C.renderer.render(window.__phongh.C.scene, window.__phongh.C.cam); return { anhDai: window.__phongh.C.renderer.domElement.toDataURL('image/png').length }; } catch (e) { return { anhLoi: e.message }; } });
+  await page.evaluate(() => { document.activeElement && document.activeElement.blur(); });
+  await page.keyboard.press('/'); await sleep(300);
+  const a19h = await page.evaluate(() => ({ focus: document.activeElement && document.activeElement.id }));
+  console.log('19) toi uu ->', JSON.stringify({ ...a19, ...a19b, ...a19c, ...a19d, ...a19e, mauMo: a19f0, ...a19f, ...a19g, ...a19h }));
+
   console.log('\n== loi console (' + loi.length + ') ==');
   loi.slice(0, 15).forEach((l) => console.log('  ' + l));
   await browser.close();

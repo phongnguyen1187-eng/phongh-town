@@ -17,6 +17,16 @@ let dongBo = { luc: null, ok: null, dangChay: false, loi: null };
 let phien = [], dungLuong = null, phienSig = '', daBaoDuyet = new Set();
 let gitInfo = null, gitLuc = 0, chatTheo = {}, dangChat = null, chatModel = 'DeepSeek-Flash';
 let amThanh = localStorage.getItem('phongh-am') !== '0', amCtx = null, trangThaiPhienTruoc = {};
+let locViec = 'tat-ca';
+const MAU_VIEC = [
+  { icon: '✍️', ten: 'Bài đăng fanpage', phong: 'marketing', noiDung: 'Viết 1 bài đăng fanpage trái cây theo mùa: câu hỏi gần gũi + câu trả lời ngắn, kêu gọi inbox đặt hàng. Đọc research/ trước nếu có.' },
+  { icon: '🖼️', ten: 'Ảnh bán hàng', phong: 'design', noiDung: 'Thiết kế 1 ảnh bán hàng vuông cho fanpage: sản phẩm trái cây nổi bật, chữ to dễ đọc trên điện thoại, có logo và hotline.' },
+  { icon: '🔍', ten: 'Nghiên cứu đối thủ', phong: 'marketing', noiDung: 'Nghiên cứu 5 fanpage/kênh bán trái cây cùng ngách, chọn 3 bài nổi bật mỗi kênh, ghi bảng vào research/ (nguồn + ngày).' },
+  { icon: '📊', ten: 'Báo cáo tuần', phong: 'project-management', noiDung: 'Tổng hợp báo cáo tuần: việc đã xong, việc tồn, đơn hàng/doanh thu, đề xuất tuần tới. Ghi reports/BAO_CAO_TUAN_<ngày>.md.' },
+  { icon: '📄', ten: 'Landing page', phong: 'design', noiDung: 'Dựng landing page 1 trang bán 1 sản phẩm/dịch vụ: mobile trước, nút Zalo/điện thoại, form để lại thông tin, có ảnh chụp kiểm chứng.' },
+  { icon: '💬', ten: 'Trả lời khách', phong: 'support', noiDung: 'Soạn câu trả lời nháp cho khách hỏi giá / giao hàng / đổi trả trên fanpage. Chỉ soạn nháp, không tự đăng.' },
+  { icon: '🧾', ten: 'Chốt đơn mẫu', phong: 'sales', noiDung: 'Soạn tin chào hàng + báo giá cho khách sỉ/lẻ trái cây; gợi ý 3 điểm khác biệt, không hứa doanh thu.' },
+];
 const henSang = {};
 
 /* ---------- danh sách phòng ban (bên trái) ---------- */
@@ -272,11 +282,12 @@ async function taiViec() {
     if (!r.ok) return;
     const j = await r.json();
     if (!j.ok) return;
+    const truoc = JSON.stringify([viec, daThue]);
     viec = j.viec || [];
     daThue = j.daThue || [];
     if (j.dongBo) { dongBo = j.dongBo; capNhatNutDongBo(); }
     capNhatBadge();
-    if (nhacMo) veViec();
+    if (nhacMo && JSON.stringify([viec, daThue]) !== truoc) veViec();
   } catch {}
 }
 
@@ -287,7 +298,12 @@ function veViec() {
   const hang = (dem('cho') && coServer)
     ? `<div class="vc-hang"><button class="nut-bam" data-copy-het="1">📋 Copy lệnh làm tất cả ${dem('cho')} việc đang chờ</button></div>`
     : (!coServer ? '<div class="trong">Bản trên GitHub Pages — chỉ xem dữ liệu đã đồng bộ. Giao việc / copy lệnh cần chạy server local (<code>node tools\\serve.mjs</code>).</div>' : '');
-  const ds = hang + viec.map((v) => {
+  const loc = viec.length
+    ? `<div class="loc-hang">${[['tat-ca', 'Tất cả ' + viec.length], ['cho', 'Chờ ' + dem('cho')], ['dang-lam', 'Đang làm ' + dem('dang-lam')], ['xong', 'Xong ' + dem('xong')], ['loi', 'Lỗi ' + dem('loi')]]
+        .map(([k, n]) => `<button data-loc-viec="${k}" class="${locViec === k ? 'chon' : ''}">${n}</button>`).join('')}</div>`
+    : '';
+  const dsHien = locViec === 'tat-ca' ? viec : viec.filter((v) => v.trangThai === locViec);
+  const ds = hang + loc + dsHien.map((v) => {
     const pb = PB_MAP[v.phongBan] || { emoji: '🏢', tenVi: v.phongBan, mau: '#888' };
     return `<div class="vc-the" style="--mau:${pb.mau}">
       <div class="vc-dau"><span class="vc-id">#${esc(v.id)}</span><span class="trang-tt ${esc(v.trangThai)}">${ttTen[v.trangThai] || esc(v.trangThai)}</span><span class="vc-gio">${esc(String(v.luc || '').slice(0, 16).replace('T', ' '))}</span></div>
@@ -296,13 +312,18 @@ function veViec() {
       ${v.ketQua ? `<div class="vc-kq">${esc(v.ketQua)}</div>` : ''}
       <div class="vc-nut">${coServer && v.trangThai !== 'xong' && v.lenh ? `<button data-copy-viec="${esc(v.id)}">📋 Copy lệnh cho Claude Code</button>` : ''}</div>
     </div>`;
-  }).join('') || `<div class="trong">${coServer ? 'Chưa có việc nào. Chọn phòng ban + agent ở ô Giao việc dưới cùng, gõ việc rồi bấm ➤.' : 'Chưa có việc nào được đồng bộ.'}</div>`;
-  const hd = suKien.slice(-24).reverse().map((ev) => `<div class="hd"><span class="t">${esc(String(ev.luc || '').slice(11, 19))}</span><span class="ai">[${esc(ev.ten || 'Claude')}]</span><span class="n">${esc(ev.congCu)}${ev.chiTiet ? ' · ' + esc(ev.chiTiet) : ''}</span></div>`).join('')
-    || '<div class="trong">Chưa có hoạt động. Gắn hook: <code>node phongh-office\\tools\\gan-hook.cjs</code> rồi mở phiên Claude Code mới.</div>';
+  }).join('') || `<div class="trong">${viec.length ? 'Không có việc ở trạng thái này.' : (coServer ? 'Chưa có việc nào. Chọn phòng ban + agent ở ô Giao việc dưới cùng, gõ việc rồi bấm ➤.' : 'Chưa có việc nào được đồng bộ.')}</div>`;
+  if (!$('vc-ds')) $('vc-than').innerHTML = '<div id="vc-phien"></div><div id="vc-git"></div><div id="vc-ds"></div><div id="vc-hd"></div>';
+  vePhien(); veGit(); veHoatDong();
+  $('vc-ds').innerHTML = ds;
+}
+// mỗi khối tự vẽ riêng để dữ liệu cập nhật liên tục (phiên, git, hook) không thay cả bảng việc
+function vePhien() {
+  const kh = $('vc-phien'); if (!kh) return;
   const ttPhien = { 'dang-lam': ['⚙️ ĐANG LÀM', 'dang-lam'], 'cho-duyet': ['⏳ CHỜ BẠN DUYỆT', 'loi'], xong: ['✓ XONG LƯỢT', 'xong'], loi: ['✗ LỖI', 'loi'], nghi: ['💤 NGHỈ', 'cho'] };
   const dlHtml = (dungLuong && dungLuong.tong && dungLuong.tong.luot)
     ? `<div class="dl-tong">HÔM NAY (${esc(dungLuong.ngay || '')}): <b>${(dungLuong.tong.luot || 0).toLocaleString('vi-VN')}</b> lượt · vào <b>${fmtTok(dungLuong.tong.vao)}</b> · ra <b>${fmtTok(dungLuong.tong.ra)}</b> · cache đọc <b>${fmtTok(dungLuong.tong.cacheDoc)}</b> · ≈ <b title="Ước tính theo bang-gia.json — gói MiniMax tính theo gói nên chỉ để tham khảo">$${(Number(dungLuong.tong.tien) || 0).toFixed(2)}</b></div>` : '';
-  const phienHtml = (coServer && phien.length)
+  kh.innerHTML = (coServer && phien.length)
     ? `<div class="phien-hop"><h5>PHIÊN CLAUDE CODE (${phien.length})</h5>${dlHtml}${phien.map((p) => {
         const [nhan, lop] = ttPhien[p.trangThai] || ttPhien.nghi;
         const pct = p.contextMax ? Math.min(100, Math.round((p.context / p.contextMax) * 100)) : 0;
@@ -316,7 +337,13 @@ function veViec() {
           <span class="meta">${esc(String(p.luc || '').slice(11, 19))}</span>
         </div>`;
       }).join('')}</div>` : '';
-  $('vc-than').innerHTML = phienHtml + veGitHtml() + ds + `<div class="vc-hd"><h5>HOẠT ĐỘNG THẬT (HOOK CLAUDE CODE)</h5>${hd}</div>`;
+}
+function veGit() { const kh = $('vc-git'); if (kh) kh.innerHTML = veGitHtml(); }
+function veHoatDong() {
+  const kh = $('vc-hd'); if (!kh) return;
+  const hd = suKien.slice(-24).reverse().map((ev) => `<div class="hd"><span class="t">${esc(String(ev.luc || '').slice(11, 19))}</span><span class="ai">[${esc(ev.ten || 'Claude')}]</span><span class="n">${esc(ev.congCu)}${ev.chiTiet ? ' · ' + esc(ev.chiTiet) : ''}</span></div>`).join('')
+    || '<div class="trong">Chưa có hoạt động. Gắn hook: <code>node phongh-office\\tools\\gan-hook.cjs</code> rồi mở phiên Claude Code mới.</div>';
+  kh.innerHTML = '<h5>HOẠT ĐỘNG THẬT (HOOK CLAUDE CODE)</h5>' + hd;
 }
 
 /* ---------- lệnh copy cho tất cả việc đang chờ ---------- */
@@ -326,6 +353,49 @@ function taoLenhTatCa() {
   const dong = choDs.map((v) => `- #${v.id} — phòng ${v.phongBanTen}${v.agent ? ' · agent ' + v.agent : ''}: ${String(v.noiDung).replace(/\s+/g, ' ').slice(0, 220)}`).join('\n');
   return `Làm lần lượt ${choDs.length} việc PhongH đang chờ (cũ → mới, làm xong việc này mới sang việc kế):\n${dong}\n\n` +
     `Với mỗi việc: đọc file D:/MCP GOOGLE/marketing-ai-agent/phongh-town/phongh-office/du-lieu/viec/<id>.json (có sẵn "lenh" hướng dẫn trong đó), rồi chạy: node "${capNhat}" <id> dang-lam; dùng subagent phù hợp (slug gợi ý trong noiDung nếu có; chưa thuê thì báo tôi thuê trước); làm xong ghi sản phẩm ra file thật rồi chạy: node "${capNhat}" <id> xong "<tóm tắt + đường dẫn sản phẩm>". Lỗi thì: node "${capNhat}" <id> loi "<lỗi>".`;
+}
+
+/* ---------- xuất báo cáo Markdown ---------- */
+function xuatBaoCao() {
+  const d = new Date().toLocaleDateString('sv');
+  const md = (s) => String(s == null ? '' : s).replace(/\|/g, '/').replace(/\r?\n/g, ' ');
+  const ttTen = { cho: 'Chờ làm', 'dang-lam': 'Đang làm', xong: 'Xong', loi: 'Lỗi' };
+  const ttDon = { 'bao-gia': 'Báo giá', 'da-coc': 'Đã cọc', 'da-thu': 'Đã thu' };
+  const L = [`# Báo cáo Văn phòng PhongH — ${d}`, '', `## Việc (${viec.length})`, ''];
+  if (viec.length) {
+    L.push('| Mã | Trạng thái | Phòng ban | Agent | Nội dung | Kết quả |', '|---|---|---|---|---|---|');
+    for (const v of viec) L.push(`| ${md(v.id)} | ${ttTen[v.trangThai] || md(v.trangThai)} | ${md(v.phongBanTen || v.phongBan)} | ${md(v.agent || '')} | ${md(String(v.noiDung || '').slice(0, 300))} | ${md(v.ketQua || '')} |`);
+  } else L.push('(chưa có việc)');
+  L.push('', '## Đơn hàng & doanh thu', '', `- Đã thu: ${fmtTien(tongDon.daThu)} · Chờ thu: ${fmtTien(tongDon.choThu)} · ${tongDon.soDon || don.length || 0} đơn`, '');
+  if (don.length) {
+    L.push('| Ngày | Khách hàng | Gói | Giá | Trạng thái |', '|---|---|---|---|---|');
+    for (const x of don) { const g = GOI_MAP[x.goi]; L.push(`| ${md(String(x.luc || '').slice(0, 10))} | ${md(x.khach)} | ${md(g ? g.ten : x.goi)} | ${fmtTien(x.gia)} | ${ttDon[x.trangThai] || md(x.trangThai)} |`); }
+  } else L.push('(chưa có đơn)');
+  if (dungLuong && dungLuong.tong && dungLuong.tong.luot) {
+    const t = dungLuong.tong;
+    L.push('', '## Token Claude Code hôm nay', '', `- ${t.luot} lượt · vào ${fmtTok(t.vao)} · ra ${fmtTok(t.ra)} · cache đọc ${fmtTok(t.cacheDoc)} · ≈ $${(Number(t.tien) || 0).toFixed(2)}`);
+  }
+  const blob = new Blob([L.join('\n') + '\n'], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `bao-cao-phongh-${d}.md`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  hienThongBao('<b>📥 Đã tải báo cáo</b>' + esc(a.download), 3000);
+}
+
+/* ---------- chụp ảnh văn phòng 3D ---------- */
+function chupAnh() {
+  try {
+    C.renderer.render(C.scene, C.cam);
+    const url = C.renderer.domElement.toDataURL('image/png');
+    const d = new Date();
+    const ten = 'phongh-toancanh-' + d.toLocaleDateString('sv').replace(/-/g, '') + '-' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0') + '.png';
+    const a = document.createElement('a');
+    a.href = url; a.download = ten;
+    document.body.appendChild(a); a.click(); a.remove();
+    hienThongBao('<b>📸 Đã chụp ảnh văn phòng</b>' + esc(ten), 3000);
+  } catch (e) { hienThongBao('<b>Không chụp được ảnh</b>' + esc(e.message), 3500, 'loi'); }
 }
 
 /* ---------- giao việc ---------- */
@@ -450,7 +520,7 @@ function capNhatPhien(ds, dl) {
   if (sig === phienSig) return;
   phienSig = sig; phien = ds; dungLuong = dl || null;
   capNhatChipDuyet();
-  if (nhacMo) veViec();
+  if (nhacMo) vePhien();
 }
 
 async function pollSuKien() {
@@ -465,7 +535,7 @@ async function pollSuKien() {
     if (!j.tong || j.tong <= hookTong) return;
     hookTong = j.tong;
     for (const ev of j.suKien || []) themHoatDong(ev);
-    if (nhacMo) veViec();
+    if (nhacMo) veHoatDong();
   } catch {}
 }
 
@@ -490,7 +560,7 @@ async function taiGit(ve) {
     gitInfo = j && j.ok ? j.git : { loi: (j && j.loi) || 'không đọc được git' };
   } catch { gitInfo = { loi: 'không kết nối được server' }; }
   gitLuc = Date.now();
-  if ((ve || nhacMo) && nhacMo) veViec();
+  if ((ve || nhacMo) && nhacMo) veGit();
 }
 
 /* ---------- DỊCH VỤ & ĐƠN HÀNG (kiếm tiền) ---------- */
@@ -707,6 +777,8 @@ $('cb-duyet').onclick = moViec;
 $('vc-dong').onclick = () => { nhacMo = false; $('viec').classList.remove('hien'); };
 $('vc-than').onclick = (e) => {
   if (e.target.closest('[data-git-refresh]')) { taiGit(true); return; }
+  const loc = e.target.closest('[data-loc-viec]');
+  if (loc) { locViec = loc.dataset.locViec; veViec(); return; }
   const het = e.target.closest('[data-copy-het]');
   if (het) { saoChep(taoLenhTatCa(), 'Đã copy lệnh làm tất cả việc đang chờ — dán vào Claude Code'); return; }
   const b = e.target.closest('[data-copy-viec]'); if (!b) return;
@@ -732,6 +804,36 @@ $('nut-amthanh').onclick = () => {
   if (amThanh) keu('xong');
 };
 capNhatNutAmThanh();
+$('nut-anh').onclick = chupAnh;
+$('vc-xuat').onclick = xuatBaoCao;
+$('gv-mau').onclick = () => {
+  const kh = $('mau-viec'); const mo = !kh.classList.contains('hien');
+  if (mo && !kh.innerHTML) kh.innerHTML = MAU_VIEC.map((m, i) => `<button data-mau="${i}">${m.icon} ${esc(m.ten)}</button>`).join('');
+  kh.classList.toggle('hien', mo);
+  $('gv-mau').classList.toggle('chon', mo);
+};
+$('mau-viec').onclick = (e) => {
+  const b = e.target.closest('[data-mau]'); if (!b) return;
+  const m = MAU_VIEC[Number(b.dataset.mau)]; if (!m) return;
+  $('gv-phong').value = m.phong; dienAgentSelect();
+  $('gv-noi-dung').value = m.noiDung;
+  $('mau-viec').classList.remove('hien'); $('gv-mau').classList.remove('chon');
+  $('gv-noi-dung').focus();
+};
+document.addEventListener('keydown', (e) => {
+  const t = e.target || {};
+  const dangNhap = /INPUT|TEXTAREA|SELECT/.test(t.tagName || '') || t.isContentEditable;
+  if (e.key === 'Escape') {
+    if ($('viec').classList.contains('hien')) { nhacMo = false; $('viec').classList.remove('hien'); }
+    else if (dvMo) dongDichVu();
+    else if ($('ho-so').classList.contains('hien')) $('hs-dong').click();
+    return;
+  }
+  if (dangNhap || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === '/') { e.preventDefault(); $('o-tim').focus(); }
+  else if (e.key === 'v' || e.key === 'V') moViec();
+  else if (e.key === 'd' || e.key === 'D') moDichVu();
+});
 $('nut-dongbo').onclick = async () => {
   if (!coServer) { hienThongBao('<b>☁ Bản GitHub Pages</b>Chỉ xem dữ liệu đã đồng bộ. Đồng bộ cần chạy server local.', 4000); return; }
   if (dongBo.dangChay) { hienThongBao('<b>☁ Đang đồng bộ…</b>Đợi vài giây nhé.', 1800); return; }

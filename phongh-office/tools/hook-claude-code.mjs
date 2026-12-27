@@ -146,6 +146,12 @@ try {
     model: String(j.model || ''),
   };
   fs.mkdirSync(DU_LIEU, { recursive: true });
+  try { // log quá 2MB thì cắt còn 2000 dòng gần nhất để file không phình mãi
+    if (fs.statSync(OUT).size > 2 * 1024 * 1024) {
+      const ls = fs.readFileSync(OUT, 'utf8').split('\n').filter(Boolean);
+      fs.writeFileSync(OUT, ls.slice(-2000).join('\n') + '\n', 'utf8');
+    }
+  } catch {}
   fs.appendFileSync(OUT, JSON.stringify(ev) + '\n', 'utf8');
   try { capNhatDungLuong(j); } catch { /* token là phụ — lỗi không được làm hỏng hook */ }
 } catch { /* hook không được làm hỏng phiên Claude Code */ }

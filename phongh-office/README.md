@@ -32,6 +32,15 @@ Văn phòng 3D mới của PhongH Town, dựng theo repo GitHub **msitarzewski/a
 - **KHO MÃ (GIT)** trong 📋 Việc (`GET /phongh-office/api/git`): nhánh hiện tại, danh sách file đang thay đổi (tối đa 6 dòng), số commit chưa đẩy / chờ kéo, 3 commit gần nhất, link mở GitHub; tự tải lại 15 giây/lần khi mở bảng + nút ↻.
 - **🔊/🔇 Âm thanh** trên thanh trên: tiếng bíp WebAudio (không cần file) khi có phiên **chờ bạn duyệt** (3 nốt) và khi phiên **xong lượt** (2 nốt); lưu lựa chọn vào `localStorage` (`phongh-am`). Trình duyệt chỉ cho phát sau lần bấm đầu tiên trên trang.
 
+## Tối ưu chức năng (27/12/2026)
+
+- **⚡ Mẫu việc nhanh** cạnh ô giao việc: 7 mẫu (Bài đăng fanpage, Ảnh bán hàng, Nghiên cứu đối thủ, Báo cáo tuần, Landing page, Trả lời khách, Chốt đơn mẫu) — bấm là chọn sẵn phòng ban + nội dung, sửa rồi Enter.
+- **Lọc hàng đợi** theo trạng thái: Tất cả / Chờ / Đang làm / Xong / Lỗi (kèm số đếm).
+- **📥 Xuất báo cáo** trong 📋 Việc (chạy cả trên Pages): tải file `bao-cao-phongh-YYYY-MM-DD.md` gồm bảng việc, bảng đơn hàng + tổng đã thu/chờ thu, token hôm nay.
+- **📸 Chụp ảnh** trên thanh trên: tải ảnh PNG toàn cảnh 3D (`phongh-toancanh-YYYYMMDD-HHMM.png`) để đăng bài.
+- **Phím tắt**: `/` tìm agent · `V` mở Việc · `D` mở Dịch vụ · `Esc` đóng bảng đang mở (bỏ qua khi đang gõ trong ô nhập).
+- **Hiệu năng**: bảng Việc tách 4 khối (phiên, git, việc, hook) — dữ liệu chạy liên tục chỉ vẽ lại đúng khối của nó, không xóa cả bảng khi bạn đang bấm; `taiViec` chỉ vẽ lại khi dữ liệu đổi; `events.jsonl` tự cắt còn 2000 dòng khi quá 2MB.
+
 ## 💼 Kiếm tiền: tab DỊCH VỤ + ĐƠN HÀNG (26/12/2026)
 
 Dựng từ nghiên cứu thị trường (xem [`NGHIEN-CUU.md`](NGHIEN-CUU.md)). Nút **💼 Dịch vụ** trên thanh trên mở bảng gồm:
