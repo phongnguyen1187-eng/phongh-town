@@ -28,6 +28,8 @@ Thư mục này là một repo Git nối với <https://github.com/phongnguyen11
 
 **Cập nhật (27/12/2026): PhongH — nút chuyển 🧮 Bảng số liệu / 🧊 Mô hình 3D.** Nút trên thanh trên (hoặc phím `B`) đổi giữa mô hình 3D và bảng số liệu thuần: 12 ô KPI + 6 bảng (Phòng ban 18 dòng · Việc · Đơn hàng & doanh thu · Phiên Claude Code · Hoạt động gần đây · Kho mã git), tự cập nhật, chạy cả trên GitHub Pages, nhớ lựa chọn (`localStorage` `phongh-che-do`). `check-phongh.cjs` thêm bước 20.
 
+**Cập nhật (27/12/2026): PhongH — tối ưu bảng số liệu.** Theo dashboard của `ilfpns/SaturnLoft` (needs-attention strip, sortable table) và `paulrobello/claude-office`: dải **Cần chú ý**, ô **tìm kiếm** lọc mọi bảng, **sắp xếp** bằng cách bấm tiêu đề cột (▲▼), **dòng tổng** (tfoot) cho Phòng ban & Đơn hàng, tiêu đề cột dính khi cuộn, nút **CSV ⤓** từng bảng (UTF-8 BOM cho Excel), nút **↻ Tải lại**, chỉ vẽ lại khi nội dung đổi và giữ vị trí cuộn. `check-phongh.cjs` thêm bước 21.
+
 **Cập nhật (27/12/2026): PhongH — chat với agent, ước tính $, kho mã git, âm thanh.** Thêm phần **💬 Hỏi agent này** trong hồ sơ agent (gọi API thật qua `POST /phongh-office/api/chat`, chỉ localhost, `max_tokens 700`); **≈ $** chi phí hôm nay cạnh token (bảng giá ước tính `phongh-office/bang-gia.json`); khối **KHO MÃ (GIT)** trong 📋 Việc (nhánh, file thay đổi, commit chưa đẩy, 3 commit gần nhất, link GitHub — `GET /phongh-office/api/git`); nút **🔊/🔇** bíp khi phiên Claude Code chờ duyệt / xong lượt (WebAudio, lưu `localStorage`). `check-phongh.cjs` thêm bước 18.
 
 ---

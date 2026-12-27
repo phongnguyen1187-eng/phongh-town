@@ -352,6 +352,44 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const a20b = await page.evaluate(() => ({ cheDo: window.__phongh.cheDo, body: document.body.classList.contains('che-do-bang'), hien: document.getElementById('bang-so-lieu').classList.contains('hien'), nut: document.getElementById('nut-cd-bang').textContent, canvasHien: getComputedStyle(document.getElementById('canh-3d')).display !== 'none' }));
   console.log('20) 3D <-> bang so lieu ->', JSON.stringify({ ...a20, ...a20b }));
 
+  // 21) bang so lieu toi uu: canh bao, tim kiem, sap xep, tong chan bang, CSV
+  await page.click('#nut-cd-bang'); await sleep(700);
+  const a21 = await page.evaluate(() => ({
+    cb: document.querySelectorAll('#bsl-canhbao .bsl-cb').length,
+    oTim: !!document.getElementById('bsl-tim'), tai: !!document.getElementById('bsl-tai'),
+    csv: document.querySelectorAll('#bsl-than [data-csv]').length,
+    foot: document.querySelectorAll('#bsl-than tfoot tr').length,
+    soCot: document.querySelectorAll('#bsl-than th[data-sx]').length,
+  }));
+  await page.click('#bsl-tim'); await page.type('#bsl-tim', 'Khách thử nghiệm'); await sleep(500);
+  const a21b = await page.evaluate(() => ({
+    donLoc: document.querySelectorAll('#bsl-than table[data-bang="don"] tbody tr').length,
+    donDau: (document.querySelector('#bsl-than table[data-bang="don"] tbody tr td.ten') || {}).textContent || '',
+    pbLoc: document.querySelector('#bsl-than table[data-bang="pb"] tbody').textContent.trim().slice(0, 20),
+  }));
+  await page.evaluate(() => { const i = document.getElementById('bsl-tim'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); });
+  await sleep(400);
+  await page.click('#bsl-than th[data-sx="pb:agent"]'); await sleep(400);
+  const a21c = await page.evaluate(() => ({
+    dau1: document.querySelector('#bsl-than table[data-bang="pb"] tbody tr td .ten').textContent,
+    mui1: document.querySelector('#bsl-than th[data-sx="pb:agent"]').textContent,
+  }));
+  await page.click('#bsl-than th[data-sx="pb:agent"]'); await sleep(400);
+  const a21d = await page.evaluate(() => ({
+    dau2: document.querySelector('#bsl-than table[data-bang="pb"] tbody tr td .ten').textContent,
+    mui2: document.querySelector('#bsl-than th[data-sx="pb:agent"]').textContent,
+  }));
+  await page.evaluate(() => {
+    window.__csvText = null;
+    const g = URL.createObjectURL;
+    URL.createObjectURL = (b) => { b.text().then((t) => { window.__csvText = t; }); return g.call(URL, b); };
+    document.querySelector('#bsl-than [data-csv="don"]').click();
+  });
+  await sleep(600);
+  const a21e = await page.evaluate(() => ({ csvDau: (window.__csvText || '').slice(0, 60).replace(/\uFEFF/g, 'BOM:') }));
+  await page.click('#nut-cd-bang'); await sleep(400);
+  console.log('21) bang so lieu toi uu ->', JSON.stringify({ ...a21, ...a21b, ...a21c, ...a21d, ...a21e }));
+
   console.log('\n== loi console (' + loi.length + ') ==');
   loi.slice(0, 15).forEach((l) => console.log('  ' + l));
   await browser.close();

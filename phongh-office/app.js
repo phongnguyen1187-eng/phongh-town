@@ -349,8 +349,38 @@ function veHoatDong() {
 }
 
 /* ---------- chế độ bảng số liệu (ẩn mô hình 3D — chỉ bảng số liệu) ---------- */
+let sapXep = {}, bslTim = '', bslHtmlCu = '';
+function sxMang(ds, bang) {
+  const sx = sapXep[bang]; if (!sx) return ds;
+  const g = sx.giam ? -1 : 1;
+  return ds.slice().sort((a, b) => {
+    const x = a[sx.k], y = b[sx.k];
+    if (typeof x === 'number' && typeof y === 'number') return (x - y) * g;
+    return String(x == null ? '' : x).localeCompare(String(y == null ? '' : y), 'vi') * g;
+  });
+}
+function dauCot(bang, khoa, nhan, lop) {
+  const sx = sapXep[bang];
+  const mui = sx && sx.k === khoa ? (sx.giam ? ' ▼' : ' ▲') : '';
+  return `<th class="sx${lop ? ' ' + lop : ''}" data-sx="${bang}:${khoa}" title="Bấm để sắp xếp">${nhan}${mui}</th>`;
+}
+function xuatCsvBang(ten) {
+  const bang = document.querySelector(`#bsl-than table[data-bang="${ten}"]`); if (!bang) return;
+  const dong = [...bang.querySelectorAll('tr')].map((tr) => [...tr.children].map((c) => c.textContent.replace(/[▲▼]/g, '').trim()));
+  const c = (v) => { const s = String(v == null ? '' : v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const nd = '\uFEFF' + dong.map((r) => r.map(c).join(',')).join('\r\n') + '\r\n';
+  const blob = new Blob([nd], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `phongh-${ten}-${new Date().toLocaleDateString('sv')}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  hienThongBao('<b>📥 Đã tải CSV</b>' + esc(a.download), 3000);
+}
 function veBangSoLieu() {
-  const kh = $('bang-so-lieu'); if (!kh) return;
+  const kh = $('bang-so-lieu'); if (!kh || !$('bsl-than')) return;
+  const gio = $('bsl-gio'); if (gio) gio.textContent = new Date().toLocaleTimeString('vi-VN');
+  const ts = $('bsl-trangthai'); if (ts) ts.textContent = coServer ? '' : ' · bản GitHub Pages (chỉ xem)';
   const dem = (tt) => viec.filter((v) => v.trangThai === tt).length;
   const ttTen = { cho: 'Chờ làm', 'dang-lam': 'Đang làm', xong: 'Xong', loi: 'Lỗi' };
   const ttLop = { cho: 'cho', 'dang-lam': 'dang-lam', xong: 'xong', loi: 'loi' };
@@ -358,6 +388,32 @@ function veBangSoLieu() {
   const ttLopPhien = { 'dang-lam': 'dang-lam', 'cho-duyet': 'loi', xong: 'xong', loi: 'loi', nghi: 'cho' };
   const tong = tongDon || { daThu: 0, choThu: 0, soDon: don.length };
   const coToken = dungLuong && dungLuong.tong && dungLuong.tong.luot;
+  const q = bslTim;
+  const khop = (...ds) => !q || ds.map((x) => String(x == null ? '' : x).toLowerCase()).join(' ').includes(q);
+  const muc = (nhan, csv, n) => `<div class="bsl-muc">${nhan}${n != null ? ' (' + n + ')' : ''}${csv ? `<button data-csv="${csv}" title="Tải bảng này ra CSV (mở bằng Excel)">CSV ⤓</button>` : ''}</div>`;
+
+  // "Cần chú ý" (ý tưởng từ dashboard SaturnLoft trên GitHub)
+  const canhBao = [];
+  if (coServer) {
+    const choDuyet = phien.filter((p) => p.trangThai === 'cho-duyet').length;
+    if (choDuyet) canhBao.push(['cam', `⏳ ${choDuyet} phiên Claude Code chờ bạn duyệt`]);
+    if (dem('loi')) canhBao.push(['cam', `✗ ${dem('loi')} việc lỗi`]);
+    if (dem('cho')) canhBao.push(['vang', `⏳ ${dem('cho')} việc chờ làm`]);
+    const donCho = don.filter((x) => x.trangThai !== 'da-thu').length;
+    if (donCho) canhBao.push(['vang', `💸 ${donCho} đơn chưa thu (${fmtTien(tong.choThu)})`]);
+    if (gitInfo && !gitInfo.loi) {
+      if (gitInfo.truoc) canhBao.push(['', `↑ ${gitInfo.truoc} commit chưa đẩy`]);
+      if (gitInfo.sau) canhBao.push(['', `↓ ${gitInfo.sau} commit chờ kéo về`]);
+      if (gitInfo.thayDoi.length) canhBao.push(['', `✎ ${gitInfo.thayDoi.length} file chưa commit`]);
+    }
+  } else {
+    if (dem('loi')) canhBao.push(['cam', `✗ ${dem('loi')} việc lỗi`]);
+    if (dem('cho')) canhBao.push(['vang', `⏳ ${dem('cho')} việc chờ làm`]);
+    const donCho = don.filter((x) => x.trangThai !== 'da-thu').length;
+    if (donCho) canhBao.push(['vang', `💸 ${donCho} đơn chưa thu (${fmtTien(tong.choThu)})`]);
+  }
+  const cbHtml = canhBao.length ? `<div class="bsl-canhbao">${canhBao.map(([lop, t]) => `<span class="bsl-cb ${lop}">${esc(t)}</span>`).join('')}</div>` : '';
+
   const kpi = [
     ['PHÒNG BAN', PHONG.length, ''], ['AGENT', TONG_AGENT, ''],
     ['VIỆC CHỜ', dem('cho'), 'vang'], ['ĐANG LÀM', dem('dang-lam'), ''], ['XONG', dem('xong'), 'xanh'],
@@ -368,59 +424,93 @@ function veBangSoLieu() {
   ];
   const kpiHtml = `<div class="bsl-kpi">${kpi.map(([n, v, lop]) => `<div class="bsl-the ${lop}"><b>${esc(v)}</b><span>${esc(n)}</span></div>`).join('')}</div>`;
 
-  const pbRows = PHONG_BAN.map((pb) => {
-    const cho = viec.filter((v) => v.phongBan === pb.id && v.trangThai === 'cho').length;
-    const dang = viec.filter((v) => v.phongBan === pb.id && v.trangThai === 'dang-lam').length;
-    const da = pb.agents.filter((a) => daThue.includes(a.slug)).length;
-    return `<tr><td>${esc(pb.emoji)} <span class="ten">${esc(pb.tenVi)}</span></td><td class="so">${pb.agents.length}</td><td class="so">${cho}</td><td class="so">${dang}</td><td class="so">${da}/${pb.agents.length}</td></tr>`;
-  }).join('');
+  // bảng 1: phòng ban
+  const pbAll = PHONG_BAN.map((pb) => ({
+    emoji: pb.emoji, ten: pb.tenVi, id: pb.id, agent: pb.agents.length,
+    cho: viec.filter((v) => v.phongBan === pb.id && v.trangThai === 'cho').length,
+    dang: viec.filter((v) => v.phongBan === pb.id && v.trangThai === 'dang-lam').length,
+    thue: pb.agents.filter((a) => daThue.includes(a.slug)).length, thueTong: pb.agents.length,
+  })).filter((r) => khop(r.ten, r.id));
+  const pbSX = sxMang(pbAll, 'pb');
+  const pbRows = pbSX.map((r) => `<tr><td><span class="ten">${esc(r.emoji)} ${esc(r.ten)}</span></td><td class="so">${r.agent}</td><td class="so${r.cho ? ' dam' : ''}">${r.cho}</td><td class="so${r.dang ? ' dam' : ''}">${r.dang}</td><td class="so">${r.thue}/${r.thueTong}</td></tr>`).join('')
+    || '<tr><td colspan="5" class="mo">Không khớp tìm kiếm.</td></tr>';
+  const pbTong = pbAll.reduce((s, r) => ({ agent: s.agent + r.agent, cho: s.cho + r.cho, dang: s.dang + r.dang, thue: s.thue + r.thue }), { agent: 0, cho: 0, dang: 0, thue: 0 });
+  const pbSec = muc('PHÒNG BAN', 'pb', pbAll.length) + `<div class="bsl-cuon" data-bang="pb"><table class="bsl-bang" data-bang="pb">
+    <thead><tr>${dauCot('pb', 'ten', 'Phòng ban')}${dauCot('pb', 'agent', 'Agent', 'so')}${dauCot('pb', 'cho', 'Việc chờ', 'so')}${dauCot('pb', 'dang', 'Đang làm', 'so')}${dauCot('pb', 'thue', 'Đã thuê', 'so')}</tr></thead>
+    <tbody>${pbRows}</tbody>
+    <tfoot><tr><td>Tổng (${pbAll.length} phòng)</td><td class="so">${pbTong.agent}</td><td class="so">${pbTong.cho}</td><td class="so">${pbTong.dang}</td><td class="so">${pbTong.thue}/${pbTong.agent}</td></tr></tfoot></table></div>`;
 
-  const viecRows = viec.map((v) => `<tr>
-      <td class="so">#${esc(v.id)}</td>
-      <td class="canh"><span class="trang-tt ${ttLop[v.trangThai] || ''}">${ttTen[v.trangThai] || esc(v.trangThai)}</span></td>
-      <td class="canh">${esc(v.phongBanTen || v.phongBan || '')}</td>
-      <td class="canh">${v.agent ? esc(v.agentTen || v.agent) : '—'}</td>
-      <td class="mo">${esc(String(v.noiDung || '').slice(0, 260))}</td>
-      <td class="mo">${esc(v.ketQua || '')}</td>
-      <td class="so">${esc(String(v.luc || '').slice(0, 16).replace('T', ' '))}</td>
-    </tr>`).join('') || '<tr><td colspan="7" class="mo">Chưa có việc nào.</td></tr>';
+  // bảng 2: việc
+  const viecAll = viec.map((v) => ({
+    id: v.id, luc: v.luc || '', trangThai: ttTen[v.trangThai] || v.trangThai, lop: ttLop[v.trangThai] || '',
+    pb: v.phongBanTen || v.phongBan || '', agent: v.agent ? (v.agentTen || v.agent) : '—',
+    noiDung: String(v.noiDung || ''), ketQua: v.ketQua || '',
+  })).filter((r) => khop(r.id, r.pb, r.agent, r.noiDung, r.ketQua, r.trangThai));
+  const viecSX = sxMang(viecAll, 'viec');
+  const viecRows = viecSX.map((r) => `<tr>
+      <td class="so">#${esc(r.id)}</td>
+      <td class="canh"><span class="trang-tt ${r.lop}">${esc(r.trangThai)}</span></td>
+      <td class="canh">${esc(r.pb)}</td><td class="canh">${esc(r.agent)}</td>
+      <td class="mo">${esc(r.noiDung.slice(0, 260))}</td><td class="mo">${esc(r.ketQua)}</td>
+      <td class="so">${esc(String(r.luc).slice(0, 16).replace('T', ' '))}</td>
+    </tr>`).join('') || `<tr><td colspan="7" class="mo">${viec.length ? 'Không khớp tìm kiếm.' : 'Chưa có việc nào.'}</td></tr>`;
+  const viecSec = muc('VIỆC', 'viec', viecAll.length) + `<div class="bsl-cuon" data-bang="viec"><table class="bsl-bang" data-bang="viec">
+    <thead><tr>${dauCot('viec', 'id', 'Mã', 'so')}${dauCot('viec', 'trangThai', 'Trạng thái')}${dauCot('viec', 'pb', 'Phòng ban')}${dauCot('viec', 'agent', 'Agent')}${dauCot('viec', 'noiDung', 'Nội dung')}${dauCot('viec', 'ketQua', 'Kết quả')}${dauCot('viec', 'luc', 'Giờ', 'so')}</tr></thead>
+    <tbody>${viecRows}</tbody></table></div>`;
 
-  const donRows = don.map((x) => {
+  // bảng 3: đơn hàng
+  const donAll = don.map((x) => {
     const g = GOI_MAP[x.goi];
-    const tt = x.trangThai === 'da-thu' ? 'xong' : x.trangThai === 'da-coc' ? 'dang-lam' : 'cho';
-    return `<tr><td class="so">${esc(String(x.luc || '').slice(0, 10))}</td><td class="ten">${esc(x.khach)}</td><td>${esc(g ? g.ten : (x.goi || ''))}</td><td class="so">${fmtTien(x.gia)}</td><td class="canh"><span class="trang-tt ${tt}">${TT_DON[x.trangThai] || esc(x.trangThai)}</span></td></tr>`;
-  }).join('') || '<tr><td colspan="5" class="mo">Chưa có đơn hàng.</td></tr>';
+    return { luc: x.luc || '', khach: x.khach, goi: g ? g.ten : (x.goi || ''), gia: Number(x.gia) || 0, tt: x.trangThai, trangThai: TT_DON[x.trangThai] || x.trangThai, lop: x.trangThai === 'da-thu' ? 'xong' : x.trangThai === 'da-coc' ? 'dang-lam' : 'cho' };
+  }).filter((r) => khop(r.khach, r.goi, r.trangThai));
+  const donSX = sxMang(donAll, 'don');
+  const donRows = donSX.map((r) => `<tr><td class="so">${esc(String(r.luc).slice(0, 10))}</td><td class="ten">${esc(r.khach)}</td><td>${esc(r.goi)}</td><td class="so">${fmtTien(r.gia)}</td><td class="canh"><span class="trang-tt ${r.lop}">${esc(r.trangThai)}</span></td></tr>`).join('')
+    || `<tr><td colspan="5" class="mo">${don.length ? 'Không khớp tìm kiếm.' : 'Chưa có đơn hàng.'}</td></tr>`;
+  const daThuTong = donAll.filter((r) => r.tt === 'da-thu').reduce((s, r) => s + r.gia, 0);
+  const choThuTong = donAll.filter((r) => r.tt !== 'da-thu').reduce((s, r) => s + r.gia, 0);
+  const donSec = muc('ĐƠN HÀNG &amp; DOANH THU', 'don', donAll.length) + `<div class="bsl-cuon" data-bang="don"><table class="bsl-bang" data-bang="don">
+    <thead><tr>${dauCot('don', 'luc', 'Ngày', 'so')}${dauCot('don', 'khach', 'Khách hàng')}${dauCot('don', 'goi', 'Gói')}${dauCot('don', 'gia', 'Giá', 'so')}${dauCot('don', 'trangThai', 'Trạng thái')}</tr></thead>
+    <tbody>${donRows}</tbody>
+    <tfoot><tr><td colspan="2">Tổng (${donAll.length} đơn)</td><td colspan="3">Đã thu ${fmtTien(daThuTong)} · Chờ thu ${fmtTien(choThuTong)}</td></tr></tfoot></table></div>`;
 
-  const phienSec = (coServer && phien.length) ? `<div class="bsl-muc">PHIÊN CLAUDE CODE (${phien.length})</div><div class="bsl-cuon"><table class="bsl-bang">
-    <thead><tr><th>Dự án</th><th>Model</th><th>Trạng thái</th><th class="so">Ngữ cảnh</th><th>Hoạt động gần nhất</th><th class="so">Giờ</th></tr></thead>
-    <tbody>${phien.map((p) => {
-      const pct = p.contextMax ? Math.min(100, Math.round((p.context / p.contextMax) * 100)) : 0;
-      return `<tr><td class="ten">${esc(p.cwd || 'Claude Code')}</td><td class="canh">${esc(p.model || '')}</td><td class="canh"><span class="trang-tt ${ttLopPhien[p.trangThai] || 'cho'}">${ttPhien[p.trangThai] || esc(p.trangThai)}</span></td><td class="so">${p.contextMax ? pct + '%' : '—'}</td><td class="mo">${esc(p.congCu || '')}${p.chiTiet ? ' · ' + esc(p.chiTiet) : ''}</td><td class="so">${esc(String(p.luc || '').slice(11, 19))}</td></tr>`;
-    }).join('')}</tbody></table></div>` : '';
+  // bảng 4: phiên Claude Code
+  const phienAll = (coServer ? phien : []).map((p) => ({
+    cwd: p.cwd || 'Claude Code', model: p.model || '', trangThai: ttPhien[p.trangThai] || p.trangThai, lop: ttLopPhien[p.trangThai] || 'cho',
+    pct: p.contextMax ? Math.min(100, Math.round((p.context / p.contextMax) * 100)) : -1,
+    hd: (p.congCu || '') + (p.chiTiet ? ' · ' + p.chiTiet : ''), luc: p.luc || '',
+  })).filter((r) => khop(r.cwd, r.model, r.hd, r.trangThai));
+  const phienSX = sxMang(phienAll, 'phien');
+  const phienSec = phienAll.length || (coServer && phien.length)
+    ? muc('PHIÊN CLAUDE CODE', 'phien', phienAll.length) + `<div class="bsl-cuon" data-bang="phien"><table class="bsl-bang" data-bang="phien">
+      <thead><tr>${dauCot('phien', 'cwd', 'Dự án')}${dauCot('phien', 'model', 'Model')}${dauCot('phien', 'trangThai', 'Trạng thái')}${dauCot('phien', 'pct', 'Ngữ cảnh', 'so')}${dauCot('phien', 'hd', 'Hoạt động gần nhất')}${dauCot('phien', 'luc', 'Giờ', 'so')}</tr></thead>
+      <tbody>${phienSX.map((r) => `<tr><td class="ten">${esc(r.cwd)}</td><td class="canh">${esc(r.model)}</td><td class="canh"><span class="trang-tt ${r.lop}">${esc(r.trangThai)}</span></td><td class="so">${r.pct >= 0 ? r.pct + '%' : '—'}</td><td class="mo">${esc(r.hd)}</td><td class="so">${esc(String(r.luc).slice(11, 19))}</td></tr>`).join('') || '<tr><td colspan="6" class="mo">Không khớp tìm kiếm.</td></tr>'}</tbody></table></div>` : '';
 
-  const hdSec = (coServer && suKien.length) ? `<div class="bsl-muc">HOẠT ĐỘNG GẦN ĐÂY (${suKien.length})</div><div class="bsl-cuon"><table class="bsl-bang">
-    <thead><tr><th class="so">Giờ</th><th>Ai</th><th>Công cụ</th><th>Chi tiết</th></tr></thead>
-    <tbody>${suKien.slice(-15).reverse().map((ev) => `<tr><td class="so">${esc(String(ev.luc || '').slice(11, 19))}</td><td class="canh">${esc(ev.ten || 'Claude')}</td><td class="canh">${esc(ev.congCu || '')}</td><td class="mo">${esc(ev.chiTiet || '')}</td></tr>`).join('')}</tbody></table></div>` : '';
+  // bảng 5: hoạt động gần đây
+  const hdAll = suKien.slice(-30).map((ev) => ({
+    luc: ev.luc || '', ten: ev.ten || 'Claude', congCu: ev.congCu || '', chiTiet: ev.chiTiet || '',
+  })).filter((r) => khop(r.ten, r.congCu, r.chiTiet));
+  const hdSX = sxMang(hdAll.slice().reverse(), 'hd');
+  const hdSec = hdAll.length || (coServer && suKien.length)
+    ? muc('HOẠT ĐỘNG GẦN ĐÂY', 'hd', hdAll.length) + `<div class="bsl-cuon" data-bang="hd"><table class="bsl-bang" data-bang="hd">
+      <thead><tr>${dauCot('hd', 'luc', 'Giờ', 'so')}${dauCot('hd', 'ten', 'Ai')}${dauCot('hd', 'congCu', 'Công cụ')}${dauCot('hd', 'chiTiet', 'Chi tiết')}</tr></thead>
+      <tbody>${hdSX.map((r) => `<tr><td class="so">${esc(String(r.luc).slice(11, 19))}</td><td class="canh">${esc(r.ten)}</td><td class="canh">${esc(r.congCu)}</td><td class="mo">${esc(r.chiTiet)}</td></tr>`).join('') || '<tr><td colspan="4" class="mo">Không khớp tìm kiếm.</td></tr>'}</tbody></table></div>` : '';
 
-  const gitSec = (coServer && gitInfo && !gitInfo.loi) ? `<div class="bsl-muc">KHO MÃ (GIT)</div><div class="bsl-cuon"><table class="bsl-bang">
+  const gitSec = (coServer && gitInfo && !gitInfo.loi) ? muc('KHO MÃ (GIT)') + `<div class="bsl-cuon" data-bang="git"><table class="bsl-bang" data-bang="git">
     <tbody>
       <tr><td class="ten">Nhánh</td><td>${esc(gitInfo.nhanh)}</td></tr>
       <tr><td class="ten">File thay đổi</td><td class="mo">${gitInfo.thayDoi.length ? esc(gitInfo.thayDoi.join(' · ').slice(0, 300)) : 'sạch'}</td></tr>
       <tr><td class="ten">Commit gần nhất</td><td class="mo">${gitInfo.log.map((l) => `${esc(l.hash)} · ${esc(String(l.luc || '').slice(0, 16).replace('T', ' '))} · ${esc(l.moTa)}`).join('<br>')}</td></tr>
     </tbody></table></div>` : '';
 
-  kh.innerHTML = `<div class="brand-phu" style="font-size:11px;margin-bottom:10px">BẢNG SỐ LIỆU VĂN PHÒNG PHONGH · cập nhật ${esc(new Date().toLocaleTimeString('vi-VN'))}${coServer ? '' : ' · bản GitHub Pages (chỉ xem)'}</div>` +
-    kpiHtml +
-    `<div class="bsl-muc">PHÒNG BAN (${PHONG.length})</div><div class="bsl-cuon"><table class="bsl-bang">
-      <thead><tr><th>Phòng ban</th><th class="so">Agent</th><th class="so">Việc chờ</th><th class="so">Đang làm</th><th class="so">Đã thuê</th></tr></thead>
-      <tbody>${pbRows}</tbody></table></div>` +
-    `<div class="bsl-muc">VIỆC (${viec.length})</div><div class="bsl-cuon"><table class="bsl-bang">
-      <thead><tr><th class="so">Mã</th><th>Trạng thái</th><th>Phòng ban</th><th>Agent</th><th>Nội dung</th><th>Kết quả</th><th class="so">Giờ</th></tr></thead>
-      <tbody>${viecRows}</tbody></table></div>` +
-    `<div class="bsl-muc">ĐƠN HÀNG &amp; DOANH THU (${don.length})</div><div class="bsl-cuon"><table class="bsl-bang">
-      <thead><tr><th class="so">Ngày</th><th>Khách hàng</th><th>Gói</th><th class="so">Giá</th><th>Trạng thái</th></tr></thead>
-      <tbody>${donRows}</tbody></table></div>` +
-    phienSec + hdSec + gitSec;
+  const html = kpiHtml + pbSec + viecSec + donSec + phienSec + hdSec + gitSec;
+  const sig = cbHtml + html;
+  if (sig === bslHtmlCu) return; // không đổi thì khỏi vẽ lại (giữ nguyên vị trí cuộn, bôi đen)
+  bslHtmlCu = sig;
+  const viTriCuon = {};
+  kh.querySelectorAll('.bsl-cuon').forEach((e) => { if (e.dataset.bang) viTriCuon[e.dataset.bang] = e.scrollTop; });
+  $('bsl-canhbao').innerHTML = cbHtml;
+  $('bsl-than').innerHTML = html;
+  kh.querySelectorAll('.bsl-cuon').forEach((e) => { if (e.dataset.bang && viTriCuon[e.dataset.bang]) e.scrollTop = viTriCuon[e.dataset.bang]; });
 }
 function datCheDo(cd) {
   cheDo = cd === 'bang' ? 'bang' : '3d';
@@ -903,6 +993,19 @@ $('nut-amthanh').onclick = () => {
 capNhatNutAmThanh();
 $('nut-anh').onclick = chupAnh;
 $('nut-cd-bang').onclick = () => datCheDo(cheDo === 'bang' ? '3d' : 'bang');
+$('bsl-tim').oninput = (e) => { bslTim = e.target.value.trim().toLowerCase(); veBangSoLieu(); };
+$('bsl-tai').onclick = () => { if (coServer) { taiViec(); taiDon(); taiGit(); } else taiTrangThaiCong(); veBangSoLieu(); };
+$('bsl-than').onclick = (e) => {
+  const th = e.target.closest('th[data-sx]');
+  if (th) {
+    const [bang, k] = th.dataset.sx.split(':');
+    const cu = sapXep[bang];
+    sapXep[bang] = cu && cu.k === k ? { k, giam: !cu.giam } : { k, giam: true };
+    veBangSoLieu(); return;
+  }
+  const csv = e.target.closest('[data-csv]');
+  if (csv) { xuatCsvBang(csv.dataset.csv); return; }
+};
 $('vc-xuat').onclick = xuatBaoCao;
 $('gv-mau').onclick = () => {
   const kh = $('mau-viec'); const mo = !kh.classList.contains('hien');
@@ -1016,4 +1119,4 @@ window.__phongh = { PHONG, PHONG_BAN, NGUON, GOI, C, moPhong, moAgent, chonPhong
   get don() { return don; }, get tongDon() { return tongDon; },
   get dongBo() { return dongBo; }, get phien() { return phien; }, get dungLuong() { return dungLuong; },
   get gitInfo() { return gitInfo; }, get chatTheo() { return chatTheo; }, get amThanh() { return amThanh; },
-  get cheDo() { return cheDo; }, datCheDo };
+  get cheDo() { return cheDo; }, datCheDo, xuatCsvBang };

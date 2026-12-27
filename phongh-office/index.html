@@ -143,7 +143,28 @@ body.che-do-bang #canh-3d,body.che-do-bang #bang-phong-ban,body.che-do-bang #tha
 .bsl-bang td.ten{font-weight:600;white-space:nowrap}
 .bsl-bang td.mo{color:var(--chu-mo);max-width:520px;word-break:break-word}
 .bsl-bang td.canh{white-space:nowrap}
-.bsl-bang tbody tr:hover{background:rgba(24,27,48,.6)}
+.bsl-bang tbody tr:hover{background:rgba(24,27,48,.65)}
+.bsl-bang tbody tr:nth-child(even){background:rgba(255,255,255,.018)}
+.bsl-bang td.dam{color:var(--vang);font-weight:700}
+#bsl-dau{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.bsl-tieude{font-size:11px;color:var(--chu-mo);letter-spacing:.06em}
+.bsl-dk{display:flex;gap:6px;margin-left:auto}
+#bsl-tim{width:280px;max-width:52vw;background:rgba(16,18,32,.9);border:1px solid var(--vien);border-radius:8px;color:var(--chu);font:inherit;font-size:12px;padding:6px 10px;outline:0}
+#bsl-tim:focus{border-color:var(--cy)}
+#bsl-tai{padding:6px 11px;border-radius:8px;border:1px solid var(--vien);background:rgba(18,21,38,.85);font-size:12px;color:var(--chu)}
+#bsl-tai:hover{border-color:var(--cy);color:var(--cy)}
+.bsl-canhbao{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.bsl-cb{padding:4px 11px;border-radius:999px;border:1px solid var(--vien);background:rgba(14,16,30,.8);font-size:11.5px;color:var(--chu)}
+.bsl-cb.vang{border-color:var(--vang);color:var(--vang)}
+.bsl-cb.cam{border-color:var(--hong);color:#ffb3c0;background:rgba(120,20,40,.35)}
+.bsl-muc{display:flex;align-items:center;gap:8px}
+.bsl-muc button{margin-left:auto;padding:2px 8px;border-radius:6px;border:1px solid var(--vien);background:rgba(18,21,38,.85);font-size:10px;color:var(--chu-mo)}
+.bsl-muc button:hover{border-color:var(--cy);color:var(--cy)}
+.bsl-cuon{max-height:440px;overflow:auto}
+.bsl-bang thead th{position:sticky;top:0;z-index:2}
+.bsl-bang th.sx{cursor:pointer;user-select:none}
+.bsl-bang th.sx:hover{color:var(--cy)}
+.bsl-bang tfoot td{border-top:1px solid var(--vien);background:rgba(18,21,38,.92);font-weight:600;color:var(--chu);position:sticky;bottom:0}
 #gv-wrap select{background:rgba(24,27,46,.9);color:var(--chu);border:1px solid var(--vien);border-radius:8px;padding:6px 5px;font:inherit;font-size:11.5px;max-width:190px}
 #gv-wrap select#gv-agent{max-width:170px}
 #gv-noi-dung{flex:1;min-width:120px;background:none;border:0;outline:0;color:var(--chu);font:inherit;font-size:13.5px;padding:6px 4px}
@@ -263,7 +284,17 @@ body.che-do-bang #canh-3d,body.che-do-bang #bang-phong-ban,body.che-do-bang #tha
 </head>
 <body>
 <div id="canh-3d"></div>
-<main id="bang-so-lieu"></main>
+<main id="bang-so-lieu">
+  <div id="bsl-dau">
+    <div class="bsl-tieude">BẢNG SỐ LIỆU VĂN PHÒNG PHONGH · <span id="bsl-gio"></span><span id="bsl-trangthai"></span></div>
+    <div class="bsl-dk">
+      <input id="bsl-tim" placeholder="Tìm phòng ban, mã việc, khách hàng, agent…" autocomplete="off">
+      <button id="bsl-tai" title="Tải lại số liệu">↻ Tải lại</button>
+    </div>
+  </div>
+  <div id="bsl-canhbao"></div>
+  <div id="bsl-than"></div>
+</main>
 
 <header id="thanh-tren">
   <div class="brand">
