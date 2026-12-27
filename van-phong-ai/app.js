@@ -846,9 +846,15 @@ C.datChonPhong((p) => {
 });
 setTimeout(taiItTinh, 600);
 
-/* ---------- chế độ BẢNG SỐ LIỆU (thay cho mô hình 3D) ---------- */
+/* ---------- chế độ BẢNG SỐ LIỆU (thay cho mô hình 3D) — tối ưu theo kiểu PhongH ---------- */
+let bslSig = '';
+const KHOA_CD = 'agent-hq-che-do';
+let cheDoBang = false;
+try { cheDoBang = localStorage.getItem(KHOA_CD) === 'bang'; } catch (e) { /* bỏ qua */ }
 async function veBangSoLieu() {
   const el = $('bsl-noi'); if (!el) return;
+  const khungCu = $('bang-so-lieu'), cuon = khungCu ? khungCu.scrollTop : 0;
+  const moRong = new Set([...document.querySelectorAll('#bsl-noi details[open]')].map((d) => d.dataset.d));
   if (!duAn) await taiDuAn();
   if (!itMang) await taiItMang();
   if (!mtDuLieu) {
@@ -856,23 +862,69 @@ async function veBangSoLieu() {
   }
   const t = docThongSo();
   const dangLam = Object.values(nv).filter((a) => a.trangThai === 'dang-lam').length;
-  const K = (gt, ten) => `<div class="o"><b>${esc(gt)}</b><span>${esc(ten)}</span></div>`;
-  const khung = (tieuDe, html) => `<div class="da-khung"><h5>${tieuDe}</h5>${html}</div>`;
-  const bang = (dau, dong) => `<table class="da-bang"><thead><tr>${dau.map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>${dong.length ? dong.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${dau.length}" class="da-giua">—</td></tr>`}</tbody></table>`;
+  const khung = (tieuDe, phu, html) => `<div class="bsl-muc">${tieuDe}${phu ? ` <span>${phu}</span>` : ''}</div>${html}`;
+  const bang = (dau, dong, soIdx = []) => {
+    const cls = (i) => (soIdx.includes(i) ? ' class="so"' : '');
+    return `<div class="bsl-cuon"><table class="bsl-bang"><thead><tr>${dau.map((x, i) => `<th${cls(i)}>${x}</th>`).join('')}</tr></thead><tbody>${dong.length ? dong.map((r) => `<tr>${r.map((c, i) => `<td${cls(i)}>${c}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${dau.length}" class="mo">—</td></tr>`}</tbody></table></div>`;
+  };
+  const the = (nhan, lop) => `<span class="bsl-trang ${lop || ''}">${esc(nhan)}</span>`;
+  const pill = (ok) => the(ok ? '● OK' : '● LỖI', ok ? 'ok' : 'loi');
 
-  const tk = [K(dangLam, 'ĐANG LÀM'), K(t.homNay, 'NHIỆM VỤ HÔM NAY'), K(t.xong, 'HOÀN THÀNH'), K(t.congCu, 'CÔNG CỤ'), K(PHONG.length, 'PHÒNG'), K(DOI.length, 'AGENT')].join('');
+  const mang = (itMang && itMang.mang) || [];
+  const dv = (itMang && itMang.dichVuChung) || mang.map((m) => m.dichVuChung).find(Boolean) || {};
+  const site212 = mang.find((m) => m.modem && m.modem.ok);
+  const md212 = site212 ? site212.modem : null;
 
-  const ttNhan = { cho: 'CHỜ VIỆC', 'dang-lam': 'ĐANG LÀM', xong: 'XONG' };
+  // Cảnh báo IT: gom mọi mục cần chú ý từ dữ liệu GitHub/máy
+  const canhBao = [];
+  for (const m of mang) {
+    if (m.trangThai !== 'ok') canhBao.push(['Điểm mạng', `${m.ma} — ${(m.modem && m.modem.loi) || (m.ruijie && m.ruijie.loi) || (m.kiemTraUrl && m.kiemTraUrl.loi) || 'lỗi kiểm tra'}`]);
+    if (m.ruijie && m.ruijie.ok) {
+      for (const x of (m.ruijie.offline || [])) canhBao.push(['Thiết bị offline', `${m.ma} · ${x.ten || '(không tên)'} (${x.model || '—'})${x.lastOnline ? ' · online lần cuối ' + x.lastOnline : ''}`]);
+    }
+    const md = m.modem;
+    if (md && md.ok) {
+      if (md.thietBi) {
+        for (const x of (md.thietBi.thietBiMoi || [])) canhBao.push(['Thiết bị lạ', `${x.mac} · IP ${x.ip || '—'}${x.ten ? ' · ' + x.ten : ''}`]);
+        for (const x of (md.thietBi.ipTrung || [])) canhBao.push(['Trùng IP', `${x.ip}: ${x.macs.length} MAC`]);
+        for (const x of (md.thietBi.macNhieuIp || [])) canhBao.push(['1 MAC nhiều IP', `${x.mac}: ${x.ips.join(', ')}`]);
+      }
+      if (md.cauHinh && md.cauHinh.ok && md.cauHinh.ngayTruoc && md.cauHinh.them + md.cauHinh.bot > 0) canhBao.push(['Cấu hình modem', `+${md.cauHinh.them} / -${md.cauHinh.bot} dòng so với ${md.cauHinh.ngayTruoc}`]);
+      if (md.congNguyHiem && (md.congNguyHiem.moi || []).length) canhBao.push(['Cổng nguy hiểm mới', md.congNguyHiem.moi.map((x) => x.ip + ': ' + x.cong.map((c) => c.port).join(',')).join(' · ')]);
+    }
+  }
+  if (dv.emailDns) {
+    const e = dv.emailDns;
+    if (!e.spf) canhBao.push(['DNS email', `Thiếu SPF cho ${e.tenMien} — nguy cơ bị giả mạo email`]);
+    if (!e.dmarc) canhBao.push(['DNS email', `Thiếu DMARC cho ${e.tenMien}`]);
+  }
+
+  const kpi = [
+    ['ĐANG LÀM', dangLam, ''],
+    ['NHIỆM VỤ HÔM NAY', t.homNay, ''],
+    ['HOÀN THÀNH', t.xong, 'xanh'],
+    ['CÔNG CỤ', t.congCu, ''],
+    ['PHÒNG', PHONG.length, ''],
+    ['AGENT', DOI.length, 'tim'],
+    ['TÀI LIỆU', duAn ? duAn.taiLieu.length : '—', ''],
+    ['VIỆC CẦN LÀM', duAn ? soViecCot('cho') + soViecCot('dang-lam') : '—', 'vang'],
+    ['THIẾT BỊ', (mtDuLieu && mtDuLieu.thongKe && mtDuLieu.thongKe.tong) ?? '—', ''],
+    ['MÁY TÍNH', (mtDuLieu && mtDuLieu.thongKe && mtDuLieu.thongKe.mayTinh) ?? '—', ''],
+    ['CAMERA', (mtDuLieu && mtDuLieu.thongKe && mtDuLieu.thongKe.camera) ?? '—', ''],
+    ['CẢNH BÁO IT', canhBao.length, canhBao.length ? 'cam' : 'xanh'],
+  ];
+  const kpiHtml = kpi.map(([n, v, lop]) => `<div class="bsl-the ${lop}"><b>${esc(v)}</b><span>${esc(n)}</span></div>`).join('');
+
+  const ttNhan = { cho: ['○ CHỜ VIỆC', ''], 'dang-lam': ['● ĐANG LÀM', 'dang'], xong: ['✓ XONG', 'ok'] };
   const dongDoi = DOI.map((d) => {
-    const a = nv[d.id] || {}, p = layPhong(d.phong);
-    return [`<b style="color:${d.mauCss || '#ccc'}">${esc(d.ten)}</b>`, esc(p ? p.ten : d.phong), esc(ttNhan[a.trangThai] || '—'), esc(a.viec || '—')];
+    const a = nv[d.id] || {}, p = layPhong(d.phong), tt = ttNhan[a.trangThai] || ['—', ''];
+    return [`<span style="font-weight:700;color:${d.mauCss || '#ccc'}">${esc(d.ten)}</span>`, esc(p ? p.ten : d.phong), the(tt[0], tt[1]), esc(a.viec || '—'), esc(a.congCuCuoi || '—')];
   });
 
-  const kpi = (duAn && duAn.kpi) || {}, fan = kpi.fanpage || {}, tong = kpi.tong || {};
-  const canLam = soViecCot('cho') + soViecCot('dang-lam');
+  const kpiD = (duAn && duAn.kpi) || {}, fan = kpiD.fanpage || {}, tong = kpiD.tong || {};
   const dongKpi = [
     ['Fan trang', fan.fan ?? '—'], ['Bài đăng', tong.bai ?? '—'], ['Cảm xúc', tong.camXuc ?? '—'], ['Bình luận', tong.binhLuan ?? '—'], ['Chia sẻ', tong.chiaSe ?? '—'],
-    ['Tài liệu', duAn ? duAn.taiLieu.length : '—'], ['Việc hôm nay', duAn ? duAn.soViecHomNay : '—'], ['Cần làm', duAn ? canLam : '—'], ['Đã xong', duAn ? soViecCot('xong') : '—'],
+    ['Tài liệu', duAn ? duAn.taiLieu.length : '—'], ['Việc hôm nay', duAn ? duAn.soViecHomNay : '—'], ['Cần làm', duAn ? soViecCot('cho') + soViecCot('dang-lam') : '—'], ['Đã xong', duAn ? soViecCot('xong') : '—'],
   ].map(([a, b]) => [esc(a), `<b>${esc(b)}</b>`]);
   const cot = [['cho', 'Cần làm'], ['dang-lam', 'Đang làm'], ['cho-dang', 'Chờ đăng'], ['xong', 'Đã xong']];
   const dongCot = cot.map(([id, ten]) => [esc(ten), `<b>${duAn ? soViecCot(id) : '—'}</b>`]);
@@ -880,9 +932,11 @@ async function veBangSoLieu() {
   for (const x of ((duAn && duAn.taiLieu) || [])) loai[x.loai] = (loai[x.loai] || 0) + 1;
   const dongLoai = Object.entries(loai).map(([k, v]) => [esc(loaiTen[k] || k), `<b>${v}</b>`]);
 
-  const mang = (itMang && itMang.mang) || [];
-  const dv = (itMang && itMang.dichVuChung) || mang.map((m) => m.dichVuChung).find(Boolean) || {};
-  const pill = (ok) => ok ? '<span class="mt-pill ok">● OK</span>' : '<span class="mt-pill off">● LỖI</span>';
+  const tkTb = (mtDuLieu && mtDuLieu.thongKe) || {};
+  const dongTb = [
+    ['Tổng thiết bị', tkTb.tong], ['Máy tính', tkTb.mayTinh], ['Thiết bị mạng (modem/switch/AP)', tkTb.thietBiMang], ['Camera', tkTb.camera], ['Khác', tkTb.khac], ['Có cấu hình chi tiết', tkTb.coCauHinh],
+  ].map(([a, b]) => [esc(a), `<b>${esc(b ?? '—')}</b>`]);
+
   const dongMang = mang.map((m) => {
     const tenCot = `<b>${esc(m.ma)}</b><div style="font-size:11px;color:var(--chu-mo)">${esc(m.ten || '')}</div>`;
     const ok = m.trangThai === 'ok';
@@ -908,41 +962,83 @@ async function veBangSoLieu() {
     dongDv.push([`DNS email ${esc(e.tenMien)}`, `MX ${(e.mx || []).length} · SPF ${e.spf ? 'có' : 'thiếu'} · DMARC ${e.dmarc ? esc(e.dmarcPolicy || 'có') : 'thiếu'} · DKIM ${e.dkim ? 'có' : 'không thấy'}`]);
   }
   if (dv.tocDo) dongDv.push(['Tốc độ Internet', dv.tocDo.ok ? `${dv.tocDo.mbps} Mbps · ${dv.tocDo.ms} ms` : 'lỗi đo']);
-  for (const m of mang) {
-    const md = m.modem; if (!md || !md.ok) continue;
-    if (md.thietBi) dongDv.push(['Thiết bị lạ / trùng IP', `${(md.thietBi.thietBiMoi || []).length} lạ · ${(md.thietBi.ipTrung || []).length + (md.thietBi.macNhieuIp || []).length} trùng · sổ ${md.thietBi.daBiet} thiết bị`]);
-    if (md.cauHinh) dongDv.push(['Cấu hình modem', md.cauHinh.ok ? (md.cauHinh.ngayTruoc ? `+${md.cauHinh.them} / -${md.cauHinh.bot} dòng so với bản trước` : 'đã backup') : 'lỗi backup']);
-    if (md.congNguyHiem) dongDv.push(['Cổng nguy hiểm LAN', `${md.congNguyHiem.tongCong} cổng mở trên ${md.congNguyHiem.tongHostMo}/${md.congNguyHiem.tongHost} máy${(md.congNguyHiem.moi || []).length ? ` · ${md.congNguyHiem.moi.length} mới` : ''}`]);
+  if (md212) {
+    if (md212.thietBi) dongDv.push(['Thiết bị lạ / trùng IP', `${(md212.thietBi.thietBiMoi || []).length} lạ · ${(md212.thietBi.ipTrung || []).length + (md212.thietBi.macNhieuIp || []).length} trùng · sổ ${md212.thietBi.daBiet} thiết bị`]);
+    if (md212.cauHinh) dongDv.push(['Cấu hình modem', md212.cauHinh.ok ? (md212.cauHinh.ngayTruoc ? `+${md212.cauHinh.them} / -${md212.cauHinh.bot} dòng so với bản trước` : 'đã backup') : 'lỗi backup']);
+    if (md212.congNguyHiem) dongDv.push(['Cổng nguy hiểm LAN', `${md212.congNguyHiem.tongCong} cổng mở trên ${md212.congNguyHiem.tongHostMo}/${md212.congNguyHiem.tongHost} máy`]);
   }
-  const tkTb = (mtDuLieu && mtDuLieu.thongKe) || {};
-  const dongTb = [
-    ['Tổng thiết bị', tkTb.tong], ['Máy tính', tkTb.mayTinh], ['Thiết bị mạng (modem/switch/AP)', tkTb.thietBiMang], ['Camera', tkTb.camera], ['Khác', tkTb.khac], ['Có cấu hình chi tiết', tkTb.coCauHinh],
-  ].map(([a, b]) => [esc(a), `<b>${esc(b ?? '—')}</b>`]);
-  const dongNv = S.nhiemVu.slice(-15).reverse().map((r) => [esc((DOI_MAP[r.phong] || { ten: r.phong }).ten), esc(r.ten), r.tt === 'xong' ? 'XONG' : 'ĐANG LÀM']);
+
+  // Chi tiết (thu gọn): thiết bị offline, cổng nguy hiểm, danh sách thiết bị mạng
+  const offlineRows = [];
+  for (const m of mang) if (m.ruijie && m.ruijie.ok) for (const x of (m.ruijie.offline || [])) offlineRows.push([esc(m.ma), esc(x.ten || '(không tên)'), esc(x.model || '—'), esc(x.ip || '—'), esc(x.lastOnline || '—')]);
+  const chiTietOffline = offlineRows.length ? `<details class="bsl-chi-tiet" data-d="offline"><summary>▸ THIẾT BỊ OFFLINE (${offlineRows.length})</summary>${bang(['ĐIỂM MẠNG', 'THIẾT BỊ', 'MODEL', 'IP', 'ONLINE LẦN CUỐI'], offlineRows)}</details>` : '';
+  const cn = md212 && md212.congNguyHiem;
+  const CONG_NG = { 21: true, 23: true, 3306: true, 3389: true, 5900: true, 7547: true };
+  const congRows = cn ? (cn.ds || []).map((x) => [`<b>${esc(x.ip)}</b>`, esc(x.ten || '—'), x.cong.map((c) => CONG_NG[c.port] ? `<b style="color:#ff7a7a">${c.port}/${esc(c.dichVu)}</b>` : `<span style="color:var(--chu-mo)">${c.port}/${esc(c.dichVu)}</span>`).join(', ')]) : [];
+  const chiTietCong = cn ? `<details class="bsl-chi-tiet" data-d="cong"><summary>▸ CỔNG NGUY HIỂM TRÊN LAN (${cn.tongCong} cổng mở / ${cn.tongHostMo} máy — đã quét ${cn.tongHost} máy)</summary>${bang(['IP', 'TÊN', 'CỔNG MỞ'], congRows)}</details>` : '';
+  const dsMang = mtDuLieu ? ((mtDuLieu.thietBi || []).filter((x) => x.nhom === 'mang')) : [];
+  const dongDsMang = dsMang.map((x) => [esc(x.ten || x.ip || '—'), esc(x.loai || '—'), esc(x.model || '—'), esc(x.ip || '—'), esc(x.diemMang || '—'), x.trangThai ? the(x.trangThai === 'online' ? '● online' : '● offline', x.trangThai === 'online' ? 'ok' : 'loi') : '—', esc(x.nguoiDung || '—')]);
+  const chiTietTbMang = dsMang.length ? `<details class="bsl-chi-tiet" data-d="tbmang"><summary>▸ DANH SÁCH THIẾT BỊ MẠNG (${dsMang.length} — modem, switch, AP)</summary>${bang(['TÊN', 'LOẠI', 'MODEL', 'IP', 'ĐIỂM', 'TRẠNG THÁI', 'CLIENT'], dongDsMang)}</details>` : '';
+
+  const taiLieuGan = [...((duAn && duAn.taiLieu) || [])].sort((a, b) => String(b.luc).localeCompare(String(a.luc))).slice(0, 8);
+  const dongTaiLieu = taiLieuGan.map((x) => [esc(String(x.duongDan || x.ten).split('/').pop()), esc(loaiTen[x.loai] || x.loai || '—'), esc(x.kb ?? '—'), esc(String(x.luc || '').slice(0, 10))]);
+
+  const dongNv = S.nhiemVu.slice(-15).reverse().map((r) => [esc((DOI_MAP[r.phong] || { ten: r.phong }).ten), esc(r.ten), r.tt === 'xong' ? the('✓ XONG', 'ok') : the('● ĐANG LÀM', 'dang')]);
   const dongHd = S.hoatDong.slice(0, 12).map((l) => [esc(l.gio), esc(l.ten), esc(l.noiDung)]);
 
-  const luc = itMang && itMang.luc ? String(itMang.luc).replace('T', ' ').slice(0, 16) + ' UTC' : '—';
-  el.innerHTML = `<div class="bsl-dau"><b>BẢNG SỐ LIỆU</b><span>· dự án ${duAn ? esc(duAn.ngay || '—') : '—'} · mạng IT ${esc(luc)} · thiết bị ${mtDuLieu ? esc(String(mtDuLieu.luc || '').slice(0, 10)) : '—'}</span><button id="bsl-lam-moi">↻ Cập nhật</button></div>
-    <div class="da-o">${tk}</div>
-    <div class="bsl-luoi">
-      ${khung('PHÒNG BAN &amp; ĐỘI NGŨ', bang(['AGENT', 'PHÒNG', 'TRẠNG THÁI', 'VIỆC'], dongDoi))}
-      ${khung('DỰ ÁN · KPI', bang(['HẠNG MỤC', 'SỐ'], dongKpi))}
-      ${khung('CÔNG VIỆC THEO CỘT', bang(['CỘT', 'SỐ VIỆC'], dongCot))}
-      ${khung('TÀI LIỆU THEO LOẠI', bang(['LOẠI', 'SỐ LƯỢNG'], dongLoai))}
-      ${khung('MẠNG IT', bang(['ĐIỂM MẠNG', 'TRẠNG THÁI', 'THIẾT BỊ', 'MÁY KHÁCH', 'CHI TIẾT'], dongMang))}
-      ${khung('DỊCH VỤ &amp; BẢO MẬT', bang(['HẠNG MỤC', 'GIÁ TRỊ'], dongDv))}
-      ${khung('THIẾT BỊ TRONG MẠNG', bang(['NHÓM', 'SỐ LƯỢNG'], dongTb))}
+  const lucIt = itMang && itMang.luc ? String(itMang.luc).replace('T', ' ').slice(0, 16) + ' UTC' : '—';
+  const nowStr = new Date().toLocaleTimeString('vi-VN');
+  const pages = location.port !== '4317';
+  const dongCanhBao = canhBao.length
+    ? canhBao.map(([a, b]) => [the(a, /offline|Điểm mạng/.test(a) ? 'loi' : 'warn'), esc(b)])
+    : [[the('✓ KHÔNG CÓ CẢNH BÁO', 'ok'), '—']];
+
+  el.innerHTML = `
+    <div class="bsl-dau"><b>BẢNG SỐ LIỆU · AGENT HQ</b><span>cập nhật ${esc(nowStr)}${pages ? ' · bản GitHub Pages (chỉ xem)' : ' · bản máy (số liệu thật)'}</span><button id="bsl-lam-moi">↻ Cập nhật</button></div>
+    <div class="bsl-kpi">${kpiHtml}</div>
+    ${khung('PHÒNG BAN &amp; ĐỘI NGŨ', `${DOI.length} agent · ${PHONG.length} phòng`, bang(['AGENT', 'PHÒNG', 'TRẠNG THÁI', 'VIỆC ĐANG LÀM', 'CÔNG CỤ CUỐI'], dongDoi))}
+    <div class="bsl-2cot">
+      <div>${khung('DỰ ÁN · KPI', duAn ? `ngày ${esc(duAn.ngay || '—')}` : '', bang(['HẠNG MỤC', 'SỐ'], dongKpi, [1]))}</div>
+      <div>${khung('CÔNG VIỆC THEO CỘT', duAn ? `${duAn.viec.length} việc` : '', bang(['CỘT', 'SỐ VIỆC'], dongCot, [1]))}</div>
     </div>
-    ${khung('NHIỆM VỤ ĐÃ GIAO (PHIÊN NÀY)', bang(['AGENT', 'VIỆC', 'TRẠNG THÁI'], dongNv))}
-    ${khung('HOẠT ĐỘNG GẦN NHẤT', bang(['GIỜ', 'AI', 'NỘI DUNG'], dongHd))}`;
+    <div class="bsl-2cot">
+      <div>${khung('TÀI LIỆU THEO LOẠI', duAn ? `${duAn.taiLieu.length} tài liệu` : '', bang(['LOẠI', 'SỐ LƯỢNG'], dongLoai, [1]))}</div>
+      <div>${khung('THIẾT BỊ TRONG MẠNG', mtDuLieu ? String(mtDuLieu.luc || '').slice(0, 10) : '', bang(['NHÓM', 'SỐ LƯỢNG'], dongTb, [1]))}</div>
+    </div>
+    ${khung('MẠNG IT', esc(lucIt), bang(['ĐIỂM MẠNG', 'TRẠNG THÁI', 'THIẾT BỊ', 'MÁY KHÁCH', 'CHI TIẾT'], dongMang) + chiTietOffline + chiTietCong + chiTietTbMang)}
+    ${khung('CẢNH BÁO IT', canhBao.length ? `${canhBao.length} mục cần chú ý` : 'không có', bang(['NHÓM', 'CHI TIẾT'], dongCanhBao))}
+    ${khung('DỊCH VỤ &amp; BẢO MẬT', '', bang(['HẠNG MỤC', 'GIÁ TRỊ'], dongDv))}
+    ${khung('TÀI LIỆU GẦN ĐÂY', `${taiLieuGan.length} mới nhất`, bang(['FILE', 'LOẠI', 'KB', 'NGÀY'], dongTaiLieu, [2, 3]))}
+    ${khung('NHIỆM VỤ ĐÃ GIAO (PHIÊN NÀY)', `${S.nhiemVu.length} việc`, bang(['AGENT', 'VIỆC', 'TRẠNG THÁI'], dongNv))}
+    ${khung('HOẠT ĐỘNG GẦN NHẤT', `${S.hoatDong.length}`, bang(['GIỜ', 'AI', 'NỘI DUNG'], dongHd))}`;
+  for (const k of moRong) { const d = el.querySelector(`details[data-d="${k}"]`); if (d) d.open = true; }
+  if (khungCu) khungCu.scrollTop = cuon;
   $('bsl-lam-moi').onclick = () => veBangSoLieu();
+  bslSig = [S.nhiemVu.length, S.hoatDong.length, S.congCu, duAn && duAn.luc, itMang && itMang.luc, mtDuLieu && mtDuLieu.luc].join('|');
 }
-async function batBang(on) {
+async function datCheDoBang(on, luu = true) {
   document.body.classList.toggle('xem-bang', on);
   $('nut-bang').textContent = on ? '🏢 Mô hình 3D' : '📊 Bảng số liệu';
-  if (on) await veBangSoLieu();
+  $('nut-bang').title = on ? 'Quay lại mô hình 3D' : 'Xem bảng số liệu (không có mô hình 3D)';
+  if (luu) { try { localStorage.setItem(KHOA_CD, on ? 'bang' : '3d'); } catch (e) { /* bỏ qua */ } }
+  if (on) {
+    const el = $('bsl-noi');
+    if (el && !el.innerHTML.trim()) el.innerHTML = '<div class="da-giua" style="padding:20px">Đang tải số liệu…</div>';
+    await veBangSoLieu();
+  }
 }
-$('nut-bang').onclick = () => batBang(!document.body.classList.contains('xem-bang'));
+$('nut-bang').onclick = () => datCheDoBang(!document.body.classList.contains('xem-bang'));
+document.addEventListener('keydown', (e) => {
+  const tg = e.target || {};
+  if (/INPUT|TEXTAREA|SELECT/.test(tg.tagName || '') || tg.isContentEditable || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'b' || e.key === 'B') datCheDoBang(!document.body.classList.contains('xem-bang'));
+});
+setTimeout(() => { if (cheDoBang) datCheDoBang(true, false); }, 1000);
+setInterval(() => {
+  if (!document.body.classList.contains('xem-bang')) return;
+  const sig = [S.nhiemVu.length, S.hoatDong.length, S.congCu, duAn && duAn.luc, itMang && itMang.luc, mtDuLieu && mtDuLieu.luc].join('|');
+  if (sig !== bslSig) veBangSoLieu();
+}, 2000);
 
 /* ---------- nhịp đồng hồ 1 giây ---------- */
 setInterval(() => {
