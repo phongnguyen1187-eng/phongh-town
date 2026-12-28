@@ -1,14 +1,22 @@
 {
  "ma": "VP212",
  "ok": true,
- "file": "reports/cau-hinh-modem/VP212-20261227130336.txt",
- "truoc": "reports/cau-hinh-modem/VP212-20261227125540.txt",
- "ngayTruoc": "20261227125540",
- "them": 0,
- "bot": 0,
- "dongThem": [],
- "dongBot": [],
- "natThem": [],
- "natBot": [],
- "luc": "2026-12-27T13:03:36.090Z"
+ "file": "reports/cau-hinh-modem/VP212-20261228065616.txt",
+ "truoc": "reports/cau-hinh-modem/VP212-20261228045615.txt",
+ "ngayTruoc": "20261228045615",
+ "them": 1,
+ "bot": 1,
+ "dongThem": [
+  "webmaster username rwxtest password 7 006b224012654b526b"
+ ],
+ "dongBot": [
+  "webmaster username rwxtest password 7 04161a056f517c4147"
+ ],
+ "natThem": [
+  "webmaster username rwxtest password 7 006b224012654b526b"
+ ],
+ "natBot": [
+  "webmaster username rwxtest password 7 04161a056f517c4147"
+ ],
+ "luc": "2026-12-28T06:56:16.024Z"
 }

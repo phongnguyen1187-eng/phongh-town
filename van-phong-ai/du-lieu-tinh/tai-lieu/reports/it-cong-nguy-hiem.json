@@ -1,11 +1,129 @@
 {
- "capNhat": "2026-12-27T13:03:42.311Z",
- "soHost": 50,
+ "capNhat": "2026-12-28T06:56:26.930Z",
+ "soHost": 100,
  "mo": [
+  {
+   "ip": "192.168.0.109",
+   "ten": "",
+   "mac": "2c4d:54d6:35eb",
+   "cong": [
+    {
+     "port": 135,
+     "dichVu": "RPC"
+    },
+    {
+     "port": 139,
+     "dichVu": "NetBIOS"
+    },
+    {
+     "port": 445,
+     "dichVu": "SMB"
+    }
+   ]
+  },
+  {
+   "ip": "192.168.0.111",
+   "ten": "",
+   "mac": "3417:ebcd:a097",
+   "cong": [
+    {
+     "port": 135,
+     "dichVu": "RPC"
+    },
+    {
+     "port": 139,
+     "dichVu": "NetBIOS"
+    },
+    {
+     "port": 445,
+     "dichVu": "SMB"
+    },
+    {
+     "port": 3389,
+     "dichVu": "RDP"
+    }
+   ]
+  },
+  {
+   "ip": "192.168.0.112",
+   "ten": "",
+   "mac": "e0d5:5e18:57b9",
+   "cong": [
+    {
+     "port": 135,
+     "dichVu": "RPC"
+    },
+    {
+     "port": 139,
+     "dichVu": "NetBIOS"
+    },
+    {
+     "port": 445,
+     "dichVu": "SMB"
+    }
+   ]
+  },
+  {
+   "ip": "192.168.0.113",
+   "ten": "",
+   "mac": "f8bc:125f:ef48",
+   "cong": [
+    {
+     "port": 135,
+     "dichVu": "RPC"
+    },
+    {
+     "port": 139,
+     "dichVu": "NetBIOS"
+    },
+    {
+     "port": 445,
+     "dichVu": "SMB"
+    }
+   ]
+  },
   {
    "ip": "192.168.0.12",
    "ten": "",
    "mac": "d8bb:c105:86be",
+   "cong": [
+    {
+     "port": 135,
+     "dichVu": "RPC"
+    },
+    {
+     "port": 139,
+     "dichVu": "NetBIOS"
+    },
+    {
+     "port": 445,
+     "dichVu": "SMB"
+    }
+   ]
+  },
+  {
+   "ip": "192.168.0.127",
+   "ten": "",
+   "mac": "107c:61d3:bc90",
+   "cong": [
+    {
+     "port": 135,
+     "dichVu": "RPC"
+    },
+    {
+     "port": 139,
+     "dichVu": "NetBIOS"
+    },
+    {
+     "port": 445,
+     "dichVu": "SMB"
+    }
+   ]
+  },
+  {
+   "ip": "192.168.0.131",
+   "ten": "",
+   "mac": "2088:109e:fd3e",
    "cong": [
     {
      "port": 135,
@@ -41,9 +159,199 @@
    ]
   },
   {
+   "ip": "192.168.0.26",
+   "ten": "",
+   "mac": "e0d5:5eb6:51f7",
+   "cong": [
+    {
+     "port": 135,
+     "dichVu": "RPC"
+    },
+    {
+     "port": 139,
+     "dichVu": "NetBIOS"
+    },
+    {
+     "port": 445,
+     "dichVu": "SMB"
+    }
+   ]
+  },
+  {
+   "ip": "192.168.0.3",
+   "ten": "",
+   "mac": "3417:ebdf:2f92",
+   "cong": [
+    {
+     "port": 135,
+     "dichVu": "RPC"
+    },
+    {
+     "port": 139,
+     "dichVu": "NetBIOS"
+    },
+    {
+     "port": 445,
+     "dichVu": "SMB"
+    }
+   ]
+  },
+  {
+   "ip": "192.168.0.35",
+   "ten": "",
+   "mac": "2088:10b3:9074",
+   "cong": [
+    {
+     "port": 135,
+     "dichVu": "RPC"
+    },
+    {
+     "port": 139,
+     "dichVu": "NetBIOS"
+    },
+    {
+     "port": 445,
+     "dichVu": "SMB"
+    }
+   ]
+  },
+  {
+   "ip": "192.168.0.44",
+   "ten": "",
+   "mac": "0021:9b22:557b",
+   "cong": [
+    {
+     "port": 135,
+     "dichVu": "RPC"
+    },
+    {
+     "port": 139,
+     "dichVu": "NetBIOS"
+    },
+    {
+     "port": 445,
+     "dichVu": "SMB"
+    }
+   ]
+  },
+  {
+   "ip": "192.168.0.46",
+   "ten": "",
+   "mac": "b06e:bfc7:cc6f",
+   "cong": [
+    {
+     "port": 135,
+     "dichVu": "RPC"
+    },
+    {
+     "port": 139,
+     "dichVu": "NetBIOS"
+    },
+    {
+     "port": 445,
+     "dichVu": "SMB"
+    }
+   ]
+  },
+  {
+   "ip": "192.168.0.59",
+   "ten": "",
+   "mac": "f8bc:1293:ef92",
+   "cong": [
+    {
+     "port": 135,
+     "dichVu": "RPC"
+    },
+    {
+     "port": 139,
+     "dichVu": "NetBIOS"
+    },
+    {
+     "port": 445,
+     "dichVu": "SMB"
+    }
+   ]
+  },
+  {
+   "ip": "192.168.0.62",
+   "ten": "",
+   "mac": "d89e:f30a:d949",
+   "cong": [
+    {
+     "port": 135,
+     "dichVu": "RPC"
+    },
+    {
+     "port": 139,
+     "dichVu": "NetBIOS"
+    },
+    {
+     "port": 445,
+     "dichVu": "SMB"
+    }
+   ]
+  },
+  {
+   "ip": "192.168.0.77",
+   "ten": "",
+   "mac": "6400:6a27:f082",
+   "cong": [
+    {
+     "port": 135,
+     "dichVu": "RPC"
+    },
+    {
+     "port": 139,
+     "dichVu": "NetBIOS"
+    },
+    {
+     "port": 445,
+     "dichVu": "SMB"
+    }
+   ]
+  },
+  {
+   "ip": "192.168.0.78",
+   "ten": "",
+   "mac": "3417:ebc0:87e1",
+   "cong": [
+    {
+     "port": 135,
+     "dichVu": "RPC"
+    },
+    {
+     "port": 139,
+     "dichVu": "NetBIOS"
+    },
+    {
+     "port": 445,
+     "dichVu": "SMB"
+    }
+   ]
+  },
+  {
    "ip": "192.168.0.8",
    "ten": "",
    "mac": "484d:7ef0:33ea",
+   "cong": [
+    {
+     "port": 135,
+     "dichVu": "RPC"
+    },
+    {
+     "port": 139,
+     "dichVu": "NetBIOS"
+    },
+    {
+     "port": 445,
+     "dichVu": "SMB"
+    }
+   ]
+  },
+  {
+   "ip": "192.168.0.83",
+   "ten": "",
+   "mac": "d89e:f320:ff19",
    "cong": [
     {
      "port": 135,
@@ -79,9 +387,51 @@
    ]
   },
   {
+   "ip": "192.168.0.88",
+   "ten": "",
+   "mac": "b06e:bfbc:9fcb",
+   "cong": [
+    {
+     "port": 135,
+     "dichVu": "RPC"
+    },
+    {
+     "port": 139,
+     "dichVu": "NetBIOS"
+    },
+    {
+     "port": 445,
+     "dichVu": "SMB"
+    },
+    {
+     "port": 3389,
+     "dichVu": "RDP"
+    }
+   ]
+  },
+  {
    "ip": "192.168.0.9",
    "ten": "",
    "mac": "2cfd:a1c0:082d",
+   "cong": [
+    {
+     "port": 135,
+     "dichVu": "RPC"
+    },
+    {
+     "port": 139,
+     "dichVu": "NetBIOS"
+    },
+    {
+     "port": 445,
+     "dichVu": "SMB"
+    }
+   ]
+  },
+  {
+   "ip": "192.168.0.98",
+   "ten": "",
+   "mac": "3056:0f95:8c80",
    "cong": [
     {
      "port": 135,
@@ -214,6 +564,25 @@
    ]
   },
   {
+   "ip": "192.168.1.4",
+   "ten": "",
+   "mac": "3417:ebdf:2dbd",
+   "cong": [
+    {
+     "port": 135,
+     "dichVu": "RPC"
+    },
+    {
+     "port": 139,
+     "dichVu": "NetBIOS"
+    },
+    {
+     "port": 445,
+     "dichVu": "SMB"
+    }
+   ]
+  },
+  {
    "ip": "192.168.1.5",
    "ten": "",
    "mac": "1098:1922:d993",
@@ -225,6 +594,25 @@
     {
      "port": 1433,
      "dichVu": "SQL Server"
+    }
+   ]
+  },
+  {
+   "ip": "192.168.1.6",
+   "ten": "",
+   "mac": "b083:fe96:b9f4",
+   "cong": [
+    {
+     "port": 135,
+     "dichVu": "RPC"
+    },
+    {
+     "port": 139,
+     "dichVu": "NetBIOS"
+    },
+    {
+     "port": 445,
+     "dichVu": "SMB"
     }
    ]
   },

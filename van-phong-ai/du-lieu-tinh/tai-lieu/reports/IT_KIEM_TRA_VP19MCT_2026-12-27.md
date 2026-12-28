@@ -1,6 +1,6 @@
 # Kiểm tra hệ thống IT — VP19MCT · Chi nhánh 2 — 2026-12-27
 
-**Kết quả:** ⚠️ CẦN CHÚ Ý (có thiết bị offline) · **Kiểm lúc:** 2026-12-27 12:55 UTC
+**Kết quả:** ⚠️ CẦN CHÚ Ý (có thiết bị offline) · **Kiểm lúc:** 2026-12-27 22:56 UTC
 
 ## 1. Kết quả nhanh
 
@@ -8,7 +8,7 @@
 |---|---|---|
 | Thiết bị mạng | 17/19 online · 2 offline | ⚠️ Cần chú ý |
 | Cảnh báo | 1 cảnh báo đang mở | ⚠️ Cần chú ý |
-| Máy khách đang nối | 55 thiết bị (wi-fi 28 · có dây 26) | ✅ OK |
+| Máy khách đang nối | 37 thiết bị (wi-fi 14 · có dây 22) | ✅ OK |
 | WAN | 2 cổng bình thường | ✅ OK |
 
 ## 2. Chi tiết
@@ -26,14 +26,14 @@
 
 ### 📱 Máy khách đang nối
 
-- **55 thiết bị**: Smartphone 24 · PC 18 · Office devices 9 · Network Devices 1 · IoT devices 1 · Other 2.
-- Kiểu kết nối: Wi-Fi 28 (2.4GHz 2 · 5GHz 26) · có dây 26 · không rõ 1.
+- **37 thiết bị**: PC 16 · Smartphone 11 · Office devices 6 · Network Devices 1 · IoT devices 1 · Other 2.
+- Kiểu kết nối: Wi-Fi 14 (2.4GHz 1 · 5GHz 13) · có dây 22 · không rõ 1.
 - Cao điểm 24h qua: **81 thiết bị** lúc 2026-12-27 15:50 (giờ VN, đang hoạt động 62).
 
 ### 🌐 WAN & lưu lượng
 
 - Cổng WAN bình thường: WAN, WAN1.
-- Lúc kiểm (2026-12-27 20:30:00 giờ VN): tải xuống **7.5 Mbps** · tải lên 0.8 Mbps · cao điểm 24h: 123.2 Mbps.
+- Lúc kiểm (2026-12-28 06:30:00 giờ VN): tải xuống **0.2 Mbps** · tải lên 0.1 Mbps · cao điểm 24h: 35.3 Mbps.
 
 ### 🔔 Cảnh báo
 
@@ -52,7 +52,7 @@
 
 ## Nguồn kiểm tra & thời điểm
 
-- Thời điểm kiểm: 2026-12-27 12:55 UTC · ngày 2026-12-27.
+- Thời điểm kiểm: 2026-12-27 22:56 UTC · ngày 2026-12-27.
 - Lệnh: `node tools\it-kiem-soat-mang.mjs --mang=VP19MCT` — cấu hình `tools/it-mang.json`.
 - Số liệu JSON: `reports/it-mang-VP19MCT-2026-12-27.json`.
 - Chỉ đọc — không đổi cấu hình thiết bị.
