@@ -1,3 +1,4 @@
+import { nhanYeuCau, phanTich, docLichSu } from './it-report.js';
 /* AGENT HQ — giao diện + mô phỏng luồng giao việc */
 import { $, cho, rand, ngan, esc, PHONG, DOI, DOI_MAP, layPhong, cuaPhong, duongPhong, viTriBan, diemDung, chonKichBan, DS_AUTO } from './cau-hinh.js';
 import { khoiTaoCanh } from './canh.js';
@@ -301,10 +302,42 @@ function datLaiCho() {
   for (const p of PHONG) C.batPhong(p.id, false);
   veViec();
 }
+let luotIt = 0;
+async function xemNhanhIt({ma, skill}) {
+  const id = ++luotIt;
+  const dialog = $('it-nhanh');
+  $('it-ten').textContent = ma + ' · ' + skill;
+  $('it-noi').textContent = 'Đang đọc bản ghi…';
+  dialog.showModal();
+  $('it-doc').onclick = () => xemNhanhIt({ma, skill});
+  try {
+    let lines;
+    if (skill === 'Lịch sử mạng và website') lines = await docLichSu(ma);
+    else {
+      const url = location.port === '4317' ? './api/it-mang' : './du-lieu-tinh/it-mang.json';
+      const res = await fetch(url, {cache:'no-store'});
+      if (!res.ok) throw Error();
+      lines = phanTich(await res.json(), ma, skill);
+    }
+    if (id !== luotIt) return;
+    $('it-noi').replaceChildren(...lines.map(line => {
+      const p = document.createElement('p');
+      p.textContent = line;
+      return p;
+    }));
+  } catch {
+    if (id === luotIt) $('it-noi').textContent = 'Không đọc được bản ghi. Hãy thử tải lại.';
+  }
+}
 function gui(text) {
   text = String(text || '').trim();
   if (!text) return;
   if (S.auto) batAuto(false);
+  const it = nhanYeuCau(text);
+  if (it) {
+    $('o-nhap').value = '';
+    return xemNhanhIt(it);
+  }
   S.hangDoi.push(text);
   $('o-nhap').value = '';
   chayHangDoi();
@@ -605,9 +638,13 @@ async function moBaoCaoIt(tenFile) {
   if (!duAn) return;
   veDuAn();
   const ds = duAn.taiLieu || [];
-  const ma = (String(tenFile).match(/IT_KIEM_TRA_([A-Z0-9]+)/) || [])[1];
-  const khop = ds.find((t) => t.ten === tenFile) || ds.find((t) => /^IT_KIEM_TRA_/.test(t.ten) && ma && t.ten.includes('_' + ma + '_')) || ds.find((t) => /^IT_KIEM_TRA_/.test(t.ten));
-  if (!khop) return;
+  const khop = ds.find(t => t.ten === tenFile);
+  if (!khop) {
+    $('da-tab-chon').value = 'da-mang';
+    $('da-tab-chon').dispatchEvent(new Event('change'));
+    $('da-mang').prepend('Chưa có báo cáo đúng yêu cầu. Dưới đây là tổng quan mạng.');
+    return;
+  }
   const sel = $('da-tab-chon'); if (sel) sel.value = 'da-tailieu';
   document.querySelectorAll('.da-trang').forEach((t) => t.classList.toggle('chon', t.id === 'da-tailieu'));
   await xemTaiLieu(khop.duongDan);
@@ -748,7 +785,7 @@ $('da-tab-chon').onchange = (e) => {
   const id = e.target.value;
   document.querySelectorAll('.da-trang').forEach((t) => t.classList.toggle('chon', t.id === id));
 };
-setTimeout(taiDuAn, 900);
+
 
 /* ---------- bảng KẾT NỐI nền tảng (mô hình SOZO: /admin/connections) ---------- */
 async function veKetNoi() {
@@ -787,15 +824,26 @@ $('kn-dong').onclick = () => $('ket-noi').classList.remove('hien');
 
 /* ---------- bảng THIẾT BỊ: máy tính + thiết bị mạng + camera (bản chụp tĩnh du-lieu-tinh) ---------- */
 let mtDuLieu = null;
+let mtDiem = 'VP212';
+function mtDemSite(ds) {
+  return { tong: ds.length, 'may-tinh': ds.filter((x) => x.nhom === 'may-tinh').length, mang: ds.filter((x) => x.nhom === 'mang').length, camera: ds.filter((x) => x.nhom === 'camera').length, khac: ds.filter((x) => x.nhom === 'khac').length, coCauHinh: ds.filter((x) => x.coCauHinh).length };
+}
 function mtVe() {
   if (!mtDuLieu) return;
   const ds0 = mtDuLieu.thietBi || [];
+  const theoDiem = (d) => ds0.filter((m) => (m.diemMang || 'VP212') === d);
+  const dsDiem = theoDiem(mtDiem);
   const khoa = ($('mt-loc').value || '').trim().toLowerCase();
   const nhom = $('mt-nhom').value || '';
-  const ds = ds0.filter((m) => {
+  const ds = dsDiem.filter((m) => {
     if (nhom && m.nhom !== nhom) return false;
     if (!khoa) return true;
-    return [m.ten, m.ip, m.mac, m.model, m.cpu, m.heDieuHanh, m.loai, m.diemMang, m.nguoiDung].join(' ').toLowerCase().includes(khoa);
+    return [m.ten, m.ip, m.mac, m.model, m.cpu, m.heDieuHanh, m.loai, m.nguoiDung].join(' ').toLowerCase().includes(khoa);
+  });
+  document.querySelectorAll('.mt-tab').forEach((b) => {
+    const d = b.dataset.diem, chon = d === mtDiem;
+    b.classList.toggle('chon', chon); b.setAttribute('aria-selected', String(chon));
+    b.textContent = `${d} (${theoDiem(d).length})`;
   });
   const nhan = { 'mang': 'Thiết bị mạng', 'camera': 'Camera', 'may-tinh': 'Máy tính', 'khac': 'Khác' };
   const o = (v) => (v === null || v === undefined || v === '' ? '—' : esc(v));
@@ -808,9 +856,9 @@ function mtVe() {
     if (m.ketNoi) p.push(m.ketNoi);
     return p.length ? p.join(' · ') : '—';
   };
-  $('mt-ds').innerHTML = `<table class="da-bang"><thead><tr><th>TÊN THIẾT BỊ</th><th>NHÓM / LOẠI</th><th>IP</th><th>MODEL</th><th>CẤU HÌNH</th><th>TRẠNG THÁI</th><th>ĐIỂM</th><th>NGUỒN</th></tr></thead><tbody>${ds.map((m) => `<tr><td>${o(m.ten) || o(m.ip)}${m.nguoiDung ? `<div style="font-size:11px;color:var(--chu-mo)">${esc(m.nguoiDung)}</div>` : ''}</td><td>${esc(nhan[m.nhom] || m.nhom || '—')}${m.loai ? `<div style="font-size:11px;color:var(--chu-mo)">${esc(m.loai)}</div>` : ''}</td><td style="font-family:var(--mono)">${o(m.ip)}</td><td>${o(m.model)}</td><td style="font-size:11.5px">${esc(cauHinh(m))}</td><td>${m.trangThai ? `<span class="mt-pill ${m.trangThai === 'online' ? 'ok' : 'off'}">${m.trangThai === 'online' ? '● online' : '● offline'}</span>` : '—'}</td><td>${o(m.diemMang)}</td><td style="font-size:11px;color:var(--chu-mo)">${esc((m.nguon || []).join(', '))}</td></tr>`).join('') || `<tr><td colspan="8" class="da-giua">Không có thiết bị phù hợp.</td></tr>`}</tbody></table>`;
-  const tk = mtDuLieu.thongKe || {};
-  $('mt-phu').textContent = `${tk.tong ?? ds0.length} thiết bị (${tk.mayTinh ?? '—'} máy tính · ${tk.thietBiMang ?? '—'} thiết bị mạng · ${tk.camera ?? '—'} camera) · ${tk.coCauHinh ?? '—'} có cấu hình chi tiết · cập nhật ${String(mtDuLieu.luc || '').replace('T', ' ').slice(0, 16)} UTC`;
+  $('mt-ds').innerHTML = `<table class="da-bang"><thead><tr><th>TÊN THIẾT BỊ</th><th>NHÓM / LOẠI</th><th>IP</th><th>MODEL</th><th>CẤU HÌNH</th><th>TRẠNG THÁI</th><th>NGUỒN</th></tr></thead><tbody>${ds.map((m) => `<tr><td>${o(m.ten) || o(m.ip)}${m.nguoiDung ? `<div style="font-size:11px;color:var(--chu-mo)">${esc(m.nguoiDung)}</div>` : ''}</td><td>${esc(nhan[m.nhom] || m.nhom || '—')}${m.loai ? `<div style="font-size:11px;color:var(--chu-mo)">${esc(m.loai)}</div>` : ''}</td><td style="font-family:var(--mono)">${o(m.ip)}</td><td>${o(m.model)}</td><td style="font-size:11.5px">${esc(cauHinh(m))}</td><td>${m.trangThai ? `<span class="mt-pill ${m.trangThai === 'online' ? 'ok' : 'off'}">${m.trangThai === 'online' ? '● online' : '● offline'}</span>` : '—'}</td><td style="font-size:11px;color:var(--chu-mo)">${esc((m.nguon || []).join(', '))}</td></tr>`).join('') || `<tr><td colspan="7" class="da-giua">Không có thiết bị phù hợp.</td></tr>`}</tbody></table>`;
+  const d = mtDemSite(dsDiem);
+  $('mt-phu').textContent = `${mtDiem}: ${d.tong} thiết bị (${d['may-tinh']} máy tính · ${d.mang} thiết bị mạng · ${d.camera} camera · ${d.khac} khác) · ${d.coCauHinh} có cấu hình chi tiết · cập nhật ${String(mtDuLieu.luc || '').replace('T', ' ').slice(0, 16)} UTC`;
 }
 async function moMayTinh() {
   $('may-tinh').classList.add('hien');
@@ -826,6 +874,7 @@ $('nut-may-tinh').onclick = moMayTinh;
 $('mt-dong').onclick = () => $('may-tinh').classList.remove('hien');
 $('mt-loc').oninput = () => mtVe();
 $('mt-nhom').onchange = () => mtVe();
+document.querySelectorAll('.mt-tab').forEach((b) => { b.onclick = () => { mtDiem = b.dataset.diem; mtVe(); }; });
 
 /* ---------- phòng IT: bản GitHub Pages đọc số liệu tĩnh du-lieu-tinh/it.json ---------- */
 async function taiItTinh() {
@@ -851,13 +900,20 @@ let bslSig = '';
 const KHOA_CD = 'agent-hq-che-do';
 let cheDoBang = false;
 try { cheDoBang = localStorage.getItem(KHOA_CD) === 'bang'; } catch (e) { /* bỏ qua */ }
-async function veBangSoLieu() {
+let dangTaiBang = false;
+async function veBangSoLieu(lamMoi = false) {
+  if (dangTaiBang) return;
+  dangTaiBang = true;
+  try { await dungBang(lamMoi); }
+  finally { dangTaiBang = false; }
+}
+async function dungBang(lamMoi) {
   const el = $('bsl-noi'); if (!el) return;
   const khungCu = $('bang-so-lieu'), cuon = khungCu ? khungCu.scrollTop : 0;
   const moRong = new Set([...document.querySelectorAll('#bsl-noi details[open]')].map((d) => d.dataset.d));
-  if (!duAn) await taiDuAn();
+  if (lamMoi || !duAn) await taiDuAn();
   if (!itMang) await taiItMang();
-  if (!mtDuLieu) {
+  if (lamMoi || !mtDuLieu) {
     try { mtDuLieu = await (await fetch('./du-lieu-tinh/cau-hinh-may-tinh.json', { cache: 'no-store' })).json(); } catch (e) { /* bỏ qua */ }
   }
   const t = docThongSo();
@@ -932,10 +988,16 @@ async function veBangSoLieu() {
   for (const x of ((duAn && duAn.taiLieu) || [])) loai[x.loai] = (loai[x.loai] || 0) + 1;
   const dongLoai = Object.entries(loai).map(([k, v]) => [esc(loaiTen[k] || k), `<b>${v}</b>`]);
 
-  const tkTb = (mtDuLieu && mtDuLieu.thongKe) || {};
-  const dongTb = [
-    ['Tổng thiết bị', tkTb.tong], ['Máy tính', tkTb.mayTinh], ['Thiết bị mạng (modem/switch/AP)', tkTb.thietBiMang], ['Camera', tkTb.camera], ['Khác', tkTb.khac], ['Có cấu hình chi tiết', tkTb.coCauHinh],
-  ].map(([a, b]) => [esc(a), `<b>${esc(b ?? '—')}</b>`]);
+  const dsTbAll = (mtDuLieu && mtDuLieu.thietBi) || [];
+  const sitesTb = ['VP212', 'VP19MCT'].filter((s) => dsTbAll.some((x) => (x.diemMang || 'VP212') === s));
+  const demTbSite = (s) => {
+    const ds = dsTbAll.filter((x) => (x.diemMang || 'VP212') === s);
+    const dem = (nhom) => ds.filter((x) => x.nhom === nhom).length;
+    return { tong: ds.length, mayTinh: dem('may-tinh'), thietBiMang: dem('mang'), camera: dem('camera'), khac: dem('khac'), coCauHinh: ds.filter((x) => x.coCauHinh).length };
+  };
+  const cotTb = sitesTb.length ? sitesTb : ['VP212'];
+  const dongTb = [['Máy tính', 'mayTinh'], ['Thiết bị mạng', 'thietBiMang'], ['Camera', 'camera'], ['Khác', 'khac'], ['Có cấu hình chi tiết', 'coCauHinh'], ['Tổng thiết bị', 'tong']]
+    .map(([ten, k]) => [esc(ten), ...cotTb.map((s) => `<b>${esc(demTbSite(s)[k])}</b>`)]);
 
   const dongMang = mang.map((m) => {
     const tenCot = `<b>${esc(m.ma)}</b><div style="font-size:11px;color:var(--chu-mo)">${esc(m.ten || '')}</div>`;
@@ -969,16 +1031,21 @@ async function veBangSoLieu() {
   }
 
   // Chi tiết (thu gọn): thiết bị offline, cổng nguy hiểm, danh sách thiết bị mạng
-  const offlineRows = [];
-  for (const m of mang) if (m.ruijie && m.ruijie.ok) for (const x of (m.ruijie.offline || [])) offlineRows.push([esc(m.ma), esc(x.ten || '(không tên)'), esc(x.model || '—'), esc(x.ip || '—'), esc(x.lastOnline || '—')]);
-  const chiTietOffline = offlineRows.length ? `<details class="bsl-chi-tiet" data-d="offline"><summary>▸ THIẾT BỊ OFFLINE (${offlineRows.length})</summary>${bang(['ĐIỂM MẠNG', 'THIẾT BỊ', 'MODEL', 'IP', 'ONLINE LẦN CUỐI'], offlineRows)}</details>` : '';
+  const chiTietOffline = ['VP212', 'VP19MCT'].map((s) => {
+    const rows = [];
+    for (const m of mang) if (m.ma === s && m.ruijie && m.ruijie.ok) for (const x of (m.ruijie.offline || [])) rows.push([esc(x.ten || '(không tên)'), esc(x.model || '—'), esc(x.ip || '—'), esc(x.lastOnline || '—')]);
+    return rows.length ? `<details class="bsl-chi-tiet" data-d="offline-${s}"><summary>▸ THIẾT BỊ OFFLINE · ${s} (${rows.length})</summary>${bang(['THIẾT BỊ', 'MODEL', 'IP', 'ONLINE LẦN CUỐI'], rows)}</details>` : '';
+  }).join('');
   const cn = md212 && md212.congNguyHiem;
   const CONG_NG = { 21: true, 23: true, 3306: true, 3389: true, 5900: true, 7547: true };
   const congRows = cn ? (cn.ds || []).map((x) => [`<b>${esc(x.ip)}</b>`, esc(x.ten || '—'), x.cong.map((c) => CONG_NG[c.port] ? `<b style="color:#ff7a7a">${c.port}/${esc(c.dichVu)}</b>` : `<span style="color:var(--chu-mo)">${c.port}/${esc(c.dichVu)}</span>`).join(', ')]) : [];
-  const chiTietCong = cn ? `<details class="bsl-chi-tiet" data-d="cong"><summary>▸ CỔNG NGUY HIỂM TRÊN LAN (${cn.tongCong} cổng mở / ${cn.tongHostMo} máy — đã quét ${cn.tongHost} máy)</summary>${bang(['IP', 'TÊN', 'CỔNG MỞ'], congRows)}</details>` : '';
-  const dsMang = mtDuLieu ? ((mtDuLieu.thietBi || []).filter((x) => x.nhom === 'mang')) : [];
-  const dongDsMang = dsMang.map((x) => [esc(x.ten || x.ip || '—'), esc(x.loai || '—'), esc(x.model || '—'), esc(x.ip || '—'), esc(x.diemMang || '—'), x.trangThai ? the(x.trangThai === 'online' ? '● online' : '● offline', x.trangThai === 'online' ? 'ok' : 'loi') : '—', esc(x.nguoiDung || '—')]);
-  const chiTietTbMang = dsMang.length ? `<details class="bsl-chi-tiet" data-d="tbmang"><summary>▸ DANH SÁCH THIẾT BỊ MẠNG (${dsMang.length} — modem, switch, AP)</summary>${bang(['TÊN', 'LOẠI', 'MODEL', 'IP', 'ĐIỂM', 'TRẠNG THÁI', 'CLIENT'], dongDsMang)}</details>` : '';
+  const chiTietCong = cn ? `<details class="bsl-chi-tiet" data-d="cong"><summary>▸ CỔNG NGUY HIỂM TRÊN LAN · VP212 (${cn.tongCong} cổng mở / ${cn.tongHostMo} máy — đã quét ${cn.tongHost} máy)</summary>${bang(['IP', 'TÊN', 'CỔNG MỞ'], congRows)}</details>` : '';
+  const chiTietTbMang = cotTb.map((s) => {
+    const dsM = dsTbAll.filter((x) => x.nhom === 'mang' && (x.diemMang || 'VP212') === s);
+    if (!dsM.length) return '';
+    const rows = dsM.map((x) => [esc(x.ten || x.ip || '—'), esc(x.loai || '—'), esc(x.model || '—'), esc(x.ip || '—'), x.trangThai ? the(x.trangThai === 'online' ? '● online' : '● offline', x.trangThai === 'online' ? 'ok' : 'loi') : '—', esc(x.nguoiDung || '—')]);
+    return `<details class="bsl-chi-tiet" data-d="tbmang-${s}"><summary>▸ THIẾT BỊ MẠNG · ${s} (${dsM.length} — modem, switch, AP)</summary>${bang(['TÊN', 'LOẠI', 'MODEL', 'IP', 'TRẠNG THÁI', 'CLIENT'], rows)}</details>`;
+  }).join('');
 
   const taiLieuGan = [...((duAn && duAn.taiLieu) || [])].sort((a, b) => String(b.luc).localeCompare(String(a.luc))).slice(0, 8);
   const dongTaiLieu = taiLieuGan.map((x) => [esc(String(x.duongDan || x.ten).split('/').pop()), esc(loaiTen[x.loai] || x.loai || '—'), esc(x.kb ?? '—'), esc(String(x.luc || '').slice(0, 10))]);
@@ -1003,7 +1070,7 @@ async function veBangSoLieu() {
     </div>
     <div class="bsl-2cot">
       <div>${khung('TÀI LIỆU THEO LOẠI', duAn ? `${duAn.taiLieu.length} tài liệu` : '', bang(['LOẠI', 'SỐ LƯỢNG'], dongLoai, [1]))}</div>
-      <div>${khung('THIẾT BỊ TRONG MẠNG', mtDuLieu ? String(mtDuLieu.luc || '').slice(0, 10) : '', bang(['NHÓM', 'SỐ LƯỢNG'], dongTb, [1]))}</div>
+      <div>${khung('THIẾT BỊ THEO ĐIỂM MẠNG', mtDuLieu ? String(mtDuLieu.luc || '').slice(0, 10) : '', bang(['NHÓM', ...cotTb], dongTb, cotTb.map((_, i) => i + 1)))}</div>
     </div>
     ${khung('MẠNG IT', esc(lucIt), bang(['ĐIỂM MẠNG', 'TRẠNG THÁI', 'THIẾT BỊ', 'MÁY KHÁCH', 'CHI TIẾT'], dongMang) + chiTietOffline + chiTietCong + chiTietTbMang)}
     ${khung('CẢNH BÁO IT', canhBao.length ? `${canhBao.length} mục cần chú ý` : 'không có', bang(['NHÓM', 'CHI TIẾT'], dongCanhBao))}
@@ -1013,7 +1080,11 @@ async function veBangSoLieu() {
     ${khung('HOẠT ĐỘNG GẦN NHẤT', `${S.hoatDong.length}`, bang(['GIỜ', 'AI', 'NỘI DUNG'], dongHd))}`;
   for (const k of moRong) { const d = el.querySelector(`details[data-d="${k}"]`); if (d) d.open = true; }
   if (khungCu) khungCu.scrollTop = cuon;
-  $('bsl-lam-moi').onclick = () => veBangSoLieu();
+  $('bsl-lam-moi').onclick = (e) => {
+    e.currentTarget.disabled = true;
+    e.currentTarget.textContent = 'Đang tải…';
+    veBangSoLieu(true);
+  };
   bslSig = [S.nhiemVu.length, S.hoatDong.length, S.congCu, duAn && duAn.luc, itMang && itMang.luc, mtDuLieu && mtDuLieu.luc].join('|');
 }
 async function datCheDoBang(on, luu = true) {
@@ -1033,7 +1104,15 @@ document.addEventListener('keydown', (e) => {
   if (/INPUT|TEXTAREA|SELECT/.test(tg.tagName || '') || tg.isContentEditable || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'b' || e.key === 'B') datCheDoBang(!document.body.classList.contains('xem-bang'));
 });
-setTimeout(() => { if (cheDoBang) datCheDoBang(true, false); }, 1000);
+if (cheDoBang) datCheDoBang(true, false);
+else setTimeout(() => { if (!duAn && !dangTaiBang) taiDuAn(); }, 900);
+$('nut-doi').onclick = e => {
+  const mo = document.body.classList.toggle('mo-doi');
+  e.currentTarget.setAttribute('aria-expanded', String(mo));
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.body.classList.contains('mo-doi')) $('nut-doi').click();
+});
 setInterval(() => {
   if (!document.body.classList.contains('xem-bang')) return;
   const sig = [S.nhiemVu.length, S.hoatDong.length, S.congCu, duAn && duAn.luc, itMang && itMang.luc, mtDuLieu && mtDuLieu.luc].join('|');
@@ -1061,7 +1140,7 @@ function vong() {
   const now = performance.now();
   const dt = Math.min(0.1, (now - truoc) / 1000); truoc = now;
   for (const a of Object.values(nv)) if (a.trangThai === 'cho') a.henIdle = a.henIdle || now + rand(1500, 7000);
-  C.capNhat(dt, now / 1000, now);
+  C.capNhat(dt, now / 1000, now, !document.body.classList.contains('xem-bang'));
   for (const a of Object.values(nv)) nguoiRong(a, now);
 }
 vong();

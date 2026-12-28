@@ -647,7 +647,7 @@ export function khoiTaoCanh() {
     if (p) { focusPhong(p); if (onChonPhong) onChonPhong(p); }
   });
 
-  function capNhat(dt, t, now) {
+  function capNhat(dt, t, now, hienThi = true) {
     for (const a of Object.values(nhan)) {
       if (a.duong.length) {
         const d = a.duong[0];
@@ -665,6 +665,7 @@ export function khoiTaoCanh() {
       a.nhan.position.z = (a.id !== 'chinh' && a.oBan && !dangDi) ? (a.id === 'giam-doc' ? 1.72 : 1.5) : 0.42;
       if (a.bong.visible && now > a.bongHet) a.bong.visible = false;
     }
+    if (!hienThi) return;
     for (const p of PHONG) {
       p.sang += ((p.bat ? 1 : 0) - p.sang) * Math.min(1, dt * 5);
       p.matSan.emissiveIntensity = p.sang * 0.75;
