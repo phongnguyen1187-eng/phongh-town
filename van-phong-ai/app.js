@@ -333,11 +333,6 @@ function gui(text) {
   text = String(text || '').trim();
   if (!text) return;
   if (S.auto) batAuto(false);
-  const it = nhanYeuCau(text);
-  if (it) {
-    $('o-nhap').value = '';
-    return xemNhanhIt(it);
-  }
   S.hangDoi.push(text);
   $('o-nhap').value = '';
   chayHangDoi();
@@ -379,7 +374,14 @@ $('nut-gui').onclick = () => gui($('o-nhap').value);
 $('o-nhap').addEventListener('keydown', (e) => { if (e.key === 'Enter') gui($('o-nhap').value); });
 $('kieu-chay').onchange = (e) => { S.cheDo = e.target.value; };
 document.querySelectorAll('#goi-y button').forEach((b) => { b.onclick = () => gui(b.dataset.vd); });
-document.querySelectorAll('#goi-y select').forEach((s) => { s.onchange = () => { const v = s.value; if (v) { gui(v); s.value = ''; } }; });
+document.querySelectorAll('#goi-y select').forEach((s) => {
+  s.onchange = () => {
+    const v = s.value; if (!v) return; s.value = '';
+    const it = nhanYeuCau(v);
+    if (it && it.skill === 'Lịch sử mạng và website') return xemNhanhIt(it);
+    gui(v);
+  };
+});
 $('nut-toancanh').onclick = () => C.datLaiToanCanh();
 $('nut-chaythu').onclick = () => batAuto(!S.auto);
 
