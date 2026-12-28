@@ -15,6 +15,8 @@ const S = {
 /* Bộ đếm trên đầu trang: lưu vào localStorage để F5 không về 0; lần đầu chưa có số thì mốc từ dữ liệu dự án */
 const KHOA_TK = 'agent-hq-thong-so';
 const ngayVn = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+const ngayVnCua = (iso) => { const d = new Date(iso); return isNaN(d) ? String(iso || '').slice(0, 10) : new Date(d.getTime() + 7 * 3600e3).toISOString().slice(0, 10); };
+const gioVnCua = (iso) => { const d = new Date(iso); return isNaN(d) ? '—' : new Date(d.getTime() + 7 * 3600e3).toISOString().slice(11, 16); };
 let TK_GOC = { ngay: ngayVn(), homNay: 0, xong: 0, congCu: 0, coDuLieu: false };
 try {
   const j = JSON.parse(localStorage.getItem(KHOA_TK) || 'null');
@@ -519,7 +521,7 @@ function veDuAn() {
   $('da-soliu').innerHTML = sl;
 
   // Tài liệu (bấm vào dòng để đọc nội dung file thật)
-  $('da-tailieu').innerHTML = `<table class="da-bang"><thead><tr><th>FILE</th><th>LOẠI</th><th>KB</th><th>NGÀY</th></tr></thead><tbody>${d.taiLieu.map((t) => `<tr class="da-mo" data-file="${esc(t.duongDan)}"><td>${esc(t.duongDan)}</td><td>${esc(loaiTen[t.loai] || t.loai)}</td><td>${t.kb}</td><td>${esc(t.luc.slice(0, 10))}</td></tr>`).join('') || '<tr><td colspan="4" class="da-giua">Chưa có tài liệu.</td></tr>'}</tbody></table><div id="da-xem"></div>`;
+  $('da-tailieu').innerHTML = `<table class="da-bang"><thead><tr><th>FILE</th><th>LOẠI</th><th>KB</th><th>NGÀY</th><th>GIỜ (VN)</th></tr></thead><tbody>${d.taiLieu.map((t) => `<tr class="da-mo" data-file="${esc(t.duongDan)}"><td>${esc(t.duongDan)}</td><td>${esc(loaiTen[t.loai] || t.loai)}</td><td>${t.kb}</td><td>${esc(ngayVnCua(t.luc))}</td><td>${esc(gioVnCua(t.luc))}</td></tr>`).join('') || '<tr><td colspan="5" class="da-giua">Chưa có tài liệu.</td></tr>'}</tbody></table><div id="da-xem"></div>`;
 
   veHieuQua();
   veItMang();
@@ -1050,7 +1052,7 @@ async function dungBang(lamMoi) {
   }).join('');
 
   const taiLieuGan = [...((duAn && duAn.taiLieu) || [])].sort((a, b) => String(b.luc).localeCompare(String(a.luc))).slice(0, 8);
-  const dongTaiLieu = taiLieuGan.map((x) => [esc(String(x.duongDan || x.ten).split('/').pop()), esc(loaiTen[x.loai] || x.loai || '—'), esc(x.kb ?? '—'), esc(String(x.luc || '').slice(0, 10))]);
+  const dongTaiLieu = taiLieuGan.map((x) => [esc(String(x.duongDan || x.ten).split('/').pop()), esc(loaiTen[x.loai] || x.loai || '—'), esc(x.kb ?? '—'), esc(ngayVnCua(x.luc)), esc(gioVnCua(x.luc))]);
 
   const dongNv = S.nhiemVu.slice(-15).reverse().map((r) => [esc((DOI_MAP[r.phong] || { ten: r.phong }).ten), esc(r.ten), r.tt === 'xong' ? the('✓ XONG', 'ok') : the('● ĐANG LÀM', 'dang')]);
   const dongHd = S.hoatDong.slice(0, 12).map((l) => [esc(l.gio), esc(l.ten), esc(l.noiDung)]);
@@ -1077,7 +1079,7 @@ async function dungBang(lamMoi) {
     ${khung('MẠNG IT', esc(lucIt), bang(['ĐIỂM MẠNG', 'TRẠNG THÁI', 'THIẾT BỊ', 'MÁY KHÁCH', 'CHI TIẾT'], dongMang) + chiTietOffline + chiTietCong + chiTietTbMang)}
     ${khung('CẢNH BÁO IT', canhBao.length ? `${canhBao.length} mục cần chú ý` : 'không có', bang(['NHÓM', 'CHI TIẾT'], dongCanhBao))}
     ${khung('DỊCH VỤ &amp; BẢO MẬT', '', bang(['HẠNG MỤC', 'GIÁ TRỊ'], dongDv))}
-    ${khung('TÀI LIỆU GẦN ĐÂY', `${taiLieuGan.length} mới nhất`, bang(['FILE', 'LOẠI', 'KB', 'NGÀY'], dongTaiLieu, [2, 3]))}
+    ${khung('TÀI LIỆU GẦN ĐÂY', `${taiLieuGan.length} mới nhất`, bang(['FILE', 'LOẠI', 'KB', 'NGÀY', 'GIỜ (VN)'], dongTaiLieu, [2, 3, 4]))}
     ${khung('NHIỆM VỤ ĐÃ GIAO (PHIÊN NÀY)', `${S.nhiemVu.length} việc`, bang(['AGENT', 'VIỆC', 'TRẠNG THÁI'], dongNv))}
     ${khung('HOẠT ĐỘNG GẦN NHẤT', `${S.hoatDong.length}`, bang(['GIỜ', 'AI', 'NỘI DUNG'], dongHd))}`;
   for (const k of moRong) { const d = el.querySelector(`details[data-d="${k}"]`); if (d) d.open = true; }
