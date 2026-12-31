@@ -382,7 +382,7 @@ function vePhien() {
   const kh = $('vc-phien'); if (!kh) return;
   const ttPhien = { 'dang-lam': ['⚙️ ĐANG LÀM', 'dang-lam'], 'cho-duyet': ['⏳ CHỜ BẠN DUYỆT', 'loi'], xong: ['✓ XONG LƯỢT', 'xong'], loi: ['✗ LỖI', 'loi'], nghi: ['💤 NGHỈ', 'cho'] };
   const dlHtml = (dungLuong && dungLuong.tong && dungLuong.tong.luot)
-    ? `<div class="dl-tong">HÔM NAY (${esc(dungLuong.ngay || '')}): <b>${(dungLuong.tong.luot || 0).toLocaleString('vi-VN')}</b> lượt · vào <b>${fmtTok(dungLuong.tong.vao)}</b> · ra <b>${fmtTok(dungLuong.tong.ra)}</b> · cache đọc <b>${fmtTok(dungLuong.tong.cacheDoc)}</b> · ≈ <b title="Ước tính theo bang-gia.json — gói MiniMax tính theo gói nên chỉ để tham khảo">$${(Number(dungLuong.tong.tien) || 0).toFixed(2)}</b>${hanMuc && hanMuc.ok ? ` · MiniMax còn <b>${hanMuc.phanTram5h}%</b> (5h) / <b>${hanMuc.phanTramTuan}%</b> (tuần)` : ''}</div>` : '';
+    ? `<div class="dl-tong">HÔM NAY (${esc(dungLuong.ngay || '')}): <b>${(dungLuong.tong.luot || 0).toLocaleString('vi-VN')}</b> lượt · vào <b>${fmtTok(dungLuong.tong.vao)}</b> · ra <b>${fmtTok(dungLuong.tong.ra)}</b> · cache đọc <b>${fmtTok(dungLuong.tong.cacheDoc)}</b> · ≈ <b title="Ước tính theo bang-gia.json — gói MiniMax tính theo gói nên chỉ để tham khảo">$${(Number(dungLuong.tong.tien) || 0).toFixed(2)}</b>${hanMuc && hanMuc.ok ? ` · AI còn <b>${hanMuc.phanTram5h}%</b> (5h) / <b>${hanMuc.phanTramTuan}%</b> (tuần)` : ''}</div>` : '';
   kh.innerHTML = (coServer && phien.length)
     ? `<div class="phien-hop"><h5>PHIÊN CLAUDE CODE (${phien.length})</h5>${dlHtml}${phien.map((p) => {
         const [nhan, lop] = ttPhien[p.trangThai] || ttPhien.nghi;
@@ -494,7 +494,7 @@ function veBangSoLieu() {
       if (gitInfo.sau) canhBao.push(['', `↓ ${gitInfo.sau} commit chờ kéo về`]);
       if (gitInfo.thayDoi.length) canhBao.push(['', `✎ ${gitInfo.thayDoi.length} file chưa commit`]);
     }
-    if (hanMuc && hanMuc.ok && hanMuc.phanTram5h <= 15) canhBao.push(['cam', `⚠ Hạn mức MiniMax 5h còn ${hanMuc.phanTram5h}%`]);
+    if (hanMuc && hanMuc.ok && hanMuc.phanTram5h <= 15) canhBao.push(['cam', `⚠ AI còn ${hanMuc.phanTram5h}% (5h)`]);
   } else {
     if (dem('loi')) canhBao.push(['cam', `✗ ${dem('loi')} việc lỗi`]);
     if (dem('cho')) canhBao.push(['vang', `⏳ ${dem('cho')} việc chờ làm`]);
@@ -725,10 +725,26 @@ async function taiHanMuc() {
     const j = await r.json();
     if (j && j.ok && j.hanMuc && j.hanMuc.ok) {
       hanMuc = j.hanMuc;
+      veHudHanMuc();
       if (nhacMo) vePhien();
       if (cheDo === 'bang') veBangSoLieu();
     }
   } catch {}
+}
+function tgCon(ms) {
+  const d = ms - Date.now();
+  if (!d || d <= 0) return 'sắp đặt lại';
+  const p = Math.round(d / 60000), h = Math.floor(p / 60);
+  if (p < 60) return p + ' phút';
+  return h >= 24 ? Math.floor(h / 24) + ' ngày ' + (h % 24) + 'h' : h + 'h ' + (p % 60) + 'p';
+}
+function veHudHanMuc() {
+  const el = $('hud-hanmuc'); if (!el) return;
+  if (!(hanMuc && hanMuc.ok)) { el.classList.remove('hien'); return; }
+  const lop = hanMuc.phanTram5h <= 15 ? 'cam' : hanMuc.phanTram5h <= 30 ? 'vang' : '';
+  el.className = 'hien' + (lop ? ' ' + lop : '');
+  el.innerHTML = `<span>⚡ AI còn <b>${hanMuc.phanTram5h}%</b> (5h) / <b>${hanMuc.phanTramTuan}%</b> (tuần)</span>`;
+  el.title = `Hạn mức MiniMax Token Plan · cửa sổ 5h còn ${hanMuc.phanTram5h}% (đặt lại sau ${tgCon(hanMuc.het5h)}) · tuần còn ${hanMuc.phanTramTuan}% (đặt lại sau ${tgCon(hanMuc.hetTuan)}) · cập nhật ${String(hanMuc.luc || '').slice(11, 16)} UTC`;
 }
 
 function nhanSangPhong(id, ms = 4000) {
@@ -1290,7 +1306,7 @@ setTimeout(() => { $('hong-dan').style.display = 'none'; }, 14000);
         setInterval(taiViec, 4000);
         setInterval(pollSuKien, 2500);
         taiHanMuc();
-        setInterval(taiHanMuc, 180000);
+        setInterval(taiHanMuc, 60000);
       }
     } catch {}
   }

@@ -104,10 +104,10 @@ function docDon() { try { const j = JSON.parse(fs.readFileSync(DON_FILE, 'utf8')
 function docDungLuong() {
   try { return JSON.parse(fs.readFileSync(path.join(DU_LIEU, 'dung-luong.json'), 'utf8')); } catch { return null; }
 }
-/* Hạn mức MiniMax Token Plan (ý tưởng từ các repo GitHub onWatch/AIUsage/claude-swap) — cache 2 phút */
+/* Hạn mức MiniMax Token Plan (ý tưởng từ các repo GitHub onWatch/AIUsage/claude-swap) — cache 1 phút */
 let hanMucCache = null;
 async function layHanMuc() {
-  if (hanMucCache && Date.now() - hanMucCache.lucMs < 120000) return hanMucCache.kq;
+  if (hanMucCache && Date.now() - hanMucCache.lucMs < 60000) return hanMucCache.kq;
   const key = process.env.ANTHROPIC_AUTH_TOKEN || process.env.ANTHROPIC_API_KEY;
   if (!key) return { ok: false, loi: 'server thiếu ANTHROPIC_AUTH_TOKEN' };
   let kq;

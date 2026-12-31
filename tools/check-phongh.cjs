@@ -399,6 +399,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     coLinkTep: [...document.querySelectorAll('#vc-than [data-tep], #hd-ds [data-tep]')].some((x) => x.dataset.tep.includes('tmp-tep-kiemtra.txt')),
     hanMuc: window.__phongh.hanMuc && window.__phongh.hanMuc.ok ? window.__phongh.hanMuc.phanTram5h : null,
     goiY: !!document.querySelector('#vc-than .git-hop') && document.querySelector('#vc-than .git-hop').textContent.includes('Gợi ý:'),
+    hud: document.getElementById('hud-hanmuc').classList.contains('hien'),
+    hudText: document.getElementById('hud-hanmuc').textContent.replace(/\s+/g, ' ').trim().slice(0, 50),
+    hudTitle: document.getElementById('hud-hanmuc').title.slice(0, 50),
   }));
   await page.evaluate(() => { const b = [...document.querySelectorAll('[data-tep]')].find((x) => x.dataset.tep.includes('tmp-tep-kiemtra.txt')); if (b) b.click(); });
   await sleep(900);
@@ -409,11 +412,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   }));
   await page.click('#xt-dong'); await sleep(300);
   const a22c = await page.evaluate(() => ({ dong: !document.getElementById('xem-tep').classList.contains('hien') }));
+  await page.click('#vc-dong'); await sleep(200);
+  await page.click('#nut-cd-bang'); await sleep(500);
+  const a22hud = await page.evaluate(() => ({ hudAnBang: getComputedStyle(document.getElementById('hud-hanmuc')).display === 'none' }));
+  await page.click('#nut-cd-bang'); await sleep(300);
   const rNgoai = await fetch('http://localhost:' + PORT + '/phongh-office/api/tep?duong=' + encodeURIComponent('C:\\Windows\\win.ini'));
   const rHm = await fetch('http://localhost:' + PORT + '/phongh-office/api/han-muc').then((r) => r.json());
   const a22d = { ngoaiGoc: rNgoai.status, hanMucApi: rHm.ok && rHm.hanMuc && rHm.hanMuc.ok ? rHm.hanMuc.phanTram5h : null };
   try { fs.unlinkSync(fTep); } catch {}
-  console.log('22) xem tep + han muc + goi y git ->', JSON.stringify({ ...a22, ...a22b, ...a22c, ...a22d }));
+  console.log('22) xem tep + han muc + goi y git ->', JSON.stringify({ ...a22, ...a22b, ...a22c, ...a22d, ...a22hud }));
 
   console.log('\n== loi console (' + loi.length + ') ==');
   loi.slice(0, 15).forEach((l) => console.log('  ' + l));

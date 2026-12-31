@@ -172,6 +172,14 @@ body.che-do-bang #canh-3d,body.che-do-bang #bang-phong-ban,body.che-do-bang #tha
 #xt-dong:hover{border-color:var(--hong);color:var(--hong)}
 .tep-mo{display:inline-block;max-width:100%;background:none;border:0;padding:0;font:inherit;color:var(--cy);text-decoration:underline;text-decoration-style:dotted;cursor:pointer;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 .tep-mo:hover{color:#fff}
+/* ---- hạn mức MiniMax gọn trên mô hình 3D ---- */
+#hud-hanmuc{position:fixed;right:14px;top:62px;z-index:12;display:none;align-items:center;gap:9px;padding:5px 10px;border-radius:10px;border:1px solid var(--vien);background:rgba(12,14,26,.78);backdrop-filter:blur(4px);font-size:11px;color:var(--chu-mo);white-space:nowrap}
+#hud-hanmuc.hien{display:flex}
+#hud-hanmuc b{color:var(--chu);font-family:var(--mono)}
+#hud-hanmuc.vang b{color:var(--vang)} #hud-hanmuc.vang{border-color:var(--vang);color:var(--vang)}
+#hud-hanmuc.cam b{color:var(--hong)} #hud-hanmuc.cam{border-color:var(--hong);color:#ffb3c0;background:rgba(120,20,40,.45)}
+body.che-do-bang #hud-hanmuc{display:none}
+@media(max-width:960px){#hud-hanmuc{top:auto;bottom:88px;right:8px}}
 #gv-wrap select{background:rgba(24,27,46,.9);color:var(--chu);border:1px solid var(--vien);border-radius:8px;padding:6px 5px;font:inherit;font-size:11.5px;max-width:190px}
 #gv-wrap select#gv-agent{max-width:170px}
 #gv-noi-dung{flex:1;min-width:120px;background:none;border:0;outline:0;color:var(--chu);font:inherit;font-size:13.5px;padding:6px 4px}
@@ -407,6 +415,7 @@ body.che-do-bang #canh-3d,body.che-do-bang #bang-phong-ban,body.che-do-bang #tha
 </head>
 <body>
 <div id="canh-3d"></div>
+<div id="hud-hanmuc" title=""></div>
 <main id="bang-so-lieu">
   <div id="bsl-dau">
     <div class="bsl-tieude">BẢNG SỐ LIỆU VĂN PHÒNG PHONGH · <span id="bsl-gio"></span><span id="bsl-trangthai"></span></div>
