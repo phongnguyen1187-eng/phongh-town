@@ -104,6 +104,25 @@ function docDon() { try { const j = JSON.parse(fs.readFileSync(DON_FILE, 'utf8')
 function docDungLuong() {
   try { return JSON.parse(fs.readFileSync(path.join(DU_LIEU, 'dung-luong.json'), 'utf8')); } catch { return null; }
 }
+/* Hạn mức MiniMax Token Plan (ý tưởng từ các repo GitHub onWatch/AIUsage/claude-swap) — cache 2 phút */
+let hanMucCache = null;
+async function layHanMuc() {
+  if (hanMucCache && Date.now() - hanMucCache.lucMs < 120000) return hanMucCache.kq;
+  const key = process.env.ANTHROPIC_AUTH_TOKEN || process.env.ANTHROPIC_API_KEY;
+  if (!key) return { ok: false, loi: 'server thiếu ANTHROPIC_AUTH_TOKEN' };
+  let kq;
+  try {
+    const r = await fetch('https://api.minimax.io/v1/token_plan/remains', { headers: { Authorization: 'Bearer ' + key }, signal: AbortSignal.timeout(8000) });
+    const j = await r.json().catch(() => null);
+    const ds = j && Array.isArray(j.model_remains) ? j.model_remains : [];
+    const m = ds.find((x) => x.model_name === 'general') || ds[0];
+    kq = (r.ok && m)
+      ? { ok: true, phanTram5h: Number(m.current_interval_remaining_percent), het5h: Number(m.end_time), phanTramTuan: Number(m.current_weekly_remaining_percent), hetTuan: Number(m.weekly_end_time), luc: new Date().toISOString() }
+      : { ok: false, loi: 'API hạn mức lỗi HTTP ' + r.status };
+  } catch (e) { kq = { ok: false, loi: String(e.message || e).slice(0, 120) }; }
+  hanMucCache = { lucMs: Date.now(), kq };
+  return kq;
+}
 // phiên Claude Code đang chạy: lấy sự kiện mới nhất của mỗi session_id (hook ghi kèm phien/cwd/model)
 function tinhPhien(ds, dl) {
   const map = new Map();
@@ -167,7 +186,7 @@ function khoiPhucTuTrangThai() {
 const chayGit = promisify(execFile);
 async function git(args) {
   // async để git mạng (pull/push) không chặn server HTTP
-  const { stdout } = await chayGit('git', args, { cwd: ROOT, encoding: 'utf8', timeout: 90000, maxBuffer: 16 * 1024 * 1024 });
+  const { stdout } = await chayGit('git', args, { cwd: ROOT, encoding: 'utf8', timeout: 90000, maxBuffer: 16 * 1024 * 1024, windowsHide: true });
   return String(stdout || '').trim();
 }
 async function dongBoGitHub(lyDo = 'tu-dong') {
@@ -388,6 +407,23 @@ async function xuLyApi(req, res, duong, u) {
     } catch (e) {
       return traJson(res, 200, { ok: false, loi: String(e.message || e).slice(0, 160) });
     }
+  }
+
+  if (duong === '/phongh-office/api/han-muc' && req.method === 'GET') {
+    return traJson(res, 200, { ok: true, hanMuc: await layHanMuc() });
+  }
+
+  if (duong === '/phongh-office/api/tep' && req.method === 'GET') {
+    const ip = String(req.socket.remoteAddress || '');
+    if (!/^(::1|::ffff:127\.0\.0\.1|127\.0\.0\.1)$/.test(ip)) return traJson(res, 403, { ok: false, loi: 'xem tệp chỉ cho phép từ máy này (localhost)' });
+    const goc = path.resolve(ROOT, '..', '..'); // D:\MCP GOOGLE
+    const p = path.resolve(String(u.searchParams.get('duong') || ''));
+    if (!p.toLowerCase().startsWith(goc.toLowerCase() + path.sep)) return traJson(res, 403, { ok: false, loi: 'chỉ xem được tệp trong ' + goc });
+    let st; try { st = fs.statSync(p); } catch { return traJson(res, 404, { ok: false, loi: 'không có tệp' }); }
+    if (!st.isFile()) return traJson(res, 400, { ok: false, loi: 'không phải tệp' });
+    if (st.size > 300 * 1024) return traJson(res, 400, { ok: false, loi: 'tệp lớn hơn 300KB' });
+    try { return traJson(res, 200, { ok: true, duong: p, ten: path.basename(p), noiDung: fs.readFileSync(p, 'utf8') }); }
+    catch (e) { return traJson(res, 500, { ok: false, loi: 'không đọc được: ' + e.message }); }
   }
 
   if (duong === '/phongh-office/api/thue' && req.method === 'GET') {

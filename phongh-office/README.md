@@ -43,6 +43,13 @@ Văn phòng 3D mới của PhongH Town, dựng theo repo GitHub **msitarzewski/a
 - **🧮 Bảng số liệu / 🧊 Mô hình 3D**: nút trên thanh trên (hoặc phím `B`) chuyển giữa mô hình 3D và bảng số liệu thuần (ẩn canvas, bảng phòng ban trái, thanh giao việc). Bảng gồm: 12 ô KPI (phòng ban, agent, việc chờ/đang làm/xong/lỗi, đã thu, chờ thu, số đơn, agent đã thuê, token hôm nay, ≈ chi phí) + 6 bảng: Phòng ban (18 dòng), Việc, Đơn hàng & doanh thu, Phiên Claude Code, Hoạt động gần đây, Kho mã git. Tự cập nhật khi dữ liệu đổi; chạy cả trên GitHub Pages (chỉ xem); nhớ lựa chọn trong `localStorage` (`phongh-che-do`).
 - **Bảng số liệu bản tối ưu** (theo ý tưởng dashboard của `ilfpns/SaturnLoft` + `paulrobello/claude-office` trên GitHub): dải **Cần chú ý** trên đầu (phiên chờ duyệt, việc lỗi, việc chờ, đơn chưa thu, commit chưa đẩy / chờ kéo, file chưa commit); ô **tìm kiếm** lọc mọi bảng cùng lúc (giữ nguyên ô nhập khi dữ liệu tự cập nhật); **bấm tiêu đề cột để sắp xếp** ▲▼ (27 cột sắp xếp được); **dòng tổng** ở chân bảng Phòng ban và Đơn hàng (tfoot dính đáy); tiêu đề cột **dính trên** khi cuộn bảng (mỗi bảng cuộn riêng cao tối đa 440px); nút **CSV ⤓** từng bảng (UTF-8 BOM, mở thẳng Excel — việc, đơn, phòng ban, phiên, hoạt động); nút **↻ Tải lại**; hàng kẻ sọc; số việc chờ/đang làm > 0 tô vàng. Bảng chỉ vẽ lại khi nội dung đổi và giữ vị trí cuộn.
 
+## Cập nhật 28–31/12/2026
+
+- **Điều hành · Kanban · Quy trình · Kho 19 · Tổng quan · giao diện mobile** (`dieu-hanh.js`, `quy-trinh.js`, `kho19.js`, `tong-quan.js`, `nut-bao-cao.js`, `canh.js` + CSS riêng): trong 📋 Việc có nút **▥ Kanban**, **Điều hành**, **Quy trình**, ô tìm việc không dấu + lọc theo phòng ban, nút "Soạn bàn giao" ở việc đã xong; bảng số liệu có nút **Điều hành** (tổng quan theo phòng/agent); thanh trên gọn cho màn hình nhỏ (`☰ Phòng ban`).
+- **Xem tệp agent đang làm** (ý tưởng `eliautobot/my-virtual-office` 0.24 — "see, open and edit the files your agents work on"): đường dẫn tệp trong Hoạt động / Phiên Claude Code / Bảng số liệu thành link — bấm mở hộp xem nội dung. API `GET /phongh-office/api/tep?duong=…`: chỉ nhận từ localhost, chỉ tệp trong `D:\MCP GOOGLE`, tệp thường ≤ 300KB.
+- **Hạn mức MiniMax Token Plan** (ý tưởng `onllm-dev/onWatch`, `sylearn/AIUsage`, `realiti4/claude-swap`): `GET /phongh-office/api/han-muc` (cache 2 phút) gọi `api.minimax.io/v1/token_plan/remains` → hiện **% còn lại 5h / tuần** cạnh token hôm nay, thêm 2 ô KPI **HẠN MỨC 5H / TUẦN** trên bảng số liệu, cảnh báo đỏ khi 5h còn ≤ 15%.
+- **Gợi ý git** (ý tưởng "Git board recommends the next action" của SaturnLoft): khối KHO MÃ và bảng số liệu có dòng **Gợi ý:** — có commit chưa đẩy → bấm ☁ Đồng bộ / push; có commit chờ kéo; còn file chưa commit; hoặc kho mã sạch.
+
 ## 💼 Kiếm tiền: tab DỊCH VỤ + ĐƠN HÀNG (26/12/2026)
 
 Dựng từ nghiên cứu thị trường (xem [`NGHIEN-CUU.md`](NGHIEN-CUU.md)). Nút **💼 Dịch vụ** trên thanh trên mở bảng gồm:
@@ -101,6 +108,8 @@ Trên **GitHub Pages không có server** → xem được danh mục/3D/tìm ki�
 | `POST /phongh-office/api/dong-bo` | đồng bộ ngay (pull → ghi `du-lieu-trang-thai.json` → commit + push) |
 | `POST /phongh-office/api/chat` | hỏi agent `{ slug, tinNhan, lichSu? }` → gọi API thật (chỉ localhost), trả `{ traLoi, model }` |
 | `GET /phongh-office/api/git` | trạng thái kho mã: nhánh, file thay đổi, commit gần nhất, link GitHub |
+| `GET /phongh-office/api/han-muc` | % hạn mức MiniMax còn lại (cửa sổ 5h + tuần, cache 2 phút) |
+| `GET /phongh-office/api/tep?duong=…` | đọc nội dung 1 tệp trong `D:\MCP GOOGLE` (chỉ localhost, ≤ 300KB) |
 
 Thư mục `phongh-office/du-lieu/` (việc, sự kiện, cache .md, `dong-bo.json`) nằm trong `.gitignore`. File `du-lieu-trang-thai.json` thì **nằm trong repo** (để Pages đọc được).
 

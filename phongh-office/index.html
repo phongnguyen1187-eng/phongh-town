@@ -165,6 +165,13 @@ body.che-do-bang #canh-3d,body.che-do-bang #bang-phong-ban,body.che-do-bang #tha
 .bsl-bang th.sx{cursor:pointer;user-select:none}
 .bsl-bang th.sx:hover{color:var(--cy)}
 .bsl-bang tfoot td{border-top:1px solid var(--vien);background:rgba(18,21,38,.92);font-weight:600;color:var(--chu);position:sticky;bottom:0}
+/* ---- xem tệp agent đang làm + link tệp trong hoạt động ---- */
+#xem-tep{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,5,12,.72);backdrop-filter:blur(3px)}
+#xem-tep.hien{display:flex}
+#xt-dong{padding:6px 12px;border-radius:8px;border:1px solid var(--vien);background:rgba(18,21,38,.85);font-size:12px;color:var(--chu);flex:none}
+#xt-dong:hover{border-color:var(--hong);color:var(--hong)}
+.tep-mo{display:inline-block;max-width:100%;background:none;border:0;padding:0;font:inherit;color:var(--cy);text-decoration:underline;text-decoration-style:dotted;cursor:pointer;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.tep-mo:hover{color:#fff}
 #gv-wrap select{background:rgba(24,27,46,.9);color:var(--chu);border:1px solid var(--vien);border-radius:8px;padding:6px 5px;font:inherit;font-size:11.5px;max-width:190px}
 #gv-wrap select#gv-agent{max-width:170px}
 #gv-noi-dung{flex:1;min-width:120px;background:none;border:0;outline:0;color:var(--chu);font:inherit;font-size:13.5px;padding:6px 4px}
@@ -280,19 +287,137 @@ body.che-do-bang #canh-3d,body.che-do-bang #bang-phong-ban,body.che-do-bang #tha
   border:1px solid var(--vien);border-radius:10px;background:rgba(8,10,20,.8);padding:12px 14px;max-height:46vh;overflow:auto}
 .trong{color:var(--chu-mo);font-size:12.5px;padding:10px 0}
 #loi{position:fixed;left:12px;bottom:16px;z-index:30;max-width:46vw;font-family:var(--mono);font-size:11px;color:#ff8a8a;white-space:pre-wrap}
+
+#nut-phong{display:none}
+#thanh-duoi{left:calc(50% + 138px)}
+@media(max-width:1440px){
+  #thanh-tren .pill{display:none}
+  .nut-nhom{overflow-x:auto;scrollbar-width:thin}
+  .nut-nhom button{flex:none;white-space:nowrap}
+  .brand,.thong-so{flex:none}
+}
+@media(max-width:1240px){
+  .thong-so{display:none}
+  .nut-nhom{margin-left:auto}
+}
+@media(max-width:960px){
+  #thanh-tren{padding:0 8px;gap:6px;background:#090a16}
+  .brand{display:none}
+  .nut-nhom{width:100%;padding:3px 0}
+  .nut-nhom button{min-height:36px}
+  body:not(.che-do-bang) #nut-phong{display:block}
+  #nut-cd-bang{order:-1}
+  #nut-phong{order:-2}
+  #bang-phong-ban{display:none;bottom:10px;z-index:30;background:#101224}
+  #bang-phong-ban.mo{display:flex}
+  #thanh-duoi{left:50%;width:calc(100% - 20px)}
+  #hong-dan{display:none}
+  #bang-so-lieu{padding:10px}
+}
+@media(max-width:660px){
+  #gv-wrap{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1fr) 40px}
+  #gv-wrap select,#gv-wrap select#gv-agent{width:100%;max-width:none;min-width:0;height:36px}
+  #gv-agent{grid-column:3/5}
+  #gv-noi-dung{grid-column:1/4;width:100%;min-width:0;font-size:16px}
+  .agent-luoi{grid-template-columns:1fr}
+  #mau-viec{max-height:30vh;overflow:auto}
+}
+
+.vc-che-do{display:flex;gap:8px;padding:10px 16px;flex-wrap:wrap;border-bottom:1px solid var(--vien)}
+.vc-che-do>*{background:#14182b;color:var(--chu);border:1px solid #353c5b;border-radius:8px;padding:8px;min-width:0}
+#vc-tim{flex:1 1 180px}
+#vc-pb{max-width:100%}
+#vc-kanban[aria-pressed=true]{color:var(--cy);border-color:var(--cy)}
+#viec.kanban .da-hop{width:min(1440px,96vw)}
+.kanban #vc-than{display:flex;flex-direction:column}
+.kanban #vc-ds{order:-1}
+#vc-than>div{min-width:0;flex:none;overflow-wrap:anywhere}
+#vc-than .phien-dong,#vc-than .git-hop h5,#vc-than .vc-dau{flex-wrap:wrap}
+#vc-than .phien-dong>*{max-width:100%}
+#vc-than #vc-hd,#vc-than #vc-phien,#vc-than #vc-git{overflow-x:auto}
+.vc-cot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.vc-cot section{background:#101326;padding:8px;border-radius:10px;border-top:3px solid var(--cot);overflow-wrap:anywhere}
+.vc-cot h4{margin:5px 2px 12px;color:var(--cot);font-size:12px}
+.vc-cot .vc-dau{flex-wrap:wrap}
+.vc-cot .trang-tt{display:none}
+.vc-cot .vc-kq{max-height:140px;overflow:auto}
+@media(max-width:1100px){.vc-cot{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){
+  .vc-cot{grid-template-columns:1fr}
+  #viec .da-dau{flex-wrap:wrap;gap:5px;padding:8px}
+  #viec .da-dau>div{width:100%}
+  #viec .da-hop{height:calc(100dvh - 68px);margin-top:54px}
+  #viec .da-than{padding:8px}
+}
+#dh-toggle,#dh button,.vc-chuyen select{background:#161d34;border:1px solid #354567;color:var(--chu);padding:7px 10px;border-radius:8px;font:inherit}
+#dh-toggle,#dh button:hover{color:var(--cy);border-color:var(--cy)}
+#dh{font-size:13px;line-height:1.5}
+#dh article{background:#0d1122;border:1px solid var(--vien);padding:16px;border-radius:14px;min-width:0;margin-bottom:14px}
+#dh h3{margin:0 0 6px;font-size:16px}
+#dh p,#dh small{color:#a6b2d0;margin:0 0 12px}
+.dh-pair,.dh-grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.dh-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}
+.dh-room{background:#161d34;border-radius:10px;padding:12px;overflow-wrap:anywhere}
+#dh .dh-room button{padding:3px 0;border:none;text-align:left;font-weight:600}
+#dh .dh-room div button{font-weight:400;font-size:12px;color:var(--cy)}
+.dh-bar{height:5px;background:#303955;margin:9px 0;border-radius:6px}
+.dh-bar i{display:block;height:100%;background:linear-gradient(90deg,#8468ff,#35e0ff);border-radius:6px}
+.dh-scroll{max-height:220px;overflow:auto}
+#dh .dh-row{display:flex;justify-content:space-between;text-align:left;align-items:center;width:100%;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere;margin:4px 0;padding:8px}
+#dh strong,#dh b{color:var(--cy)}
+#dh strong{display:block}
+#dh .dh-row small{margin:0}
+.vc-chuyen{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.vc-chuyen select{max-width:100%;min-width:0}
+@media(max-width:760px){.dh-pair{grid-template-columns:1fr}.bsl-dk{flex-wrap:wrap;max-width:100%}}
+
+#vc-dh[aria-pressed=true]{color:var(--cy);border-color:var(--cy)}
+#viec.dieu-hanh #vc-than>:not(#vc-ds){display:none}
+.dh{font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.dh-grid,.dh-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:8px;align-items:start}
+.dh-metrics{grid-template-columns:repeat(4,1fr)}
+.dh button,.dh details{background:#131a30;border:1px solid #303b59;padding:10px;border-radius:10px;color:var(--chu);text-align:left}
+.dh details{background:linear-gradient(rgba(24,194,229,var(--heat)),rgba(24,194,229,var(--heat))),#11162b}
+.dh button:hover,.dh summary:hover{color:var(--cy)}
+.dh summary{cursor:pointer;font-weight:600}
+.dh strong{display:block;font:700 22px var(--mono);color:var(--cy)}
+.dh details b{color:#ff9cbb}
+.dh h3{margin:20px 0 8px;font-size:15px}
+.dh small,.dh-note{color:#abb8da;font-size:12px;font-weight:400}
+.dh-note{margin:6px 0 10px}
+.dh small{display:block}
+.dh-list{overflow:auto;max-height:300px}
+.dh table{width:100%;border-collapse:collapse;text-align:right}
+.dh th,.dh td,.dh-member{padding:6px;border-bottom:1px solid #29314c}
+.dh th{position:sticky;top:0;background:#19223c;white-space:nowrap}
+.dh tr>:first-child{text-align:left;min-width:110px}
+.dh td:nth-child(2){color:var(--xanh)}
+.dh article{padding:6px 12px;border-left:2px solid #4774af;margin-bottom:4px;background:#101629}
+.dh details button{margin:8px 0;color:var(--cy)}
+@media(max-width:640px){
+ .dh-metrics{grid-template-columns:1fr 1fr}
+ #viec .vc-che-do{padding:6px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #viec .da-dau{flex-wrap:wrap;padding:8px;gap:5px}
+ #viec .da-dau>div{width:100%}
+ #viec .da-ten{font-size:14px}
+}
 </style>
+<link rel="stylesheet" href="./kho19.css">
+<link rel="stylesheet" href="./quy-trinh.css">
 </head>
 <body>
 <div id="canh-3d"></div>
 <main id="bang-so-lieu">
   <div id="bsl-dau">
     <div class="bsl-tieude">BẢNG SỐ LIỆU VĂN PHÒNG PHONGH · <span id="bsl-gio"></span><span id="bsl-trangthai"></span></div>
+    <button id="dh-toggle">Điều hành</button>
     <div class="bsl-dk">
       <input id="bsl-tim" placeholder="Tìm phòng ban, mã việc, khách hàng, agent…" autocomplete="off">
       <button id="bsl-tai" title="Tải lại số liệu">↻ Tải lại</button>
     </div>
   </div>
   <div id="bsl-canhbao"></div>
+  <div id="dh" hidden></div>
   <div id="bsl-than"></div>
 </main>
 
@@ -309,6 +434,7 @@ body.che-do-bang #canh-3d,body.che-do-bang #bang-phong-ban,body.che-do-bang #tha
     <div class="o"><b id="ts-thu">0 đ</b><span>ĐÃ THU</span></div>
   </div>
   <div class="nut-nhom">
+    <button id="nut-phong" aria-controls="bang-phong-ban" aria-expanded="false">☰ Phòng ban</button>
     <button id="cb-duyet" title="Claude Code đang chờ bạn duyệt — bấm để xem">⏳ Chờ bạn duyệt</button>
     <button id="nut-dichvu">💼 Dịch vụ</button>
     <button id="nut-viec">📋 Việc <span id="nv-dem" class="nho-dem an">0</span></button>
@@ -353,12 +479,28 @@ body.che-do-bang #canh-3d,body.che-do-bang #bang-phong-ban,body.che-do-bang #tha
   </div>
 </section>
 
+<dialog id="qt" aria-labelledby="qt-title">
+  <header><strong id="qt-title">Phối hợp nhiều phòng ban</strong><button id="qt-close">Đóng</button></header>
+  <select id="qt-type" aria-label="Chọn quy trình"></select>
+  <textarea id="qt-goal" maxlength="600" rows="2" aria-label="Mục tiêu" placeholder="Mục tiêu, phạm vi và đầu ra cần bàn giao…"></textarea>
+  <div id="qt-preview" class="qt-route"></div>
+  <button id="qt-start">Soạn bước 1 trên mô hình 3D →</button>
+  <p><small>Kiểm tra bản nháp rồi bấm ➤ để giao. Giữ mã [PH:…] ở đầu. Sau khi giao, sao chép lệnh sang Claude Code để thực hiện. Khi việc hoàn thành, quay lại đây để bàn giao bước tiếp theo.</small></p>
+  <strong>Tiến độ theo hàng đợi</strong><div id="qt-history"></div>
+</dialog>
 <section id="viec">
   <div class="da-hop">
     <div class="da-dau">
       <div><div class="da-nhan">HÀNG ĐỢI VIỆC</div><div class="da-ten">Việc đã giao cho đội agent</div><div class="da-phu" id="vc-phu">…</div></div>
       <button id="vc-xuat" title="Tải báo cáo Markdown: việc, đơn hàng, doanh thu, token">📥 Xuất báo cáo</button>
       <button id="vc-dong">✕ Đóng</button>
+    </div>
+    <div class="vc-che-do">
+      <button id="vc-flow">Quy trình</button>
+      <button id="vc-dh" aria-pressed="false">Điều hành</button>
+      <button id="vc-kanban" aria-pressed="false">▥ Kanban</button>
+      <input type="search" id="vc-tim" aria-label="Tìm việc" placeholder="Tìm mã việc, nội dung, agent…">
+      <select id="vc-pb" aria-label="Lọc phòng ban"><option value="">Tất cả phòng ban</option></select>
     </div>
     <div class="da-than" id="vc-than"></div>
   </div>
@@ -371,6 +513,16 @@ body.che-do-bang #canh-3d,body.che-do-bang #bang-phong-ban,body.che-do-bang #tha
       <button id="dv-dong">✕ Đóng</button>
     </div>
     <div class="da-than" id="dv-than"></div>
+  </div>
+</section>
+
+<section id="xem-tep">
+  <div class="da-hop rong">
+    <div class="da-dau">
+      <div><div class="da-nhan">TỆP AGENT ĐANG LÀM</div><div class="da-ten" id="xt-ten">…</div><div class="da-phu" id="xt-duong">…</div></div>
+      <button id="xt-dong">✕ Đóng</button>
+    </div>
+    <div class="da-than" id="xt-than"></div>
   </div>
 </section>
 

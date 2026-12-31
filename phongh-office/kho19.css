@@ -1,0 +1,29 @@
+#kho-mo{position:fixed;right:16px;top:66px;z-index:21;background:#092537;color:#7beaff;border:1px solid #3999bd;padding:10px 15px;border-radius:10px;font-weight:650;box-shadow:0 5px 20px #0005}
+.che-do-bang #kho-mo{display:none}
+#kho{margin:auto;width:min(1150px,96vw);max-height:94dvh;background:#0c1425;color:#eef5ff;border:1px solid #385775;border-radius:16px;padding:16px;font:14px/1.5 system-ui;overflow:auto}
+#kho::backdrop{background:#030916d9}
+#kho header,#kho .kho-filter,#kho .kho-hint{display:flex;align-items:center;gap:8px}
+#kho header>div{margin-right:auto}
+#kho-title{font-size:18px}
+#kho small,#kho-luc,.kho-hint{color:#a7bdd5;font-size:12px}
+#kho button,#kho select,#kho input{border-radius:8px;border:1px solid #334d6b;color:#deebff;background:#15243b;padding:8px;font:inherit;min-width:0}
+#kho header button{flex:none}
+#kho button:hover,#kho button[aria-pressed=true]{border-color:#5bdcff;background:#173755}
+#kho-body{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;margin-top:14px}
+#kho-body section{min-width:0}
+#kho-kpi{color:#6fe0ff;margin-bottom:8px}
+#kho-map{height:clamp(290px,55vh,560px);border-radius:10px;overflow:hidden;cursor:grab}
+#kho-map canvas{display:block}
+#kho-info{background:#13253a;padding:12px;border-radius:10px;overflow-wrap:anywhere}
+#kho-tim{flex:1}
+#kho-list{max-height:44vh;overflow:auto}
+#kho-list button{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;text-align:left;margin-bottom:5px;overflow-wrap:anywhere}
+#kho .kho-filter,#kho .kho-hint{margin:8px 0}
+@media(max-width:780px){
+ #kho{padding:10px}
+ #kho-body{grid-template-columns:100%;gap:8px}
+ #kho-map{height:clamp(245px,36vh,340px)}
+ #kho-title{font-size:15px}
+ #kho-mo{top:62px;right:8px;padding:7px 10px}
+ #kho-info{font-size:13px}
+}

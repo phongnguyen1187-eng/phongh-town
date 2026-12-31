@@ -20,6 +20,12 @@ export async function khoiTaoCanh() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.2;
   renderer.shadowMap.enabled = true;
+  // Chỉ nội thất và kiến trúc cố định đổ bóng.
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
+  renderer.domElement.addEventListener('webglcontextrestored', () => {
+    renderer.shadowMap.needsUpdate = true;
+  });
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   document.getElementById('canh-3d').appendChild(renderer.domElement);
 
@@ -127,6 +133,7 @@ export async function khoiTaoCanh() {
   }
 
   /* ---------- đặt mô hình Kenney: chuẩn hoá kích thước, tô màu gỗ óc chó + đồng + vải màu phòng ban ---------- */
+  const nhomNoiThat = new Map();
   function datMau(ten, x, z, opt = {}) {
     const { rong, cao, xoay = 0, y = 0.09, p, tint, bong = true } = opt;
     const goc = mauModel[ten];
@@ -140,12 +147,18 @@ export async function khoiTaoCanh() {
     };
     o.traverse((c) => {
       if (!c.isMesh) return;
+      const maVatLieu = c.material.uuid;
       c.material = c.material.clone();
       const tenM = (c.material.name || '').toLowerCase();
       const k = Object.keys(bang).find((t) => tenM === t || tenM.includes(t));
       if (k !== undefined) c.material.color.setHex(bang[k]);
       if (tenM === 'lamp') { c.material.emissive = new THREE.Color(0xffd9a0); c.material.emissiveIntensity = 1.4; }
       c.castShadow = bong && CO_BONG.includes(ten);
+      if (!c.material.transparent && !c.isSkinnedMesh && !c.morphTargetInfluences) {
+        const key = [c.geometry.uuid, maVatLieu, c.material.color.getHex(), c.castShadow].join('/');
+        if (!nhomNoiThat.has(key)) nhomNoiThat.set(key, []);
+        nhomNoiThat.get(key).push(c);
+      }
       c.receiveShadow = true;
     });
     const box1 = new THREE.Box3().setFromObject(o);
@@ -328,6 +341,23 @@ export async function khoiTaoCanh() {
 
   /* ---------- nhân vật: trưởng phòng mỗi phòng ban ---------- */
   const tex = new THREE.TextureLoader();
+  // Chốt vị trí sau khi bố trí xong phòng. Giữ riêng vật liệu khác màu và khác chế độ bóng.
+  g.updateWorldMatrix(true, true);
+  const veCucBo = g.matrixWorld.clone().invert();
+  for (const ds of nhomNoiThat.values()) {
+    if (ds.length < 2 || ds.some(m => m.matrixWorld.determinant() <= 0 || m.children.length)) continue;
+    const mau = ds[0];
+    const lo = new THREE.InstancedMesh(mau.geometry, mau.material, ds.length);
+    lo.castShadow = mau.castShadow;
+    lo.receiveShadow = true;
+    ds.forEach((m, i) => {
+      lo.setMatrixAt(i, new THREE.Matrix4().multiplyMatrices(veCucBo, m.matrixWorld));
+      m.removeFromParent();
+    });
+    g.add(lo);
+  }
+  nhomNoiThat.clear();
+
   const nhan = {};
   function taoNhan(a) {
     const c = document.createElement('canvas'); let x = c.getContext('2d');
@@ -436,7 +466,7 @@ export async function khoiTaoCanh() {
   });
 
   const mauTrang = new THREE.Color(0xffffff);
-  function capNhat(dt, t, now) {
+  function capNhat(dt, t, now, hienCanh = true) {
     for (const a of Object.values(nhan)) {
       if (a.duong.length) {
         const d = a.duong[0];
@@ -472,7 +502,7 @@ export async function khoiTaoCanh() {
       if (Math.abs(tam.x - controls.target.x) + Math.abs(tam.z - controls.target.z) < 0.03 && Math.abs(camDich.zoom - cam.zoom) < 0.01) camDich = null;
     }
     controls.update();
-    renderer.render(scene, cam);
+    if (hienCanh) renderer.render(scene, cam);
   }
 
   return {

@@ -390,6 +390,31 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await page.click('#nut-cd-bang'); await sleep(400);
   console.log('21) bang so lieu toi uu ->', JSON.stringify({ ...a21, ...a21b, ...a21c, ...a21d, ...a21e }));
 
+  // 22) xem tep agent dang lam + han muc MiniMax + goi y git
+  const fTep = path.join(OUT, 'tmp-tep-kiemtra.txt');
+  fs.writeFileSync(fTep, 'noi dung tep kiem tra PhongH\n', 'utf8');
+  execFileSync(process.execPath, [HOOK], { input: JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Write', tool_input: { file_path: fTep }, agent_type: 'design-ui-designer' }) });
+  await page.click('#nut-viec'); await sleep(4500);
+  const a22 = await page.evaluate(() => ({
+    coLinkTep: [...document.querySelectorAll('#vc-than [data-tep], #hd-ds [data-tep]')].some((x) => x.dataset.tep.includes('tmp-tep-kiemtra.txt')),
+    hanMuc: window.__phongh.hanMuc && window.__phongh.hanMuc.ok ? window.__phongh.hanMuc.phanTram5h : null,
+    goiY: !!document.querySelector('#vc-than .git-hop') && document.querySelector('#vc-than .git-hop').textContent.includes('Gợi ý:'),
+  }));
+  await page.evaluate(() => { const b = [...document.querySelectorAll('[data-tep]')].find((x) => x.dataset.tep.includes('tmp-tep-kiemtra.txt')); if (b) b.click(); });
+  await sleep(900);
+  const a22b = await page.evaluate(() => ({
+    mo: document.getElementById('xem-tep').classList.contains('hien'),
+    ten: document.getElementById('xt-ten').textContent,
+    noiDung: (document.getElementById('xt-than').textContent || '').slice(0, 40),
+  }));
+  await page.click('#xt-dong'); await sleep(300);
+  const a22c = await page.evaluate(() => ({ dong: !document.getElementById('xem-tep').classList.contains('hien') }));
+  const rNgoai = await fetch('http://localhost:' + PORT + '/phongh-office/api/tep?duong=' + encodeURIComponent('C:\\Windows\\win.ini'));
+  const rHm = await fetch('http://localhost:' + PORT + '/phongh-office/api/han-muc').then((r) => r.json());
+  const a22d = { ngoaiGoc: rNgoai.status, hanMucApi: rHm.ok && rHm.hanMuc && rHm.hanMuc.ok ? rHm.hanMuc.phanTram5h : null };
+  try { fs.unlinkSync(fTep); } catch {}
+  console.log('22) xem tep + han muc + goi y git ->', JSON.stringify({ ...a22, ...a22b, ...a22c, ...a22d }));
+
   console.log('\n== loi console (' + loi.length + ') ==');
   loi.slice(0, 15).forEach((l) => console.log('  ' + l));
   await browser.close();
