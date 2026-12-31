@@ -1,81 +1,11 @@
 {
- "capNhat": "2026-12-31T03:25:21.159Z",
- "viec": [
-  {
-   "id": "V20261231-db4c",
-   "luc": "2026-12-31T03:25:07.072Z",
-   "phongBan": "design",
-   "phongBanTen": "Thiết kế",
-   "agent": null,
-   "agentTen": null,
-   "noiDung": "GÓI: Landing page bán hàng\nDựng trang giới thiệu 1 sản phẩm/dịch vụ để thu khách (Zalo/điện thoại), có kiểm tra trên điện thoại.\nBƯỚC:\n1. UX Architect + UI Designer: wireframe, bố cục, màu/font theo thương hiệu khách (1 trang, 1 mục tiêu duy nhất).\n2. Frontend Developer: dựng HTML/CSS/JS responsive (mobile trước), form để lại thông tin / nút Zalo-điện thoại.\n3. Growth Hacker + SEO Specialist: tiêu đề, lời chào, nút kêu gọi, thẻ meta, tốc độ tải.\n4. Evidence Collector + Performance Benchmarker: chụp ảnh mobile/desktop, kiểm 0 lỗi console, ghi điểm tải.\nĐẦU RA: landing/index.html + assets/ · design/wireframe.md · marketing/noi-dung-landing.md · reports/kiem-tra-landing.md\nTIÊU CHÍ NGHIỆM THU: Mở được trên điện thoại, nút liên hệ hoạt động, 0 lỗi console, có ảnh chụp kiểm chứng và điểm tải.\nSubagent gợi ý (slug): design-ux-architect, design-ui-designer, engineering-frontend-developer, marketing-growth-hacker, marketing-seo-specialist, testing-evidence-collector, testing-performance-benchmarker",
-   "trangThai": "cho",
-   "ketQua": ""
-  },
-  {
-   "id": "V20261231-1401",
-   "luc": "2026-12-31T03:24:47.747Z",
-   "phongBan": "design",
-   "phongBanTen": "Thiết kế",
-   "agent": "design-ui-designer",
-   "agentTen": "UI Designer",
-   "noiDung": "Thiết kế landing page bán khóa học",
-   "trangThai": "cho",
-   "ketQua": ""
-  },
-  {
-   "id": "V20261231-80fe",
-   "luc": "2026-12-31T03:22:45.656Z",
-   "phongBan": "design",
-   "phongBanTen": "Thiết kế",
-   "agent": null,
-   "agentTen": null,
-   "noiDung": "GÓI: Landing page bán hàng\nDựng trang giới thiệu 1 sản phẩm/dịch vụ để thu khách (Zalo/điện thoại), có kiểm tra trên điện thoại.\nBƯỚC:\n1. UX Architect + UI Designer: wireframe, bố cục, màu/font theo thương hiệu khách (1 trang, 1 mục tiêu duy nhất).\n2. Frontend Developer: dựng HTML/CSS/JS responsive (mobile trước), form để lại thông tin / nút Zalo-điện thoại.\n3. Growth Hacker + SEO Specialist: tiêu đề, lời chào, nút kêu gọi, thẻ meta, tốc độ tải.\n4. Evidence Collector + Performance Benchmarker: chụp ảnh mobile/desktop, kiểm 0 lỗi console, ghi điểm tải.\nĐẦU RA: landing/index.html + assets/ · design/wireframe.md · marketing/noi-dung-landing.md · reports/kiem-tra-landing.md\nTIÊU CHÍ NGHIỆM THU: Mở được trên điện thoại, nút liên hệ hoạt động, 0 lỗi console, có ảnh chụp kiểm chứng và điểm tải.\nSubagent gợi ý (slug): design-ux-architect, design-ui-designer, engineering-frontend-developer, marketing-growth-hacker, marketing-seo-specialist, testing-evidence-collector, testing-performance-benchmarker",
-   "trangThai": "cho",
-   "ketQua": ""
-  },
-  {
-   "id": "V20261231-df58",
-   "luc": "2026-12-31T03:22:23.325Z",
-   "phongBan": "design",
-   "phongBanTen": "Thiết kế",
-   "agent": "design-ui-designer",
-   "agentTen": "UI Designer",
-   "noiDung": "Thiết kế landing page bán khóa học",
-   "trangThai": "cho",
-   "ketQua": ""
-  }
- ],
- "don": [
-  {
-   "id": "D20261231-9c05",
-   "luc": "2026-12-31T03:25:09.070Z",
-   "khach": "Khách thử nghiệm",
-   "goi": "landing-page",
-   "gia": 5000000,
-   "trangThai": "da-thu",
-   "ghiChu": "",
-   "capNhat": "2026-12-31T03:25:11.853Z"
-  },
-  {
-   "id": "D20261231-a3a3",
-   "luc": "2026-12-31T03:22:47.140Z",
-   "khach": "Khách thử nghiệm",
-   "goi": "landing-page",
-   "gia": 5000000,
-   "trangThai": "da-thu",
-   "ghiChu": "",
-   "capNhat": "2026-12-31T03:22:50.099Z"
-  }
- ],
+ "capNhat": "2026-12-31T03:26:21.127Z",
+ "viec": [],
+ "don": [],
  "tong": {
-  "daThu": 10000000,
+  "daThu": 0,
   "choThu": 0,
-  "soDon": 2
+  "soDon": 0
  },
- "daThue": [
-  "healthcare-clinical-evidence-agent",
-  "healthcare-innovation-strategist",
-  "healthcare-sovereign-health-systems-agent"
- ]
+ "daThue": []
 }
