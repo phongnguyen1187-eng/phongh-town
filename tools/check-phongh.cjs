@@ -402,6 +402,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     hud: document.getElementById('hud-hanmuc').classList.contains('hien'),
     hudText: document.getElementById('hud-hanmuc').textContent.replace(/\s+/g, ' ').trim().slice(0, 50),
     hudTitle: document.getElementById('hud-hanmuc').title.slice(0, 50),
+    hudKhongBiChe: (() => {
+      const a = document.getElementById('hud-hanmuc').getBoundingClientRect();
+      return ['kho-mo', 'ph-bc212'].every((id) => {
+        const e = document.getElementById(id); if (!e) return true;
+        const r = e.getBoundingClientRect(); if (!r.width || !r.height) return true;
+        return a.right <= r.left || a.left >= r.right || a.bottom <= r.top || a.top >= r.bottom;
+      });
+    })(),
   }));
   await page.evaluate(() => { const b = [...document.querySelectorAll('[data-tep]')].find((x) => x.dataset.tep.includes('tmp-tep-kiemtra.txt')); if (b) b.click(); });
   await sleep(900);
